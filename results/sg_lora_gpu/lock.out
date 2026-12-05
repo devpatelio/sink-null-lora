@@ -1,0 +1,61 @@
+LOCK {
+  "model": "allenai/OLMoE-1B-7B-0125",
+  "prompt_format": "plain",
+  "lr": 0.002,
+  "epochs": 1,
+  "group": "stage0_base",
+  "verdict": {
+    "lr": 0.002,
+    "epochs": 1,
+    "steps": 128,
+    "model": "allenai/OLMoE-1B-7B-0125",
+    "em_gain": [
+      23.25,
+      17.5,
+      28.999999999999996
+    ],
+    "optlik_change": [
+      -2.6779882429784454,
+      -4.506858262573481,
+      -0.8491182233834096
+    ],
+    "free_change": [
+      -2.5473546701502285,
+      -4.376224689745264,
+      -0.7184846505551926
+    ],
+    "em_gain_256": [
+      23.25,
+      17.5,
+      28.999999999999996
+    ],
+    "hit_max_rate": [
+      0.0675,
+      0.945
+    ],
+    "prompt_format": "plain",
+    "rescored_from": null,
+    "parse_rate": [
+      1.0,
+      0.9902024820378837
+    ],
+    "acc": {
+      "gsm8k_em": [
+        0.1925,
+        0.425
+      ],
+      "mmlu_optlik": [
+        0.503592423252776,
+        0.4768125408229915
+      ],
+      "mmlu_free": [
+        0.5048987589810582,
+        0.47942521227955587
+      ]
+    },
+    "task_gain": true,
+    "knowledge_drop": true,
+    "format_drop": true,
+    "stress_test": true
+  }
+}

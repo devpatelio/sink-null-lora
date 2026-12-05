@@ -1,0 +1,126 @@
+{
+ "_comment": "Scale-matched ablation: alpha = effective rank so alpha/r = 1 for every arm (main runs keep alpha=32). The sweep phase is repeated only so BEST_COMMON_LR can resolve; its jobs are DONE and get skipped.",
+ "phases": [
+  {
+   "name": "olmoe_lr_sweep",
+   "jobs": [
+    {
+     "name": "olmoe_shared_r448_lr3e-5_s42",
+     "model": "olmoe",
+     "arm": "shared",
+     "rank": 448,
+     "lr": 3e-05,
+     "seed": 42,
+     "ngpus": 1
+    },
+    {
+     "name": "olmoe_perexp_r56n_lr3e-5_s42",
+     "model": "olmoe",
+     "arm": "per_expert_norm",
+     "rank": 56,
+     "lr": 3e-05,
+     "seed": 42,
+     "ngpus": 1
+    },
+    {
+     "name": "olmoe_outer_r16_lr3e-5_s42",
+     "model": "olmoe",
+     "arm": "shared_outer",
+     "rank": 16,
+     "lr": 3e-05,
+     "seed": 42,
+     "ngpus": 1
+    },
+    {
+     "name": "olmoe_shared_r448_lr1e-4_s42",
+     "model": "olmoe",
+     "arm": "shared",
+     "rank": 448,
+     "lr": 0.0001,
+     "seed": 42,
+     "ngpus": 1
+    },
+    {
+     "name": "olmoe_perexp_r56n_lr1e-4_s42",
+     "model": "olmoe",
+     "arm": "per_expert_norm",
+     "rank": 56,
+     "lr": 0.0001,
+     "seed": 42,
+     "ngpus": 1
+    },
+    {
+     "name": "olmoe_outer_r16_lr1e-4_s42",
+     "model": "olmoe",
+     "arm": "shared_outer",
+     "rank": 16,
+     "lr": 0.0001,
+     "seed": 42,
+     "ngpus": 1
+    },
+    {
+     "name": "olmoe_shared_r448_lr3e-4_s42",
+     "model": "olmoe",
+     "arm": "shared",
+     "rank": 448,
+     "lr": 0.0003,
+     "seed": 42,
+     "ngpus": 1
+    },
+    {
+     "name": "olmoe_perexp_r56n_lr3e-4_s42",
+     "model": "olmoe",
+     "arm": "per_expert_norm",
+     "rank": 56,
+     "lr": 0.0003,
+     "seed": 42,
+     "ngpus": 1
+    },
+    {
+     "name": "olmoe_outer_r16_lr3e-4_s42",
+     "model": "olmoe",
+     "arm": "shared_outer",
+     "rank": 16,
+     "lr": 0.0003,
+     "seed": 42,
+     "ngpus": 1
+    }
+   ]
+  },
+  {
+   "name": "olmoe_scale_matched",
+   "jobs": [
+    {
+     "name": "olmoe_shared_r448_a448_lr{lr}_s42",
+     "model": "olmoe",
+     "arm": "shared",
+     "rank": 448,
+     "alpha": 448,
+     "lr": "BEST_COMMON_LR:olmoe_lr_sweep",
+     "seed": 42,
+     "ngpus": 1
+    },
+    {
+     "name": "olmoe_perexp_r56n_a7_lr{lr}_s42",
+     "model": "olmoe",
+     "arm": "per_expert_norm",
+     "rank": 56,
+     "alpha": 7,
+     "lr": "BEST_COMMON_LR:olmoe_lr_sweep",
+     "seed": 42,
+     "ngpus": 1
+    },
+    {
+     "name": "olmoe_outer_r16_a16_lr{lr}_s42",
+     "model": "olmoe",
+     "arm": "shared_outer",
+     "rank": 16,
+     "alpha": 16,
+     "lr": "BEST_COMMON_LR:olmoe_lr_sweep",
+     "seed": 42,
+     "ngpus": 1
+    }
+   ]
+  }
+ ]
+}

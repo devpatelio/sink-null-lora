@@ -1,0 +1,30 @@
+{
+ "_comment": "2026-12-02 Gate-1 pilot ungated control (U-90 seed 7) on GPUs 4-7 while the gate smoke runs; own vLLM port window 30000.",
+ "phases": [
+  {
+   "name": "gate_pilot_u",
+   "jobs": [
+    {
+     "name": "e4_shared_r48_a90_s7",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 48,
+     "lr": 0.0001,
+     "alpha": 90,
+     "seed": 7,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_VLLM_START_PORT": "30000"
+     },
+     "ckpt_interval": 5,
+     "resume_mode": "latest",
+     "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+    }
+   ]
+  }
+ ]
+}

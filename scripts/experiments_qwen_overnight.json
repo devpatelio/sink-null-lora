@@ -1,0 +1,368 @@
+{
+ "_comment": "Overnight Qwen queue 2026-12-04 (lora-research-b9). Training-time Sink-Null (SKYRL_MOE_LORA_PROJ_TRAIN=1) + ungated s13 + smaller-step alpha=128 baselines. Order is set by runs/qwen_queue.txt; this file holds the specs.",
+ "jobs": {
+  "gate_sinknull_r768_a256_s42": {
+   "name": "gate_sinknull_r768_a256_s42",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 256,
+   "seed": 42,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+    "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sinknull/sinknull_k1.npz",
+    "SKYRL_MOE_LORA_PROJ_TRAIN": "1"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "e3_shared_r768_a256_s13": {
+   "name": "e3_shared_r768_a256_s13",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 256,
+   "seed": 13,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "gate_sinknull_r768_a256_s13": {
+   "name": "gate_sinknull_r768_a256_s13",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 256,
+   "seed": 13,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+    "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sinknull/sinknull_k1.npz",
+    "SKYRL_MOE_LORA_PROJ_TRAIN": "1"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "e3_shared_r768_a128_s42": {
+   "name": "e3_shared_r768_a128_s42",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 128,
+   "seed": 42,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "e3_shared_r768_a128_s13": {
+   "name": "e3_shared_r768_a128_s13",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 128,
+   "seed": 13,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "gate_sinknull_r768_a256_s7": {
+   "name": "gate_sinknull_r768_a256_s7",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 256,
+   "seed": 7,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+    "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sinknull/sinknull_k1.npz",
+    "SKYRL_MOE_LORA_PROJ_TRAIN": "1"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "smoke_token0_se3_r768_a256": {
+   "name": "smoke_token0_se3_r768_a256",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 256,
+   "seed": 42,
+   "ngpus": 4,
+   "steps": 3,
+   "eval_interval": -1,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+    "SKYRL_MOE_LORA_TOKEN0_GATE": "/home/dev_patel/lora_research/results/gates/superexperts3.npz"
+   },
+   "ckpt_interval": -1,
+   "resume_mode": "latest"
+  },
+  "token0_se3_r768_a256_s42": {
+   "name": "token0_se3_r768_a256_s42",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 256,
+   "seed": 42,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+    "SKYRL_MOE_LORA_TOKEN0_GATE": "/home/dev_patel/lora_research/results/gates/superexperts3.npz"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "token0_se3_r768_a256_s7": {
+   "name": "token0_se3_r768_a256_s7",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 256,
+   "seed": 7,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+    "SKYRL_MOE_LORA_TOKEN0_GATE": "/home/dev_patel/lora_research/results/gates/superexperts3.npz"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "gate_sinkrand_r768_a256_s42": {
+   "name": "gate_sinkrand_r768_a256_s42",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 256,
+   "seed": 42,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+    "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sinknull/random_k1.npz",
+    "SKYRL_MOE_LORA_PROJ_TRAIN": "1"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "gate_sinkrand_r768_a256_s13": {
+   "name": "gate_sinkrand_r768_a256_s13",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 256,
+   "seed": 13,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+    "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sinknull/random_k1.npz",
+    "SKYRL_MOE_LORA_PROJ_TRAIN": "1"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "e3_shared_r768_a256_s42_rep": {
+   "name": "e3_shared_r768_a256_s42_rep",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 256,
+   "seed": 42,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "e3_shared_r768_a192_s42": {
+   "name": "e3_shared_r768_a192_s42",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 192,
+   "seed": 42,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "e3_shared_r768_a192_s13": {
+   "name": "e3_shared_r768_a192_s13",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 192,
+   "seed": 13,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "gate_sinknull_r768_a128_s42": {
+   "name": "gate_sinknull_r768_a128_s42",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 128,
+   "seed": 42,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+    "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sinknull/sinknull_k1.npz",
+    "SKYRL_MOE_LORA_PROJ_TRAIN": "1"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "gate_sinknull_r768_a128_s13": {
+   "name": "gate_sinknull_r768_a128_s13",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 128,
+   "seed": 13,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+    "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sinknull/sinknull_k1.npz",
+    "SKYRL_MOE_LORA_PROJ_TRAIN": "1"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "gate_sinknull_r768_a362_s42": {
+   "name": "gate_sinknull_r768_a362_s42",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 362,
+   "seed": 42,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+    "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sinknull/sinknull_k1.npz",
+    "SKYRL_MOE_LORA_PROJ_TRAIN": "1"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "gate_sinknull_r768_a362_s13": {
+   "name": "gate_sinknull_r768_a362_s13",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 362,
+   "seed": 13,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+    "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sinknull/sinknull_k1.npz",
+    "SKYRL_MOE_LORA_PROJ_TRAIN": "1"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  },
+  "e3_shared_r768_a362_s13": {
+   "name": "e3_shared_r768_a362_s13",
+   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+   "arm": "shared",
+   "rank": 768,
+   "lr": 0.0001,
+   "alpha": 362,
+   "seed": 13,
+   "ngpus": 4,
+   "steps": 30,
+   "eval_interval": 10,
+   "extra": "generator.inference_engine.enable_return_routed_experts=true",
+   "env": {
+    "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+   },
+   "ckpt_interval": 5,
+   "resume_mode": "latest"
+  }
+ }
+}

@@ -1,0 +1,145 @@
+W1204 13:46:25.944000 2965930 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1204 13:46:25.944000 2965930 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1204 13:46:25.945000 2965930 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(MainProcess pid=2965930) INFO 12-04 13:46:31 [startup.py:96] non-default args: {'dtype': 'bfloat16', 'max_model_len': 2048, 'gpu_memory_utilization': 0.42, 'disable_log_stats': True, 'enforce_eager': True, 'model': '/mnt/work/dev_patel/lora_research/hf/hub/models--deepseek-ai--DeepSeek-V2-Lite/snapshots/604d5664dddd88a0433dbae533b7fe9472482de0'}
+(MainProcess pid=2965930) WARNING 12-04 13:46:31 [arg_utils.py:1984] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+(MainProcess pid=2965930) INFO 12-04 13:46:31 [model.py:744] Resolved architecture: DeepseekV2ForCausalLM
+(MainProcess pid=2965930) INFO 12-04 13:46:31 [model.py:2170] Using max model len 2048
+(MainProcess pid=2965930) INFO 12-04 13:46:31 [scheduler.py:310] Chunked prefill is enabled with max_num_batched_tokens=16384.
+(MainProcess pid=2965930) WARNING 12-04 13:46:31 [vllm.py:1778] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(MainProcess pid=2965930) WARNING 12-04 13:46:31 [vllm.py:1802] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(MainProcess pid=2965930) INFO 12-04 13:46:31 [kernel.py:480] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=2965930) INFO 12-04 13:46:31 [vllm.py:2005] Cudagraph is disabled under eager mode
+(MainProcess pid=2965930) INFO 12-04 13:46:31 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+(MainProcess pid=2965930) INFO 12-04 13:46:33 [core.py:139] Initializing a V1 LLM engine (v0.33.0) with config: model='/mnt/work/dev_patel/lora_research/hf/hub/models--deepseek-ai--DeepSeek-V2-Lite/snapshots/604d5664dddd88a0433dbae533b7fe9472482de0', speculative_config=None, tokenizer='/mnt/work/dev_patel/lora_research/hf/hub/models--deepseek-ai--DeepSeek-V2-Lite/snapshots/604d5664dddd88a0433dbae533b7fe9472482de0', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=2048, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=/mnt/work/dev_patel/lora_research/hf/hub/models--deepseek-ai--DeepSeek-V2-Lite/snapshots/604d5664dddd88a0433dbae533b7fe9472482de0, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [16384], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(MainProcess pid=2965930) INFO 12-04 13:46:35 [parallel_state.py:1929] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///mnt/work/dev_patel/lora_research/tmp/vllm_dist_b1efac7941864051b2c0a1909506c8be backend=nccl
+(MainProcess pid=2965930) INFO 12-04 13:46:35 [parallel_state.py:2385] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(MainProcess pid=2965930) INFO 12-04 13:46:35 [gpu_worker.py:513] Using V2 Model Runner
+(MainProcess pid=2965930) INFO 12-04 13:46:37 [model_runner.py:399] Loading model from scratch...
+(MainProcess pid=2965930) INFO 12-04 13:46:37 [cuda.py:508] Using FLASH_ATTN_MLA attention backend out of potential backends: ['FLASH_ATTN_MLA', 'FLASHMLA', 'TRITON_MLA'].
+(MainProcess pid=2965930) INFO 12-04 13:46:37 [selector.py:131] Using FLASH_ATTN MLA prefill backend.
+(MainProcess pid=2965930) INFO 12-04 13:46:37 [deep_gemm.py:200] deep_gemm not found in site-packages, trying vendored vllm.third_party.deep_gemm
+(MainProcess pid=2965930) INFO 12-04 13:46:37 [deep_gemm.py:227] DeepGEMM PDL enabled on vllm.third_party.deep_gemm.
+(MainProcess pid=2965930) INFO 12-04 13:46:37 [deep_gemm.py:139] DeepGEMM E8M0 enabled on current platform.
+(MainProcess pid=2965930) INFO 12-04 13:46:37 [unquantized.py:365] Using TRITON Unquantized MoE backend out of potential backends: ['TRITON', 'BATCHED_TRITON', 'FlashInfer TRTLLM', 'FlashInfer CUTLASS'].
+(MainProcess pid=2965930) INFO 12-04 13:46:38 [base_loader.py:82] Initializing model took 0.972523 seconds
+(MainProcess pid=2965930) INFO 12-04 13:46:38 [weight_utils.py:1144] Filesystem type for checkpoints: EXT4. Checkpoint size: 29.26 GiB. Available RAM: 1442.64 GiB.
+(MainProcess pid=2965930) INFO 12-04 13:46:38 [weight_utils.py:1167] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:01<00:05,  1.90s/it]
+Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:04<00:04,  2.12s/it]
+Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:06<00:02,  2.04s/it]
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:07<00:00,  1.76s/it]
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:07<00:00,  1.86s/it]
+
+(MainProcess pid=2965930) INFO 12-04 13:46:45 [default_loader.py:506] Loading weights took 7.59 seconds
+(MainProcess pid=2965930) INFO 12-04 13:46:46 [unquantized.py:529] Using MoEPrepareAndFinalizeNoDPEPModular
+(MainProcess pid=2965930) INFO 12-04 13:46:46 [unquantized.py:530] Using TritonExperts MoE backend
+(MainProcess pid=2965930) INFO 12-04 13:46:47 [model_runner.py:428] Model loading took 29.29 GiB memory and 10.630257 seconds
+(MainProcess pid=2965930) INFO 12-04 13:46:47 [topk_topp_sampler.py:149] Using FlashInfer for top-p & top-k sampling.
+(MainProcess pid=2965930) INFO 12-04 13:46:47 [torch_utils.py:281] Reducing Torch threads from 104 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(MainProcess pid=2965930) INFO 12-04 13:46:47 [utils.py:381] Using LBNHC KV cache layout.
+(MainProcess pid=2965930) WARNING 12-04 13:46:47 [fused_moe.py:1165] Using default MoE config. Performance might be sub-optimal! Config file not found at /mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/vllm/model_executor/layers/fused_moe/configs/E=64,N=1408,device_name=NVIDIA_H100_80GB_HBM3.json
+(MainProcess pid=2965930) INFO 12-04 13:46:49 [gpu_worker.py:772] Available KV cache memory: 1.06 GiB
+(MainProcess pid=2965930) INFO 12-04 13:46:49 [kv_cache_utils.py:1147] GPU KV cache size: 36,672 tokens, Maximum concurrency for 2,048 tokens per request: 17.91x
+(MainProcess pid=2965930) INFO 12-04 13:46:49 [kernel_warmup.py:100] Warming up ll_bf16 router GEMM kernels for shapes: ((2048, 64),).
+(MainProcess pid=2965930) INFO 12-04 13:46:51 [kernel_warmup.py:485] Using FlashInfer managed autotune cache (root=flashinfer default). Pass --disable-flashinfer-autotune to skip autotuning.
+2026-12-04 13:46:51,180 - INFO - autotuner.py:1048 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+2026-12-04 13:46:51,389 - INFO - autotune_cache.py:495 - flashinfer.jit: [Autotuner]: Managed autotune cache attached for this process: ManagedAutotuneCache(env_dir='/mnt/work/dev_patel/lora_research/home/.cache/flashinfer/autotune/v2/9135bac3d3240230', hits=0, misses=0)
+(MainProcess pid=2965930) INFO 12-04 13:46:51 [kernel_warmup.py:371] Running FlashInfer autotune with 16384 tokens and token buckets (1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 768, 1024, 1280, 1536, 1792, 2048, 2560, 3072, 3584, 4096, 8192, 16384).
+2026-12-04 13:46:51,452 - INFO - autotuner.py:1071 - flashinfer.jit: [Autotuner]: Autotuning process ends
+(MainProcess pid=2965930) INFO 12-04 13:46:51 [gpu_worker.py:1066] Free memory on device (78.39/79.1 GiB) on startup. Desired GPU memory utilization is (0.42, 33.22 GiB). Actual usage is 30.72 GiB for consumed memory (weights + non-torch), 1.43 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=983385314` (0.92 GiB) to fit into requested memory, or `--kv-cache-memory=49482123776` (46.08 GiB) to fully utilize gpu memory. Current kv cache memory in use is 1.06 GiB.
+(MainProcess pid=2965930) INFO 12-04 13:46:51 [core.py:412] init engine (profile, create kv cache, warmup model) took 4.40 s
+(MainProcess pid=2965930) INFO 12-04 13:46:52 [hf.py:736] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+Loading weights:   0%|          | 0/351 [00:00<?, ?it/s]Loading weights:   4%|▍         | 14/351 [00:00<00:04, 68.46it/s]Loading weights:   8%|▊         | 27/351 [00:00<00:05, 59.34it/s]Loading weights:  11%|█▏        | 40/351 [00:00<00:05, 55.79it/s]Loading weights:  15%|█▌        | 53/351 [00:00<00:05, 54.40it/s]Loading weights:  19%|█▉        | 66/351 [00:01<00:05, 54.89it/s]Loading weights:  23%|██▎       | 79/351 [00:01<00:04, 55.38it/s]Loading weights:  26%|██▌       | 92/351 [00:01<00:04, 56.15it/s]Loading weights:  30%|██▉       | 105/351 [00:01<00:04, 56.19it/s]Loading weights:  34%|███▎      | 118/351 [00:02<00:04, 56.32it/s]Loading weights:  37%|███▋      | 131/351 [00:02<00:04, 54.92it/s]Loading weights:  41%|████      | 144/351 [00:02<00:03, 55.22it/s]Loading weights:  45%|████▍     | 157/351 [00:02<00:03, 54.59it/s]Loading weights:  48%|████▊     | 170/351 [00:03<00:03, 54.52it/s]Loading weights:  52%|█████▏    | 183/351 [00:03<00:03, 55.27it/s]Loading weights:  56%|█████▌    | 196/351 [00:03<00:02, 57.74it/s]Loading weights:  60%|█████▉    | 209/351 [00:03<00:02, 60.09it/s]Loading weights:  63%|██████▎   | 222/351 [00:03<00:02, 62.30it/s]Loading weights:  67%|██████▋   | 235/351 [00:04<00:01, 63.96it/s]Loading weights:  71%|███████   | 248/351 [00:04<00:01, 65.23it/s]Loading weights:  74%|███████▍  | 261/351 [00:04<00:01, 66.24it/s]Loading weights:  78%|███████▊  | 274/351 [00:04<00:01, 67.39it/s]Loading weights:  82%|████████▏ | 287/351 [00:04<00:00, 66.88it/s]Loading weights:  85%|████████▌ | 300/351 [00:05<00:00, 63.93it/s]Loading weights:  89%|████████▉ | 313/351 [00:05<00:00, 65.26it/s]Loading weights:  93%|█████████▎| 326/351 [00:05<00:00, 65.88it/s]Loading weights:  97%|█████████▋| 339/351 [00:05<00:00, 66.31it/s]Loading weights: 100%|██████████| 351/351 [00:05<00:00, 62.24it/s]
+[s1c_online_L3E54_s7] Loaded vLLM+HF in 27.8s (alloc=65.6 GB)
+(MainProcess pid=2965930) INFO 12-04 13:47:21 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step   1/40 | rew=0.156 act=7/12 (56 seqs) gnorm=0.305 | roll=10.6s bwd=36.4s (tot 47.3s)
+(MainProcess pid=2965930) INFO 12-04 13:48:08 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step   2/40 | rew=0.344 act=11/12 (88 seqs) gnorm=0.215 | roll=10.4s bwd=55.4s (tot 66.1s)
+(MainProcess pid=2965930) INFO 12-04 13:49:14 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step   3/40 | rew=0.302 act=9/12 (72 seqs) gnorm=0.219 | roll=10.3s bwd=44.7s (tot 55.2s)
+(MainProcess pid=2965930) INFO 12-04 13:50:09 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step   4/40 | rew=0.198 act=7/12 (56 seqs) gnorm=0.226 | roll=10.5s bwd=32.1s (tot 42.9s)
+(MainProcess pid=2965930) INFO 12-04 13:50:52 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step   5/40 | rew=0.271 act=11/12 (88 seqs) gnorm=0.215 | roll=10.3s bwd=53.1s (tot 63.7s)
+(MainProcess pid=2965930) INFO 12-04 13:51:56 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step   6/40 | rew=0.375 act=10/12 (80 seqs) gnorm=0.242 | roll=10.4s bwd=50.4s (tot 61.1s)
+(MainProcess pid=2965930) INFO 12-04 13:52:57 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step   7/40 | rew=0.427 act=8/12 (64 seqs) gnorm=0.263 | roll=10.3s bwd=38.6s (tot 49.2s)
+(MainProcess pid=2965930) INFO 12-04 13:53:46 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step   8/40 | rew=0.604 act=6/12 (48 seqs) gnorm=0.311 | roll=10.5s bwd=33.9s (tot 44.8s)
+(MainProcess pid=2965930) INFO 12-04 13:54:31 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step   9/40 | rew=0.312 act=8/12 (64 seqs) gnorm=0.232 | roll=10.4s bwd=48.5s (tot 59.2s)
+(MainProcess pid=2965930) INFO 12-04 13:55:30 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  10/40 | rew=0.406 act=7/12 (56 seqs) gnorm=0.310 | roll=10.5s bwd=45.1s (tot 55.9s)
+(MainProcess pid=2965930) INFO 12-04 13:56:26 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] CKPT step 10: GSM8K=47.16%, MMLU-scr=57.68%, WikiKL=0.0267, L3_sink_rms=0.00x, resid_L3=1128.0
+(MainProcess pid=2965930) INFO 12-04 14:01:40 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  11/40 | rew=0.167 act=5/12 (40 seqs) gnorm=0.320 | roll=10.3s bwd=38.5s (tot 49.1s)
+(MainProcess pid=2965930) INFO 12-04 14:02:29 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  12/40 | rew=0.438 act=8/12 (64 seqs) gnorm=0.277 | roll=10.6s bwd=50.7s (tot 61.5s)
+(MainProcess pid=2965930) INFO 12-04 14:03:31 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  13/40 | rew=0.552 act=6/12 (48 seqs) gnorm=0.293 | roll=10.6s bwd=40.2s (tot 51.0s)
+(MainProcess pid=2965930) INFO 12-04 14:04:22 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  14/40 | rew=0.615 act=12/12 (96 seqs) gnorm=0.218 | roll=10.5s bwd=82.3s (tot 93.0s)
+(MainProcess pid=2965930) INFO 12-04 14:05:55 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  15/40 | rew=0.365 act=9/12 (72 seqs) gnorm=0.306 | roll=10.5s bwd=61.2s (tot 72.0s)
+(MainProcess pid=2965930) INFO 12-04 14:07:07 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  16/40 | rew=0.333 act=7/12 (56 seqs) gnorm=0.229 | roll=10.4s bwd=54.9s (tot 65.6s)
+(MainProcess pid=2965930) INFO 12-04 14:08:13 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  17/40 | rew=0.458 act=9/12 (72 seqs) gnorm=0.223 | roll=10.4s bwd=65.5s (tot 76.1s)
+(MainProcess pid=2965930) INFO 12-04 14:09:29 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  18/40 | rew=0.469 act=9/12 (72 seqs) gnorm=0.213 | roll=10.4s bwd=61.7s (tot 72.4s)
+(MainProcess pid=2965930) INFO 12-04 14:10:41 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  19/40 | rew=0.292 act=8/12 (64 seqs) gnorm=0.240 | roll=10.3s bwd=55.2s (tot 65.8s)
+(MainProcess pid=2965930) INFO 12-04 14:11:47 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  20/40 | rew=0.396 act=9/12 (72 seqs) gnorm=0.202 | roll=10.4s bwd=62.0s (tot 72.7s)
+(MainProcess pid=2965930) INFO 12-04 14:13:00 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] CKPT step 20: GSM8K=49.43%, MMLU-scr=57.44%, WikiKL=0.0436, L3_sink_rms=0.00x, resid_L3=1128.0
+(MainProcess pid=2965930) INFO 12-04 14:18:23 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  21/40 | rew=0.365 act=11/12 (88 seqs) gnorm=0.202 | roll=10.4s bwd=78.5s (tot 89.1s)
+(MainProcess pid=2965930) INFO 12-04 14:19:52 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  22/40 | rew=0.615 act=9/12 (72 seqs) gnorm=0.238 | roll=10.5s bwd=55.3s (tot 66.0s)
+(MainProcess pid=2965930) INFO 12-04 14:20:58 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  23/40 | rew=0.688 act=6/12 (48 seqs) gnorm=0.374 | roll=10.4s bwd=36.7s (tot 47.5s)
+(MainProcess pid=2965930) INFO 12-04 14:21:46 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  24/40 | rew=0.479 act=7/12 (56 seqs) gnorm=0.289 | roll=10.6s bwd=44.7s (tot 55.7s)
+(MainProcess pid=2965930) INFO 12-04 14:22:42 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  25/40 | rew=0.531 act=9/12 (72 seqs) gnorm=0.265 | roll=10.5s bwd=61.5s (tot 72.3s)
+(MainProcess pid=2965930) INFO 12-04 14:23:54 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  26/40 | rew=0.469 act=9/12 (72 seqs) gnorm=0.263 | roll=10.6s bwd=61.5s (tot 72.4s)
+(MainProcess pid=2965930) INFO 12-04 14:25:06 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  27/40 | rew=0.583 act=7/12 (56 seqs) gnorm=0.283 | roll=10.4s bwd=42.4s (tot 53.0s)
+(MainProcess pid=2965930) INFO 12-04 14:25:59 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  28/40 | rew=0.531 act=8/12 (64 seqs) gnorm=0.238 | roll=10.6s bwd=56.1s (tot 67.0s)
+(MainProcess pid=2965930) INFO 12-04 14:27:06 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  29/40 | rew=0.469 act=7/12 (56 seqs) gnorm=0.256 | roll=10.2s bwd=42.6s (tot 53.1s)
+(MainProcess pid=2965930) INFO 12-04 14:27:59 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  30/40 | rew=0.260 act=8/12 (64 seqs) gnorm=0.265 | roll=10.3s bwd=46.7s (tot 57.3s)
+(MainProcess pid=2965930) INFO 12-04 14:28:57 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] CKPT step 30: GSM8K=48.45%, MMLU-scr=57.58%, WikiKL=0.0506, L3_sink_rms=0.00x, resid_L3=1128.0
+(MainProcess pid=2965930) INFO 12-04 14:34:04 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  31/40 | rew=0.469 act=10/12 (80 seqs) gnorm=0.230 | roll=10.3s bwd=58.0s (tot 68.6s)
+(MainProcess pid=2965930) INFO 12-04 14:35:13 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  32/40 | rew=0.188 act=7/12 (56 seqs) gnorm=0.334 | roll=10.5s bwd=42.5s (tot 53.2s)
+(MainProcess pid=2965930) INFO 12-04 14:36:06 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  33/40 | rew=0.479 act=10/12 (80 seqs) gnorm=0.243 | roll=10.4s bwd=53.2s (tot 63.9s)
+(MainProcess pid=2965930) INFO 12-04 14:37:10 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  34/40 | rew=0.510 act=12/12 (96 seqs) gnorm=0.209 | roll=10.3s bwd=65.5s (tot 76.1s)
+(MainProcess pid=2965930) INFO 12-04 14:38:26 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  35/40 | rew=0.375 act=7/12 (56 seqs) gnorm=0.280 | roll=10.5s bwd=42.9s (tot 53.6s)
+(MainProcess pid=2965930) INFO 12-04 14:39:19 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  36/40 | rew=0.417 act=7/12 (56 seqs) gnorm=0.255 | roll=10.4s bwd=42.8s (tot 53.5s)
+(MainProcess pid=2965930) INFO 12-04 14:40:13 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  37/40 | rew=0.427 act=8/12 (64 seqs) gnorm=0.236 | roll=10.5s bwd=51.4s (tot 62.1s)
+(MainProcess pid=2965930) INFO 12-04 14:41:15 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  38/40 | rew=0.271 act=3/12 (24 seqs) gnorm=0.359 | roll=10.6s bwd=21.5s (tot 35.4s)
+(MainProcess pid=2965930) INFO 12-04 14:41:50 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  39/40 | rew=0.292 act=9/12 (72 seqs) gnorm=0.214 | roll=10.5s bwd=64.8s (tot 75.5s)
+(MainProcess pid=2965930) INFO 12-04 14:43:06 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] step  40/40 | rew=0.458 act=9/12 (72 seqs) gnorm=0.217 | roll=10.6s bwd=64.0s (tot 75.0s)
+(MainProcess pid=2965930) INFO 12-04 14:44:21 [block_pool.py:905] Successfully reset prefix cache
+[s1c_online_L3E54_s7] FINAL GSM8K (1319): 45.49% (fmt=91.4%)
+[s1c_online_L3E54_s7] FINAL MMLU-full (14042): 57.93%, WikiKL=0.0545, CodeKL=0.0462, L3_sink_rms=0.00x, A2_rank=647/1408, resid_L3=1128.0
+[s1c_online_L3E54_s7] Wrote /home/dev_patel/lora_research/results/dsv2_grpo/s1c_online_L3E54_s7/result.json

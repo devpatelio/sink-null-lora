@@ -1,0 +1,12 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   2%|▏         | 4/179 [00:00<00:06, 28.68it/s]Loading weights:   8%|▊         | 15/179 [00:00<00:02, 56.52it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:02, 63.83it/s]Loading weights:  21%|██        | 37/179 [00:00<00:02, 67.05it/s]Loading weights:  27%|██▋       | 48/179 [00:00<00:01, 68.91it/s]Loading weights:  33%|███▎      | 59/179 [00:00<00:01, 69.96it/s]Loading weights:  39%|███▉      | 70/179 [00:01<00:01, 70.58it/s]Loading weights:  45%|████▌     | 81/179 [00:01<00:01, 71.04it/s]Loading weights:  51%|█████▏    | 92/179 [00:01<00:01, 71.47it/s]Loading weights:  58%|█████▊    | 103/179 [00:01<00:01, 71.64it/s]Loading weights:  64%|██████▎   | 114/179 [00:01<00:00, 71.66it/s]Loading weights:  70%|██████▉   | 125/179 [00:01<00:00, 71.67it/s]Loading weights:  76%|███████▌  | 136/179 [00:01<00:00, 71.70it/s]Loading weights:  82%|████████▏ | 147/179 [00:02<00:00, 71.66it/s]Loading weights:  88%|████████▊ | 158/179 [00:02<00:00, 71.68it/s]Loading weights:  94%|█████████▍| 169/179 [00:02<00:00, 71.59it/s]Loading weights: 100%|██████████| 179/179 [00:02<00:00, 73.49it/s]
+[stage0 lr=0.004 ep=2] base (0s): gsm8k_em=0.4325 mmlu_optlik=0.5127 mmlu_free=0.4847
+[stage0 lr=0.004 ep=2] step 0/256 loss 1.7705
+[stage0 lr=0.004 ep=2] step 32/256 loss 0.5391
+[stage0 lr=0.004 ep=2] step 64/256 loss 0.5743
+[stage0 lr=0.004 ep=2] step 96/256 loss 0.5376
+[stage0 lr=0.004 ep=2] step 128/256 loss 0.4916
+[stage0 lr=0.004 ep=2] step 160/256 loss 0.3881
+[stage0 lr=0.004 ep=2] step 192/256 loss 0.3717
+[stage0 lr=0.004 ep=2] step 224/256 loss 0.2932
+[stage0 lr=0.004 ep=2] trained 256 steps in 570s
+[stage0 lr=0.004 ep=2] VERDICT {"lr": 0.004, "epochs": 2, "steps": 256, "model": "allenai/OLMoE-1B-7B-0125-Instruct", "em_gain": [-12.0, -18.0, -6.0], "optlik_change": [-3.7883736120182885, -6.0091443500979755, -1.4369693011103852], "free_change": [-6.662312214239059, -9.209666884389287, -4.049640757674722], "parse_rate": [0.9719137818419333, 0.9510124101894187], "acc": {"gsm8k_em": [0.4325, 0.3125], "mmlu_optlik": [0.5127367733507512, 0.47485303723056826], "mmlu_free": [0.4846505551926845, 0.41802743305029394]}, "task_gain": false, "knowledge_drop": true, "format_drop": true, "stress_test": false}

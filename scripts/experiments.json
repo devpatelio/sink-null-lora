@@ -1,0 +1,38 @@
+{
+  "_comment": "Equal-param MoE-LoRA layouts, GRPO on GSM8K. Ranks verified by scripts/count_lora_params.py. alpha=32 everywhere.",
+  "phases": [
+    {
+      "name": "olmoe_lr_sweep",
+      "jobs": [
+        {"name": "olmoe_shared_r448_lr3e-5_s42",       "model": "olmoe", "arm": "shared",          "rank": 448, "lr": 3e-5, "seed": 42, "ngpus": 1},
+        {"name": "olmoe_perexp_r56n_lr3e-5_s42",       "model": "olmoe", "arm": "per_expert_norm", "rank": 56,  "lr": 3e-5, "seed": 42, "ngpus": 1},
+        {"name": "olmoe_outer_r16_lr3e-5_s42",          "model": "olmoe", "arm": "shared_outer",    "rank": 16,  "lr": 3e-5, "seed": 42, "ngpus": 1},
+        {"name": "olmoe_shared_r448_lr1e-4_s42",       "model": "olmoe", "arm": "shared",          "rank": 448, "lr": 1e-4, "seed": 42, "ngpus": 1},
+        {"name": "olmoe_perexp_r56n_lr1e-4_s42",       "model": "olmoe", "arm": "per_expert_norm", "rank": 56,  "lr": 1e-4, "seed": 42, "ngpus": 1},
+        {"name": "olmoe_outer_r16_lr1e-4_s42",          "model": "olmoe", "arm": "shared_outer",    "rank": 16,  "lr": 1e-4, "seed": 42, "ngpus": 1},
+        {"name": "olmoe_shared_r448_lr3e-4_s42",       "model": "olmoe", "arm": "shared",          "rank": 448, "lr": 3e-4, "seed": 42, "ngpus": 1},
+        {"name": "olmoe_perexp_r56n_lr3e-4_s42",       "model": "olmoe", "arm": "per_expert_norm", "rank": 56,  "lr": 3e-4, "seed": 42, "ngpus": 1},
+        {"name": "olmoe_outer_r16_lr3e-4_s42",          "model": "olmoe", "arm": "shared_outer",    "rank": 16,  "lr": 3e-4, "seed": 42, "ngpus": 1}
+      ]
+    },
+    {
+      "name": "olmoe_seeds",
+      "jobs": [
+        {"name": "olmoe_shared_r448_lr{lr}_s7",        "model": "olmoe", "arm": "shared",          "rank": 448, "lr": "BEST_COMMON_LR:olmoe_lr_sweep", "seed": 7,    "ngpus": 1},
+        {"name": "olmoe_perexp_r56n_lr{lr}_s7",        "model": "olmoe", "arm": "per_expert_norm", "rank": 56,  "lr": "BEST_COMMON_LR:olmoe_lr_sweep", "seed": 7,    "ngpus": 1},
+        {"name": "olmoe_outer_r16_lr{lr}_s7",           "model": "olmoe", "arm": "shared_outer",    "rank": 16,  "lr": "BEST_COMMON_LR:olmoe_lr_sweep", "seed": 7,    "ngpus": 1},
+        {"name": "olmoe_shared_r448_lr{lr}_s1234",     "model": "olmoe", "arm": "shared",          "rank": 448, "lr": "BEST_COMMON_LR:olmoe_lr_sweep", "seed": 1234, "ngpus": 1},
+        {"name": "olmoe_perexp_r56n_lr{lr}_s1234",     "model": "olmoe", "arm": "per_expert_norm", "rank": 56,  "lr": "BEST_COMMON_LR:olmoe_lr_sweep", "seed": 1234, "ngpus": 1},
+        {"name": "olmoe_outer_r16_lr{lr}_s1234",        "model": "olmoe", "arm": "shared_outer",    "rank": 16,  "lr": "BEST_COMMON_LR:olmoe_lr_sweep", "seed": 1234, "ngpus": 1}
+      ]
+    },
+    {
+      "name": "qwen3_30b",
+      "jobs": [
+        {"name": "qwen30b_shared_r768_lr{lr}_s42",     "model": "qwen3_30b", "arm": "shared",          "rank": 768, "lr": "BEST_COMMON_LR:olmoe_lr_sweep", "seed": 42, "ngpus": 8, "steps": 100},
+        {"name": "qwen30b_perexp_r48n_lr{lr}_s42",     "model": "qwen3_30b", "arm": "per_expert_norm", "rank": 48,  "lr": "BEST_COMMON_LR:olmoe_lr_sweep", "seed": 42, "ngpus": 8, "steps": 100},
+        {"name": "qwen30b_outer_r16_lr{lr}_s42",       "model": "qwen3_30b", "arm": "shared_outer",    "rank": 16,  "lr": "BEST_COMMON_LR:olmoe_lr_sweep", "seed": 42, "ngpus": 8, "steps": 100}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[2026-12-04 01:48:14] olmoe-stage0: start: 6 ungated configs on GPUs 3,4,5,6,7
+[2026-12-04 01:49:14] olmoe-stage0: launched lr5e-4_ep1 on gpu 3
+[2026-12-04 01:57:55] olmoe-stage0: launched lr1e-3_ep1 on gpu 6
+[2026-12-04 01:58:55] olmoe-stage0: launched lr2e-3_ep1 on gpu 7
+[2026-12-04 02:10:12] olmoe-stage0: lr5e-4_ep1 rc=0 (gpu 3)
+[2026-12-04 02:10:49] olmoe-stage0: lr1e-3_ep1 rc=0 (gpu 6)
+[2026-12-04 02:11:28] olmoe-stage0: launched lr4e-3_ep1 on gpu 3
+[2026-12-04 02:12:28] olmoe-stage0: launched lr2e-3_ep2 on gpu 6
+[2026-12-04 02:13:02] olmoe-stage0: lr2e-3_ep1 rc=0 (gpu 7)
+[2026-12-04 02:14:29] olmoe-stage0: launched lr4e-3_ep2 on gpu 7
+[2026-12-04 02:25:30] olmoe-stage0: lr4e-3_ep1 rc=0 (gpu 3)
+[2026-12-04 02:30:58] olmoe-stage0: lr2e-3_ep2 rc=0 (gpu 6)
+[2026-12-04 02:34:27] olmoe-stage0: lr4e-3_ep2 rc=0 (gpu 7)
+[2026-12-04 02:34:27] olmoe-stage0: ALL DONE

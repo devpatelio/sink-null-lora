@@ -1,0 +1,38 @@
+\section{Background and related work}\label{sec:background}
+
+\paragraph{Mixture-of-experts and MoE-LoRA.}
+An MoE layer replaces a transformer's feed-forward block with many parallel experts and a learned router, which sends
+each token to its top-$k$ experts and combines their outputs with the router weights \citep{shazeer2017moe}; Switch
+Transformers \citep{fedus2022switch} showed that this sparse routing scales at modest compute. Qwen3-30B-A3B
+\citep{qwen3}, OLMoE \citep{muennighoff2024olmoe} and DeepSeek-V2 \citep{deepseekv2} are widely used open examples. We
+call one (layer, expert) pair an \emph{expert slot}. LoRA \citep{hu2022lora} freezes a weight matrix $W$ and learns a
+low-rank update $\Delta W = \frac{\alpha}{r} BA$, with rank $r$ and scale $\alpha$. In an MoE, \emph{per-expert} LoRA
+gives every expert its own $(A, B)$, while \emph{shared} LoRA uses one $(A, B)$ per layer for all experts, at far fewer
+parameters. A recent study compares parameter-efficient fine-tuning choices on Qwen3-30B-A3B \citep{peftmoe2026}, a line
+of MoE-LoRA methods reports gains of +0.3 to +2.2 points over strong baselines
+\citep{ace2026,drlora2026,epng2026,hellora2026}, and MoE-Sieve reaches parity with fewer parameters
+\citep{moesieve2026}. All of these studies use SFT; none uses RL.
+
+\paragraph{Forgetting, and RL versus SFT.}
+Catastrophic forgetting is the loss of earlier abilities when a network is trained on new data
+\citep{mccloskey1989catastrophic,kirkpatrick2017ewc}. LoRA forgets less than full fine-tuning, in part because it also
+learns less \citep{biderman2024lora}. RL forgets less than SFT: RL's Razor \citep{shenfeld2025razor} finds that
+forgetting is predicted by the forward KL between the fine-tuned and base models on the new task, which on-policy RL
+keeps small, and Retaining by Doing \citep{chen2025retaining} reports non-target drops of $-0.5$ to 3.4 for GRPO (often
+near zero) versus 5.6--38.5 for SFT. Two methods exploit MoE structure to limit forgetting in SFT. ESFT
+\citep{wang2024esft} trains only the experts most relevant to the task; DES-MoE \citep{desmoe} progressively freezes
+domain-irrelevant experts and reports that LoRA SFT on DeepSeek-V2-Lite costs $-3.2$ MMLU. Our method is the mirror
+image of ESFT: we train every expert except a few.
+
+\paragraph{Attention sinks, massive activations and super experts.}
+Many attention heads put a large share of their attention on the first token of a sequence, whatever that token is.
+\citet{xiao2024streamingllm} call this token an \emph{attention sink} and show that keeping it is necessary for stable
+streaming inference. \citet{sun2024massive} link sinks to \emph{massive activations}: a few hidden-state entries, at
+the sink token, whose magnitude is orders of magnitude above the rest and which act as fixed biases. In MoE models,
+\citet{su2025superexperts} trace these activations to a handful of \emph{super experts}. Qwen3-30B-A3B has three, at
+0-based (layer, expert) $= (1,68), (2,92), (3,82)$; pruning them drops MMLU from 77.82 to 56.03 in their evaluation.
+That work studies the base model only and runs no fine-tuning experiments.
+
+\paragraph{Gap.}
+We found no work that links RL-LoRA forgetting in MoEs to the attention sink or to super experts. This report makes
+that link and tests a training-time intervention built on it.

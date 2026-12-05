@@ -1,0 +1,5 @@
+{
+ "base": 0.07075647483173013,
+ "adapted": 0.05783879336544808,
+ "gate": "/home/dev_patel/lora_research/results/gates/posthoc_costx2_e4shared_s42_s30.npz"
+}

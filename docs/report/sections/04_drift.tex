@@ -1,0 +1,82 @@
+\section{Shared adapters match accuracy but drift, and the drift lives in three experts}\label{sec:drift}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{\textbf{Shared adapters drift more off-domain, and three experts carry most of it.} Teacher-forced per-token
+  KL(adapted$\,\|\,$base) at step 30. ``+ \SE\ mask'' zeroes, after training, only the LoRA on the three super experts
+  (1,68), (2,92), (3,82); percentages are the reduction relative to the same adapter unmasked.}
+  \label{tab:drift}
+  \begin{tabular}{lrrr}
+    \toprule
+    adapter & WikiText KL & code KL & in-domain KL \\
+    \midrule
+    per-expert r6, $\alpha$32        & 0.0095 & 0.0037 & 0.046 \\
+    shared r48, $\alpha$90           & 0.0263 & 0.0105 & 0.058 \\
+    \quad + \SE\ mask                & 0.0061 ($-$77\%) & 0.0026 ($-$75\%) & 0.031 \\
+    shared r768, $\alpha$256         & 0.0947 & 0.0396 & 0.079 \\
+    \quad + \SE\ mask                & 0.0241 ($-$75\%) & 0.0065 ($-$84\%) & 0.044 \\
+    shared r768, $\alpha$362         & 0.1223 & 0.0554 & 0.108 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{At matched step size the layouts tie on math, but not on drift}
+
+\emph{Question.} Does giving every expert its own adapter learn math better than one adapter shared by all experts, and
+do the two change the model equally elsewhere? \emph{Design.} We train each layout for 30 GRPO steps at matched
+$\alpha/\sqrt{r} \approx 9$--13, score held-out DAPO, and measure KL to the base model (Section~\ref{sec:setup}).
+\emph{Result.} All four layouts land at 44.3--45.6 on DAPO (Table~\ref{tab:layout}, Appendix~\ref{app:drift}), a
+spread smaller than the 5.4-point gap between two seeds of one configuration; the shared r48 adapter, with 14.75M
+parameters, scores 45.5, against 45.6 for the 236M per-expert adapter. Drift, however, differs
+(Table~\ref{tab:drift}). On WikiText, shared r48 $\alpha$90 drifts about $2.8\times$ as much as per-expert r6, and
+shared r768 $\alpha$256 about $10\times$ as much. The off-domain/in-domain KL ratio rises from 0.21 (per-expert r6) to
+0.45 (shared r48) and 1.2 (shared r768 $\alpha$256): the large shared adapter moves the model more off its task than on
+it. The absolute numbers are small (WikiText perplexity rises 3.6\% against 0.6\%). \emph{Takeaway.} No layout
+separates beyond seed noise on math, and a $16\times$ smaller shared adapter keeps up; drift does not tie. Where does
+the extra movement sit?
+
+\subsection{Three super experts carry most of the drift}\label{sec:fisher}
+
+A shared LoRA gives every expert in a layer the same weight update, but its effect on predictions can still depend on
+the expert that applies it. We give each routed expert its own gate $\varphi_e$ on the shared update and score each
+gate by a diagonal-Fisher estimate of how strongly off-domain predictions respond to it (Appendix~\ref{app:fisher}).
+This ranking uses neither the activation criterion nor the expert IDs of \citet{su2025superexperts}, yet it ranks each
+of their three super experts, (1,68), (2,92) and (3,82), first in its layer, already on the step-5 pilot adapter. We
+denote this three-slot set \SE. After training, zeroing the LoRA on \SE{} removes 75--84\% of off-domain KL across
+the two shared adapters, and in-domain KL roughly halves (Table~\ref{tab:drift}): 3 of 6,144 slots (0.05\%) carry most
+of the drift.
+
+\subsection{In runs that forget, the same mask restores MMLU}
+
+\emph{Question.} Drift is a proxy. Does it show up as forgetting on a benchmark, and does that forgetting also live in
+\SE? \emph{Design.} We evaluate MMLU on the large-step shared r768 runs ($\alpha$256 on seeds 42 and 7; $\alpha$362 on
+seed 42), with and without the post-hoc \SE\ mask, under pre-registered rules.
+
+\emph{Result.} Two of the three runs forget (Figure~\ref{fig:forgetting}): $\alpha$256 s42 by $-0.87$\pt\ci{-1.26}{-0.48}
+and $\alpha$362 s42 by $-0.90$\pt\ci{-1.35}{-0.48}. Masking \SE\ recovers $+0.82$\pt\ci{+0.43}{+1.20} and
+$+1.02$\pt\ci{+0.59}{+1.45}, which puts both runs back at the base model ($-0.05$\ci{-0.27}{+0.17} and
+$+0.11$\ci{-0.13}{+0.36}). Seed 7 at $\alpha$256 does not forget ($+0.06$\ci{-0.31}{+0.43}); it scores
+$+0.93$\pt\ci{+0.53}{+1.31} above seed 42 at the same configuration. Forgetting at this step size is therefore
+seed-dependent, and the pre-registered seed-7 replication is uninformative (its precondition failed) rather than
+failed. On both seeds the masked model sits at base. Pooled over the two seeds, the mask recovers
+$+0.32$\pt\ci{+0.07}{+0.58} and leaves MMLU $-0.09$\pt\ci{-0.25}{+0.08} from base.
+
+\emph{The mask is not selective.} On $\alpha$256 s42, the ungated adapter loses 436 MMLU answers that the base model
+got right and gains 314 it got wrong. The mask returns 367 of the 436 lost answers (84\%), but keeps only 57 of the 314
+gains: it is a reversion toward the base model, not a targeted repair.
+
+\emph{Takeaway.} More than 80\% of this adapter's effect on MMLU, good and bad, flows through 3 of 6,144 expert slots.
+To intervene more precisely, we need to know \emph{what} makes these experts the conduit.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\linewidth]{../figures/f1_forgetting_recovery.pdf}
+  \caption{\textbf{Forgetting appears in 2 of 3 large-step RL runs, and removing the LoRA on the three super experts
+  removes it.} Change in 5-shot MMLU relative to the base model (81.01), in points with 95\% paired-bootstrap CIs
+  ($n = 14{,}042$), for three shared r768 GRPO runs. Grey: the ungated adapter. Orange: the same checkpoint with the
+  LoRA on \SE\ zeroed after training. Blue: a run with \SE\ gated during training (the whole-expert variant, Appendix~\ref{app:method}; not run
+  for $\alpha$362). The two seed-42 runs forget by about 0.9 points, and either gate returns them to base. Seed 7 does
+  not forget, and its gated variants also stay at base.}
+  \label{fig:forgetting}
+\end{figure}

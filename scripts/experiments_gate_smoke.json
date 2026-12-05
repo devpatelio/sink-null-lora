@@ -1,0 +1,30 @@
+{
+ "_comment": "2026-12-02 Task 4 GPU smoke: route-gated shared r48 a90 top64 gate, 5 steps.",
+ "phases": [
+  {
+   "name": "gate_smoke",
+   "jobs": [
+    {
+     "name": "gate_smoke_top64_r48_a90",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 48,
+     "lr": 0.0001,
+     "alpha": 90,
+     "seed": 42,
+     "ngpus": 4,
+     "steps": 5,
+     "eval_interval": 5,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/top64_e4shared_s42_st1-5.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "latest",
+     "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+    }
+   ]
+  }
+ ]
+}

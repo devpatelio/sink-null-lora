@@ -1,0 +1,9 @@
+L1E68 u2: top channels [711, 234, 747] energy [1.0, 0.0, 0.0] (one-hot would be 1.0)
+L2E92 u2: top channels [59, 700, 468] energy [1.0, 0.0, 0.0] (one-hot would be 1.0)
+L3E82 u2: top channels [423, 147, 455] energy [1.0, 0.0, 0.0] (one-hot would be 1.0)
+ratio to chance (1/I) of the fc1 update's energy along the sink channel u2; gate half / up half
+ungated_s42_FORGETS    L1:     3.8x /     3.5x | L2:     3.2x /     3.6x | L3:     4.8x /     0.6x
+ungated_s7             L1:     0.6x /     0.5x | L2:     0.6x /     0.5x | L3:     0.3x /     0.7x
+onlineSE3_s42          L1:     0.7x /     0.9x | L2:     0.5x /     1.5x | L3:     1.5x /     0.9x
+onlineSE3_s7           L1:     1.0x /     1.0x | L2:     1.0x /     0.9x | L3:     1.4x /     1.0x
+U90_r48                L1:     0.3x /     0.2x | L2:     0.4x /     0.4x | L3:     1.2x /     0.9x

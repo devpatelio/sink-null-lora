@@ -1,0 +1,218 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
+\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
+\global\let\oldcontentsline\contentsline
+\gdef\contentsline#1#2#3#4{\oldcontentsline{#1}{#2}{#3}}
+\global\let\oldnewlabel\newlabel
+\gdef\newlabel#1#2{\newlabelxx{#1}#2}
+\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
+\AtEndDocument{\ifx\hyper@anchor\@undefined
+\let\contentsline\oldcontentsline
+\let\newlabel\oldnewlabel
+\fi}
+\fi}
+\global\let\hyper@last\relax 
+\gdef\HyperFirstAtBeginDocument#1{#1}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{shazeer2017moe,fedus2022switch}
+\citation{qwen3}
+\citation{shao2024deepseekmath}
+\citation{hu2022lora}
+\citation{mccloskey1989catastrophic,kirkpatrick2017ewc}
+\citation{biderman2024lora}
+\citation{shenfeld2025razor,chen2025retaining}
+\citation{hendrycks2021mmlu}
+\citation{ace2026,drlora2026,epng2026,hellora2026}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{1}{Introduction}{section.1}{}}
+\citation{su2025superexperts}
+\citation{shazeer2017moe}
+\citation{fedus2022switch}
+\citation{qwen3}
+\citation{muennighoff2024olmoe}
+\citation{deepseekv2}
+\citation{hu2022lora}
+\citation{peftmoe2026}
+\citation{ace2026,drlora2026,epng2026,hellora2026}
+\citation{moesieve2026}
+\citation{mccloskey1989catastrophic,kirkpatrick2017ewc}
+\citation{biderman2024lora}
+\citation{shenfeld2025razor}
+\citation{chen2025retaining}
+\citation{wang2024esft}
+\citation{desmoe}
+\@writefile{toc}{\contentsline {paragraph}{Contributions.}{2}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Background and related work}{2}{section.2}\protected@file@percent }
+\newlabel{sec:background}{{2}{2}{Background and related work}{section.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Mixture-of-experts and MoE-LoRA.}{2}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Forgetting, and RL versus SFT.}{2}{section*.3}\protected@file@percent }
+\citation{xiao2024streamingllm}
+\citation{sun2024massive}
+\citation{su2025superexperts}
+\citation{qwen3}
+\citation{shao2024deepseekmath}
+\citation{yu2025dapo}
+\citation{skyrl}
+\citation{hu2022lora}
+\citation{kalajdzievski2023rslora}
+\citation{hendrycks2021mmlu}
+\citation{gao2023lmeval}
+\citation{merity2017wikitext}
+\@writefile{toc}{\contentsline {paragraph}{Attention sinks, massive activations and super experts.}{3}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Gap.}{3}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Experimental setup}{3}{section.3}\protected@file@percent }
+\newlabel{sec:setup}{{3}{3}{Experimental setup}{section.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Model and RL training.}{3}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Adapter layouts and gates.}{3}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Matching step size.}{3}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Evaluations.}{3}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Statistics and pre-registration.}{3}{section*.10}\protected@file@percent }
+\citation{su2025superexperts}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces \textbf  {Shared adapters drift more off-domain, and three experts carry most of it.} Teacher-forced per-token KL(adapted$\,\|\,$base) at step 30. ``+ SE3\ mask'' zeroes, after training, only the LoRA on the three super experts (1,68), (2,92), (3,82); percentages are the reduction relative to the same adapter unmasked.}}{4}{table.1}\protected@file@percent }
+\newlabel{tab:drift}{{1}{4}{\textbf {Shared adapters drift more off-domain, and three experts carry most of it.} Teacher-forced per-token KL(adapted$\,\|\,$base) at step 30. ``+ \SE \ mask'' zeroes, after training, only the LoRA on the three super experts (1,68), (2,92), (3,82); percentages are the reduction relative to the same adapter unmasked}{table.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Shared adapters match accuracy but drift, and the drift lives in three experts}{4}{section.4}\protected@file@percent }
+\newlabel{sec:drift}{{4}{4}{Shared adapters match accuracy but drift, and the drift lives in three experts}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}At matched step size the layouts tie on math, but not on drift}{4}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Three super experts carry most of the drift}{4}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:fisher}{{4.2}{4}{Three super experts carry most of the drift}{subsection.4.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}In runs that forget, the same mask restores MMLU}{4}{subsection.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {Forgetting appears in 2 of 3 large-step RL runs, and removing the LoRA on the three super experts removes it.} Change in 5-shot MMLU relative to the base model (81.01), in points with 95\% paired-bootstrap CIs ($n = 14{,}042$), for three shared r768 GRPO runs. Grey: the ungated adapter. Orange: the same checkpoint with the LoRA on SE3\ zeroed after training. Blue: a run with SE3\ gated during training (the whole-expert variant, Appendix\nobreakspace  {}\ref  {app:method}; not run for $\alpha $362). The two seed-42 runs forget by about 0.9 points, and either gate returns them to base. Seed 7 does not forget, and its gated variants also stay at base.}}{5}{figure.1}\protected@file@percent }
+\newlabel{fig:forgetting}{{1}{5}{\textbf {Forgetting appears in 2 of 3 large-step RL runs, and removing the LoRA on the three super experts removes it.} Change in 5-shot MMLU relative to the base model (81.01), in points with 95\% paired-bootstrap CIs ($n = 14{,}042$), for three shared r768 GRPO runs. Grey: the ungated adapter. Orange: the same checkpoint with the LoRA on \SE \ zeroed after training. Blue: a run with \SE \ gated during training (the whole-expert variant, Appendix~\ref {app:method}; not run for $\alpha $362). The two seed-42 runs forget by about 0.9 points, and either gate returns them to base. Seed 7 does not forget, and its gated variants also stay at base}{figure.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}The mechanism: forgetting runs through the attention sink}{5}{section.5}\protected@file@percent }
+\newlabel{sec:mechanism}{{5}{5}{The mechanism: forgetting runs through the attention sink}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Token-scoped gating: the effect lives at token 0}{5}{subsection.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Token-scoped gating of SE3{} on the forgetting checkpoint (shared r768 $\alpha $256, seed 42). MMLU 5-shot, $n = 14{,}042$, 95\% paired bootstrap CIs. $R$: share of the all-token mask's MMLU recovery. ``Lost back'': of the 436 answers U lost, how many the condition gets right again. ``Gained kept'': of the 314 answers U gained, how many it keeps. KL: per-token KL(adapted$\|$base) on WikiText, code and in-domain text. Gating token 0 alone reproduces the all-token mask; gating every other token has no measurable effect on MMLU.}}{6}{table.2}\protected@file@percent }
+\newlabel{tab:sinkscope}{{2}{6}{Token-scoped gating of \SE {} on the forgetting checkpoint (shared r768 $\alpha $256, seed 42). MMLU 5-shot, $n = 14{,}042$, 95\% paired bootstrap CIs. $R$: share of the all-token mask's MMLU recovery. ``Lost back'': of the 436 answers U lost, how many the condition gets right again. ``Gained kept'': of the 314 answers U gained, how many it keeps. KL: per-token KL(adapted$\|$base) on WikiText, code and in-domain text. Gating token 0 alone reproduces the all-token mask; gating every other token has no measurable effect on MMLU}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Where the three super experts are gated decides the outcome. Bars show each token scope's effect as a percentage of the all-token SE3{} mask's effect, for MMLU recovery (left, with 95\% CI) and WikiText KL reduction (right), on the shared r768 $\alpha $256 seed-42 checkpoint. Gating SE3{} at token 0 alone gives 86\% of the MMLU recovery and 95\% of the KL reduction; gating every other token gives about none. The forgetting effect lives at the attention sink.}}{6}{figure.2}\protected@file@percent }
+\newlabel{fig:sink}{{2}{6}{Where the three super experts are gated decides the outcome. Bars show each token scope's effect as a percentage of the all-token \SE {} mask's effect, for MMLU recovery (left, with 95\% CI) and WikiText KL reduction (right), on the shared r768 $\alpha $256 seed-42 checkpoint. Gating \SE {} at token 0 alone gives 86\% of the MMLU recovery and 95\% of the KL reduction; gating every other token gives about none. The forgetting effect lives at the attention sink}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Every first token looks the same, and RL captures that direction}{6}{subsection.5.2}\protected@file@percent }
+\citation{su2025superexperts}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Share of the adapter's fc2 update that lies on the sink direction (log scale), in layers 1--3. Left: Qwen3-30B-A3B after RL, ungated (grey) and with SE3{} gated during training (blue), two seeds. Right: OLMoE-1B-7B after high-learning-rate SFT, ungated, seeds 42, 7 and 13. Dashed lines: chance (a random direction). Without the gate, RL puts 19--33\% of the Qwen early-layer update on the sink direction, 146--256$\times $ chance, on both seeds; gating during training returns it to chance. The OLMoE adapters show no such capture.}}{7}{figure.3}\protected@file@percent }
+\newlabel{fig:alignment}{{3}{7}{Share of the adapter's fc2 update that lies on the sink direction (log scale), in layers 1--3. Left: Qwen3-30B-A3B after RL, ungated (grey) and with \SE {} gated during training (blue), two seeds. Right: OLMoE-1B-7B after high-learning-rate SFT, ungated, seeds 42, 7 and 13. Dashed lines: chance (a random direction). Without the gate, RL puts 19--33\% of the Qwen early-layer update on the sink direction, 146--256$\times $ chance, on both seeds; gating during training returns it to chance. The OLMoE adapters show no such capture}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Removing only the sink direction after training also costs math}{7}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Method: Sink-Null LoRA}{7}{section.6}\protected@file@percent }
+\newlabel{sec:method}{{6}{7}{Method: Sink-Null LoRA}{section.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Step 1: find the sink experts.}{7}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 2: find each sink expert's sink direction.}{7}{section*.12}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Sink-Null LoRA during GRPO on Qwen3-30B-A3B (shared r768 $\alpha $256, step 30). MMLU 5-shot, $n = 14{,}042$, base 81.01. $\Delta $ is Sink-Null minus the plain (ungated) run of the same seed, with 95\% paired bootstrap CIs over items. $R$ is the share of the plain run's MMLU loss that Sink-Null recovers ($R = 1$: back to base). DAPO is held-out math accuracy at step 30 (mean@4, $n = 500$). Seeds 42 and 13 forget; seed 7 does not, so it measures task cost only.}}{8}{table.3}\protected@file@percent }
+\newlabel{tab:method}{{3}{8}{Sink-Null LoRA during GRPO on Qwen3-30B-A3B (shared r768 $\alpha $256, step 30). MMLU 5-shot, $n = 14{,}042$, base 81.01. $\Delta $ is Sink-Null minus the plain (ungated) run of the same seed, with 95\% paired bootstrap CIs over items. $R$ is the share of the plain run's MMLU loss that Sink-Null recovers ($R = 1$: back to base). DAPO is held-out math accuracy at step 30 (mean@4, $n = 500$). Seeds 42 and 13 forget; seed 7 does not, so it measures task cost only}{table.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Step 3: train with the sink direction removed.}{8}{section*.13}\protected@file@percent }
+\newlabel{eq:sinknull}{{1}{8}{Step 3: train with the sink direction removed}{equation.6.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Results on Qwen}{8}{subsection.6.1}\protected@file@percent }
+\citation{deepseekv2}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Sink-Null LoRA against alternatives on Qwen, on the two forgetting seeds. Each cell is the change against the plain run of the same seed (MMLU / DAPO, points), from the same evaluations as Table\nobreakspace  {}\ref  {tab:method}. Post-hoc arms edit the plain adapter after training, so their DAPO comes from separate eval-only runs (mean@8), given where measured. --: not run.}}{9}{table.4}\protected@file@percent }
+\newlabel{tab:alternatives}{{4}{9}{Sink-Null LoRA against alternatives on Qwen, on the two forgetting seeds. Each cell is the change against the plain run of the same seed (MMLU / DAPO, points), from the same evaluations as Table~\ref {tab:method}. Post-hoc arms edit the plain adapter after training, so their DAPO comes from separate eval-only runs (mean@8), given where measured. --: not run}{table.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Why during training and not after}{9}{subsection.6.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Sink write and forgetting on Qwen at step 30 (exploratory). ``Sink write'' is $\|\Delta W u\|$ for the shared fc2 update and each super expert's sink direction, combined over layers 1--3 (for Sink-Null, of the raw matrices; the applied write is 0). ``Alignment'' is the share of layer 2's fc2 update energy on that direction (chance: 0.13\%). A smaller step halves the sink write; Sink-Null removes it while keeping the full update size.}}{10}{table.5}\protected@file@percent }
+\newlabel{tab:dose}{{5}{10}{Sink write and forgetting on Qwen at step 30 (exploratory). ``Sink write'' is $\|\Delta W u\|$ for the shared fc2 update and each super expert's sink direction, combined over layers 1--3 (for Sink-Null, of the raw matrices; the applied write is 0). ``Alignment'' is the share of layer 2's fc2 update energy on that direction (chance: 0.13\%). A smaller step halves the sink write; Sink-Null removes it while keeping the full update size}{table.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Removing the sink edit after training has an unpredictable math cost; intervening during training never did. Each point is a difference from the plain adapter with its 95\% CI, for seeds 42 and 7. Left: MMLU ($n = 14{,}042$). Right: DAPO held-out math ($n = 500$). Orange: post-hoc SE3{} mask; green: post-hoc Sink-Null; blue: SE3{} gated during training (the earlier whole-expert variant; training-time Sink-Null is in Table\nobreakspace  {}\ref  {tab:method}). Post-hoc math is mean@8 from eval-only runs, training-time math is mean@4 at step 30. Not shown: on the shared r768 $\alpha $362 checkpoint, the post-hoc mask \emph  {gained} math (+2.85\,[+0.85,\,+4.88]). Seed 7 did not forget, so its MMLU deltas are near 0.}}{10}{figure.4}\protected@file@percent }
+\newlabel{fig:posthoc}{{4}{10}{Removing the sink edit after training has an unpredictable math cost; intervening during training never did. Each point is a difference from the plain adapter with its 95\% CI, for seeds 42 and 7. Left: MMLU ($n = 14{,}042$). Right: DAPO held-out math ($n = 500$). Orange: post-hoc \SE {} mask; green: post-hoc Sink-Null; blue: \SE {} gated during training (the earlier whole-expert variant; training-time Sink-Null is in Table~\ref {tab:method}). Post-hoc math is mean@8 from eval-only runs, training-time math is mean@4 at step 30. Not shown: on the shared r768 $\alpha $362 checkpoint, the post-hoc mask \emph {gained} math (+2.85\ci {+0.85}{+4.88}). Seed 7 did not forget, so its MMLU deltas are near 0}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}A second model: DeepSeek-V2-Lite}{10}{subsection.6.3}\protected@file@percent }
+\newlabel{sec:dsv2}{{6.3}{10}{A second model: DeepSeek-V2-Lite}{subsection.6.3}{}}
+\citation{muennighoff2024olmoe}
+\citation{cobbe2021gsm8k}
+\citation{su2025superexperts}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces DeepSeek-V2-Lite at step 40: change against the plain run of the same seed (points). $^\dagger $: 95\% paired bootstrap CI excludes 0 (full CIs in Appendix\nobreakspace  {}\ref  {app:dsv2}). Plain runs forget on all seeds, most on seed 13, where training also degrades late (GSM8K 45.2 at step 30, 30.3 at step 40). ``Dual'' also projects the gate/up output side, which cannot cancel exactly through the SwiGLU product; we report it but do not recommend it. Its random-direction control (seed 42 only) keeps more MMLU than it does (57.04 vs.\ 55.19). The last two columns are absolute 3-seed means.}}{11}{table.6}\protected@file@percent }
+\newlabel{tab:dsv2}{{6}{11}{DeepSeek-V2-Lite at step 40: change against the plain run of the same seed (points). $^\dagger $: 95\% paired bootstrap CI excludes 0 (full CIs in Appendix~\ref {app:dsv2}). Plain runs forget on all seeds, most on seed 13, where training also degrades late (GSM8K 45.2 at step 30, 30.3 at step 40). ``Dual'' also projects the gate/up output side, which cannot cancel exactly through the SwiGLU product; we report it but do not recommend it. Its random-direction control (seed 42 only) keeps more MMLU than it does (57.04 vs.\ 55.19). The last two columns are absolute 3-seed means}{table.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Where the method does not apply: OLMoE under high-learning-rate SFT}{11}{section.7}\protected@file@percent }
+\newlabel{sec:boundary}{{7}{11}{Where the method does not apply: OLMoE under high-learning-rate SFT}{section.7}{}}
+\@writefile{toc}{\contentsline {paragraph}{Setup.}{11}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Findings.}{11}{section*.15}\protected@file@percent }
+\citation{shenfeld2025razor,chen2025retaining}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces OLMoE under high-learning-rate SFT: change against the ungated adapter of the same seed. Pooled estimates are the mean of per-seed deltas with an independent paired bootstrap per seed (95\% CI); ``recovered'' is the share of the ungated forgetting that the arm removes. Every expert gate is null and the random gate is worse; lower learning rates recover most of the forgetting; lowering the rank gives mixed results.}}{12}{table.7}\protected@file@percent }
+\newlabel{tab:olmoe}{{7}{12}{OLMoE under high-learning-rate SFT: change against the ungated adapter of the same seed. Pooled estimates are the mean of per-seed deltas with an independent paired bootstrap per seed (95\% CI); ``recovered'' is the share of the ungated forgetting that the arm removes. Every expert gate is null and the random gate is worse; lower learning rates recover most of the forgetting; lowering the rank gives mixed results}{table.7}{}}
+\@writefile{toc}{\contentsline {paragraph}{Hypothesis (not yet tested).}{12}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The method itself on OLMoE.}{12}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Qwen under SFT: separating model from training regime.}{12}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Discussion and limitations}{12}{section.8}\protected@file@percent }
+\newlabel{sec:discussion}{{8}{12}{Discussion and limitations}{section.8}{}}
+\@writefile{toc}{\contentsline {paragraph}{What the evidence supports.}{12}{section*.19}\protected@file@percent }
+\citation{chen2025retaining}
+\citation{ace2026,drlora2026,epng2026,hellora2026}
+\@writefile{toc}{\contentsline {paragraph}{What it is not.}{13}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{A practical recipe.}{13}{section*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Limitations.}{13}{section*.22}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Future work.}{13}{section*.23}\protected@file@percent }
+\bibstyle{unsrtnat}
+\bibdata{refs}
+\bibcite{shazeer2017moe}{{1}{2017}{{Shazeer et~al.}}{{Shazeer, Mirhoseini, Maziarz, Davis, Le, Hinton, and Dean}}}
+\bibcite{fedus2022switch}{{2}{2022}{{Fedus et~al.}}{{Fedus, Zoph, and Shazeer}}}
+\bibcite{qwen3}{{3}{2025}{{Qwen Team}}{{}}}
+\bibcite{shao2024deepseekmath}{{4}{2024}{{Shao et~al.}}{{}}}
+\bibcite{hu2022lora}{{5}{2022}{{Hu et~al.}}{{Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and Chen}}}
+\bibcite{mccloskey1989catastrophic}{{6}{1989}{{McCloskey and Cohen}}{{}}}
+\bibcite{kirkpatrick2017ewc}{{7}{2017}{{Kirkpatrick et~al.}}{{}}}
+\bibcite{biderman2024lora}{{8}{2024}{{Biderman et~al.}}{{}}}
+\bibcite{shenfeld2025razor}{{9}{2025}{{Shenfeld et~al.}}{{Shenfeld, Pari, and Agrawal}}}
+\bibcite{chen2025retaining}{{10}{2025}{{Chen et~al.}}{{Chen, Razin, Narasimhan, and Chen}}}
+\bibcite{hendrycks2021mmlu}{{11}{2021}{{Hendrycks et~al.}}{{Hendrycks, Burns, Basart, Zou, Mazeika, Song, and Steinhardt}}}
+\bibcite{ace2026}{{12}{2026}{{ACE authors}}{{}}}
+\bibcite{drlora2026}{{13}{2026}{{DR-LoRA authors}}{{}}}
+\bibcite{epng2026}{{14}{2026}{{EPnG authors}}{{}}}
+\bibcite{hellora2026}{{15}{2026}{{HELLoRA authors}}{{}}}
+\bibcite{su2025superexperts}{{16}{2025}{{Su et~al.}}{{}}}
+\bibcite{muennighoff2024olmoe}{{17}{2024}{{Muennighoff et~al.}}{{}}}
+\bibcite{deepseekv2}{{18}{2024}{{DeepSeek-AI}}{{}}}
+\bibcite{peftmoe2026}{{19}{2026}{{PEFT-for-MoE study authors}}{{}}}
+\bibcite{moesieve2026}{{20}{2026}{{MoE-Sieve authors}}{{}}}
+\bibcite{wang2024esft}{{21}{2024}{{Wang et~al.}}{{}}}
+\bibcite{desmoe}{{22}{2025}{{DES-MoE authors}}{{}}}
+\bibcite{xiao2024streamingllm}{{23}{2024}{{Xiao et~al.}}{{Xiao, Tian, Chen, Han, and Lewis}}}
+\bibcite{sun2024massive}{{24}{2024}{{Sun et~al.}}{{Sun, Chen, Kolter, and Liu}}}
+\bibcite{yu2025dapo}{{25}{2025}{{Yu et~al.}}{{}}}
+\@writefile{toc}{\contentsline {paragraph}{Conclusion.}{14}{section*.24}\protected@file@percent }
+\bibcite{skyrl}{{26}{2025}{{NovaSky Team}}{{}}}
+\bibcite{kalajdzievski2023rslora}{{27}{2023}{{Kalajdzievski}}{{}}}
+\bibcite{gao2023lmeval}{{28}{2023}{{Gao et~al.}}{{}}}
+\bibcite{merity2017wikitext}{{29}{2017}{{Merity et~al.}}{{Merity, Xiong, Bradbury, and Socher}}}
+\bibcite{cobbe2021gsm8k}{{30}{2021}{{Cobbe et~al.}}{{}}}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Pre-registration log}{15}{appendix.A}\protected@file@percent }
+\newlabel{app:prereg}{{A}{15}{Pre-registration log}{appendix.A}{}}
+\@writefile{toc}{\contentsline {paragraph}{Deviations.}{15}{section*.26}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {B}Reproducibility}{15}{appendix.B}\protected@file@percent }
+\newlabel{app:repro}{{B}{15}{Reproducibility}{appendix.B}{}}
+\@writefile{toc}{\contentsline {paragraph}{Code.}{15}{section*.27}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Pre-registered tests. ``Registered'' is when the rule was written; ``decided'' is when the verdict was logged. U = ungated, A = SE3{} masked at all tokens, SN = Sink-Null, RAND = random-direction control. MMLU deltas are paired over n = 14,042 items with 95\% bootstrap CIs.}}{16}{table.8}\protected@file@percent }
+\newlabel{tab:prereg}{{8}{16}{Pre-registered tests. ``Registered'' is when the rule was written; ``decided'' is when the verdict was logged. U = ungated, A = \SE {} masked at all tokens, SN = Sink-Null, RAND = random-direction control. MMLU deltas are paired over n = 14,042 items with 95\% bootstrap CIs}{table.8}{}}
+\citation{qwen3}
+\citation{shao2024deepseekmath}
+\citation{yu2025dapo}
+\citation{skyrl}
+\citation{hendrycks2021mmlu}
+\citation{muennighoff2024olmoe}
+\@writefile{toc}{\contentsline {paragraph}{Qwen RL hyperparameters.}{17}{section*.28}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{OLMoE SFT hyperparameters.}{17}{section*.29}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {C}Detector details}{17}{appendix.C}\protected@file@percent }
+\newlabel{app:detector}{{C}{17}{Detector details}{appendix.C}{}}
+\@writefile{toc}{\contentsline {paragraph}{Rule.}{17}{section*.30}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Qwen calibration.}{17}{section*.31}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{OLMoE output.}{17}{section*.32}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Output of the data-free detector. For each model, bars show the top experts by median token-0 peak $|$expert output$|$ over all token ids fed at position 0, labelled (layer, expert). Blue: flagged sink experts. Grey: below the 10\%-of-top cutoff (dashed line). Hatched: late layers ($\ge 0.75\cdot $depth), excluded by the depth cutoff that we added after the pre-registered calibration on Qwen failed. Top: Qwen3-30B-A3B, where the amended rule returns exactly the three super experts (2,92), (3,82) and (1,68); the runner-up (3,107) is just under the cutoff. Bottom: OLMoE-1B-7B, where it flags six experts. DeepSeek-V2-Lite is not shown.}}{18}{figure.5}\protected@file@percent }
+\newlabel{fig:detector}{{5}{18}{Output of the data-free detector. For each model, bars show the top experts by median token-0 peak $|$expert output$|$ over all token ids fed at position 0, labelled (layer, expert). Blue: flagged sink experts. Grey: below the 10\%-of-top cutoff (dashed line). Hatched: late layers ($\ge 0.75\cdot $depth), excluded by the depth cutoff that we added after the pre-registered calibration on Qwen failed. Top: Qwen3-30B-A3B, where the amended rule returns exactly the three super experts (2,92), (3,82) and (1,68); the runner-up (3,107) is just under the cutoff. Bottom: OLMoE-1B-7B, where it flags six experts. DeepSeek-V2-Lite is not shown}{figure.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Rank-1 token-0 subspace.}{18}{section*.33}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {D}Layout and drift details}{18}{appendix.D}\protected@file@percent }
+\newlabel{app:drift}{{D}{18}{Layout and drift details}{appendix.D}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces \textbf  {At matched step size, layouts tie on math.} Held-out DAPO accuracy (mean@4, \%) after 30 GRPO steps, single seed (s42), at matched $\alpha /\sqrt  {r} \approx 9$--13. A single score has a binomial SE of about $\pm 2$\,pt, and the only same-configuration seed pair in our runs differs by 5.4\,pt.}}{18}{table.9}\protected@file@percent }
+\newlabel{tab:layout}{{9}{18}{\textbf {At matched step size, layouts tie on math.} Held-out DAPO accuracy (mean@4, \%) after 30 GRPO steps, single seed (s42), at matched $\alpha /\sqrt {r} \approx 9$--13. A single score has a binomial SE of about $\pm 2$\pt , and the only same-configuration seed pair in our runs differs by 5.4\pt }{table.9}{}}
+\citation{su2025superexperts}
+\@writefile{toc}{\contentsline {section}{\numberline {E}Fisher ranking of expert gates}{19}{appendix.E}\protected@file@percent }
+\newlabel{app:fisher}{{E}{19}{Fisher ranking of expert gates}{appendix.E}{}}
+\@writefile{toc}{\contentsline {paragraph}{Ranking.}{19}{section*.34}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Independent check.}{19}{section*.35}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Masking test.}{19}{section*.36}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {F}Sink-Null details}{19}{appendix.F}\protected@file@percent }
+\newlabel{app:sinknull}{{F}{19}{Sink-Null details}{appendix.F}{}}
+\@writefile{toc}{\contentsline {paragraph}{Design.}{19}{section*.37}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Results.}{19}{section*.38}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {G}Sink-Null LoRA: implementation and tests}{19}{appendix.G}\protected@file@percent }
+\newlabel{app:method}{{G}{19}{Sink-Null LoRA: implementation and tests}{appendix.G}{}}
+\@writefile{toc}{\contentsline {paragraph}{Where the projection happens.}{19}{section*.39}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Tests.}{20}{section*.40}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The whole-expert gate (earlier variant).}{20}{section*.41}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {H}DeepSeek-V2-Lite details}{20}{appendix.H}\protected@file@percent }
+\newlabel{app:dsv2}{{H}{20}{DeepSeek-V2-Lite details}{appendix.H}{}}
+\@writefile{toc}{\contentsline {paragraph}{Trainer.}{20}{section*.42}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Full CIs.}{20}{section*.43}\protected@file@percent }
+\gdef \@abspage@last{20}

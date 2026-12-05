@@ -1,0 +1,24 @@
+{
+  "_comment": "Rerun of the alpha=32 seed-42 DAPO arms on the SkyRL PR #1884 head (d45a7eb8: Megatron-Bridge 8e7077c6, megatron-core d476c21b, vLLM 0.30, torch 2.13) instead of main@38f9fc6c (Bridge 7171584b, vLLM 0.33, torch 2.14). Same launcher and hyperparameters; only the code/dependency versions change. Requires the Ray head to be started from the PR venv. 2026-11-30: re-run of the shared arm only (the first attempt was stopped at ~step 44 to free GPUs); per-expert completed under the old scheduler; shared-outer dropped.",
+  "phases": [
+    {
+      "name": "dapo_pr1884",
+      "jobs": [
+        {
+          "name": "pr1884_shared_r768_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 768,
+          "lr": 0.0001,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 60,
+          "env": {
+            "SKYRL_DIR": "/mnt/work/dev_patel/lora_research/src/SkyRL-pr1884",
+            "VENV": "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron-pr1884"
+          }
+        }
+      ]
+    }
+  ]
+}

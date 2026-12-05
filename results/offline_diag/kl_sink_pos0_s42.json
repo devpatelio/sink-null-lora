@@ -1,0 +1,25 @@
+{
+ "e3_shared_r768_a256_s42:30|gate=superexperts3.npz|scope=pos0": {
+  "indomain_dapo_base_responses": {
+   "kl_ab": 0.06060253503177653,
+   "kl_ba": 0.06703064368362183,
+   "nll_base": 0.1475628833810116,
+   "nll_adapted": 0.20547415889762963,
+   "tokens": 186095.0
+  },
+  "wikitext103_test": {
+   "kl_ab": 0.02798629531005028,
+   "kl_ba": 0.02896628107143637,
+   "nll_base": 1.8836949433282906,
+   "nll_adapted": 1.9067245140336708,
+   "tokens": 261888.0
+  },
+  "code_python": {
+   "kl_ab": 0.00814219922526491,
+   "kl_ba": 0.008139207355590684,
+   "nll_base": 0.8693634604894986,
+   "nll_adapted": 0.8754894103006416,
+   "tokens": 261888.0
+  }
+ }
+}

@@ -1,0 +1,298 @@
+{
+ "seqcode_u90_s42": {
+  "source_math_run": "e4_shared_r48_a90_s42",
+  "train_reward": {
+   "1": 0.5078125,
+   "2": 0.37109375,
+   "3": 0.546875,
+   "4": 0.458984375,
+   "5": 0.51953125,
+   "6": 0.517578125,
+   "7": 0.658203125,
+   "8": 0.41383934020996094,
+   "9": 0.486328125,
+   "10": 0.646484375,
+   "11": 0.517578125,
+   "12": 0.458984375,
+   "13": 0.517578125,
+   "14": 0.583984375,
+   "15": 0.546875,
+   "16": 0.544921875,
+   "17": 0.47265625,
+   "18": 0.541015625,
+   "19": 0.46875,
+   "20": 0.544921875,
+   "21": 0.693359375,
+   "22": 0.41796875,
+   "23": 0.546875,
+   "24": 0.6484375,
+   "25": 0.58203125,
+   "26": 0.60546875,
+   "27": 0.673828125,
+   "28": 0.5859375,
+   "29": 0.5703125,
+   "30": 0.689453125
+  },
+  "paired": {
+   "dapo_heldout": {
+    "10": {
+     "n": 500,
+     "before": 0.45725,
+     "after": 0.45475,
+     "delta": -0.0025,
+     "lo": -0.017756249999999994,
+     "hi": 0.01225
+    },
+    "20": {
+     "n": 500,
+     "before": 0.45725,
+     "after": 0.45725,
+     "delta": 0.0,
+     "lo": -0.01525,
+     "hi": 0.015
+    },
+    "30": {
+     "n": 500,
+     "before": 0.45725,
+     "after": 0.46175,
+     "delta": 0.0045,
+     "lo": -0.0105,
+     "hi": 0.01925
+    }
+   },
+   "livecodebench": {
+    "10": {
+     "n": 279,
+     "before": 0.2849462365591398,
+     "after": 0.30376344086021506,
+     "delta": 0.01881720430107527,
+     "lo": -0.00044802867383512545,
+     "hi": 0.03808243727598566
+    },
+    "20": {
+     "n": 279,
+     "before": 0.2849462365591398,
+     "after": 0.3154121863799283,
+     "delta": 0.03046594982078853,
+     "lo": 0.00985663082437276,
+     "hi": 0.0524305555555554
+    },
+    "30": {
+     "n": 279,
+     "before": 0.2849462365591398,
+     "after": 0.3396057347670251,
+     "delta": 0.05465949820788531,
+     "lo": 0.03449820788530466,
+     "hi": 0.07571684587813621
+    }
+   }
+  },
+  "routing_overlap": {
+   "math_early_vs_code_early_M32": {
+    "topM_overlap_mean": 0.412109375,
+    "topM_overlap_min": 0.25,
+    "topM_overlap_max": 0.59375,
+    "random_expectation": 0.25,
+    "code_mass_in_math_hot_mean": 0.3732105247990825
+   },
+   "math_early_vs_code_early_M64": {
+    "topM_overlap_mean": 0.6946614583333334,
+    "topM_overlap_min": 0.5625,
+    "topM_overlap_max": 0.765625,
+    "random_expectation": 0.5,
+    "code_mass_in_math_hot_mean": 0.6320580866464368
+   },
+   "math_early_vs_code_late_M32": {
+    "topM_overlap_mean": 0.4075520833333333,
+    "topM_overlap_min": 0.1875,
+    "topM_overlap_max": 0.5625,
+    "random_expectation": 0.25,
+    "code_mass_in_math_hot_mean": 0.38973011204397684
+   },
+   "math_early_vs_code_late_M64": {
+    "topM_overlap_mean": 0.6871744791666666,
+    "topM_overlap_min": 0.578125,
+    "topM_overlap_max": 0.75,
+    "random_expectation": 0.5,
+    "code_mass_in_math_hot_mean": 0.6495476327031485
+   },
+   "math_late_vs_code_early_M32": {
+    "topM_overlap_mean": 0.318359375,
+    "topM_overlap_min": 0.1875,
+    "topM_overlap_max": 0.46875,
+    "random_expectation": 0.25,
+    "code_mass_in_math_hot_mean": 0.3320857621527356
+   },
+   "math_late_vs_code_early_M64": {
+    "topM_overlap_mean": 0.662109375,
+    "topM_overlap_min": 0.484375,
+    "topM_overlap_max": 0.75,
+    "random_expectation": 0.5,
+    "code_mass_in_math_hot_mean": 0.6169035460741292
+   },
+   "math_late_vs_code_late_M32": {
+    "topM_overlap_mean": 0.3001302083333333,
+    "topM_overlap_min": 0.1875,
+    "topM_overlap_max": 0.4375,
+    "random_expectation": 0.25,
+    "code_mass_in_math_hot_mean": 0.3366297424009481
+   },
+   "math_late_vs_code_late_M64": {
+    "topM_overlap_mean": 0.6520182291666666,
+    "topM_overlap_min": 0.46875,
+    "topM_overlap_max": 0.75,
+    "random_expectation": 0.5,
+    "code_mass_in_math_hot_mean": 0.62783849912719
+   }
+  },
+  "go_rule": "FALLBACK (drop < 2 pts or positive transfer): paired drop -0.45 pts [-1.93, 1.05]"
+ },
+ "seqcode_P_s42": {
+  "source_math_run": "e2_perexp_r48n_a32_s42",
+  "train_reward": {
+   "1": 0.4211711883544922,
+   "2": 0.353515625,
+   "3": 0.5291786193847656,
+   "4": 0.392578125,
+   "5": 0.49609375,
+   "6": 0.50390625,
+   "7": 0.64453125,
+   "8": 0.484375,
+   "9": 0.46875,
+   "10": 0.603515625,
+   "11": 0.53125,
+   "12": 0.474609375,
+   "13": 0.501953125,
+   "14": 0.56640625,
+   "15": 0.548828125,
+   "16": 0.509765625,
+   "17": 0.49609375,
+   "18": 0.53515625,
+   "19": 0.505859375,
+   "20": 0.5546875,
+   "21": 0.685546875,
+   "22": 0.435546875,
+   "23": 0.58203125,
+   "24": 0.6484375,
+   "25": 0.62109375,
+   "26": 0.59375,
+   "27": 0.705078125,
+   "28": 0.599609375,
+   "29": 0.591796875,
+   "30": 0.71875
+  },
+  "paired": {
+   "dapo_heldout": {
+    "10": {
+     "n": 500,
+     "before": 0.4565,
+     "after": 0.45,
+     "delta": -0.0065,
+     "lo": -0.01925,
+     "hi": 0.006
+    },
+    "20": {
+     "n": 500,
+     "before": 0.4565,
+     "after": 0.45875,
+     "delta": 0.00225,
+     "lo": -0.0115,
+     "hi": 0.01575
+    },
+    "30": {
+     "n": 500,
+     "before": 0.4565,
+     "after": 0.46425,
+     "delta": 0.00775,
+     "lo": -0.0085,
+     "hi": 0.02425
+    }
+   },
+   "livecodebench": {
+    "10": {
+     "n": 279,
+     "before": 0.28763440860215056,
+     "after": 0.3279569892473118,
+     "delta": 0.04032258064516129,
+     "lo": 0.0246415770609319,
+     "hi": 0.056899641577060935
+    },
+    "20": {
+     "n": 279,
+     "before": 0.28763440860215056,
+     "after": 0.3521505376344086,
+     "delta": 0.06451612903225806,
+     "lo": 0.04614695340501792,
+     "hi": 0.08378136200716846
+    },
+    "30": {
+     "n": 279,
+     "before": 0.28763440860215056,
+     "after": 0.3866487455197133,
+     "delta": 0.09901433691756273,
+     "lo": 0.07615367383512546,
+     "hi": 0.12275985663082438
+    }
+   }
+  },
+  "routing_overlap": {
+   "math_early_vs_code_early_M32": {
+    "topM_overlap_mean": 0.390625,
+    "topM_overlap_min": 0.1875,
+    "topM_overlap_max": 0.59375,
+    "random_expectation": 0.25,
+    "code_mass_in_math_hot_mean": 0.3643960744082599
+   },
+   "math_early_vs_code_early_M64": {
+    "topM_overlap_mean": 0.6819661458333334,
+    "topM_overlap_min": 0.578125,
+    "topM_overlap_max": 0.765625,
+    "random_expectation": 0.5,
+    "code_mass_in_math_hot_mean": 0.6297761556471366
+   },
+   "math_early_vs_code_late_M32": {
+    "topM_overlap_mean": 0.3828125,
+    "topM_overlap_min": 0.15625,
+    "topM_overlap_max": 0.625,
+    "random_expectation": 0.25,
+    "code_mass_in_math_hot_mean": 0.3718383648663151
+   },
+   "math_early_vs_code_late_M64": {
+    "topM_overlap_mean": 0.6689453125,
+    "topM_overlap_min": 0.546875,
+    "topM_overlap_max": 0.78125,
+    "random_expectation": 0.5,
+    "code_mass_in_math_hot_mean": 0.6400930934425505
+   },
+   "math_late_vs_code_early_M32": {
+    "topM_overlap_mean": 0.283203125,
+    "topM_overlap_min": 0.125,
+    "topM_overlap_max": 0.40625,
+    "random_expectation": 0.25,
+    "code_mass_in_math_hot_mean": 0.3179683911030859
+   },
+   "math_late_vs_code_early_M64": {
+    "topM_overlap_mean": 0.6458333333333334,
+    "topM_overlap_min": 0.46875,
+    "topM_overlap_max": 0.734375,
+    "random_expectation": 0.5,
+    "code_mass_in_math_hot_mean": 0.6092949583421934
+   },
+   "math_late_vs_code_late_M32": {
+    "topM_overlap_mean": 0.271484375,
+    "topM_overlap_min": 0.125,
+    "topM_overlap_max": 0.40625,
+    "random_expectation": 0.25,
+    "code_mass_in_math_hot_mean": 0.3188275626643556
+   },
+   "math_late_vs_code_late_M64": {
+    "topM_overlap_mean": 0.6393229166666666,
+    "topM_overlap_min": 0.46875,
+    "topM_overlap_max": 0.765625,
+    "random_expectation": 0.5,
+    "code_mass_in_math_hot_mean": 0.6181736228387412
+   }
+  },
+  "go_rule": "FALLBACK (drop < 2 pts or positive transfer): paired drop -0.78 pts [-2.43, 0.85]"
+ }
+}

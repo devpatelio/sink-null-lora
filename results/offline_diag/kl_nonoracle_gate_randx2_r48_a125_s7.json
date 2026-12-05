@@ -1,0 +1,25 @@
+{
+ "gate_randx2_r48_a125_s7:30|gate=nonoracle_rand_wikix2.npz": {
+  "indomain_dapo_base_responses": {
+   "kl_ab": 0.044633645585066585,
+   "kl_ba": 0.05738236914996163,
+   "nll_base": 0.1475628833810116,
+   "nll_adapted": 0.18831389032546708,
+   "tokens": 186095.0
+  },
+  "wikitext103_test": {
+   "kl_ab": 0.00652419092026216,
+   "kl_ba": 0.0065108435201155475,
+   "nll_base": 1.8837567168130436,
+   "nll_adapted": 1.886424950257541,
+   "tokens": 261888.0
+  },
+  "code_python": {
+   "kl_ab": 0.0022511238274132636,
+   "kl_ba": 0.002236598367481433,
+   "nll_base": 0.8693476501681122,
+   "nll_adapted": 0.86951934533851,
+   "tokens": 261888.0
+  }
+ }
+}

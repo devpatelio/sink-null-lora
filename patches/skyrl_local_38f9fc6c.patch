@@ -1,0 +1,1796 @@
+diff --git a/skyrl-gym/skyrl_gym/envs/lcb/livecodebench.py b/skyrl-gym/skyrl_gym/envs/lcb/livecodebench.py
+index 2246ad68..d4c694c7 100644
+--- a/skyrl-gym/skyrl_gym/envs/lcb/livecodebench.py
++++ b/skyrl-gym/skyrl_gym/envs/lcb/livecodebench.py
+@@ -601,6 +601,12 @@ def postprocess_lcb_sample(sample):
+     return sample
+ 
+ 
++def _temp_run(sample, generation, debug, result, metadata_list, timeout):
++    res, metadata = run_test(sample, test=generation, debug=debug, timeout=timeout)
++    result.append(res)
++    metadata_list.append(metadata)
++
++
+ def lcb_check_correctness(sample, generation, timeout=6, debug=False):
+     """Check correctness of code generation with a global timeout.
+     The global timeout is to catch some extreme/rare cases not handled by the timeouts
+@@ -608,16 +614,14 @@ def lcb_check_correctness(sample, generation, timeout=6, debug=False):
+     assert len(sample) >= 1, "Sample must contain at least one test case"
+     sample = postprocess_lcb_sample(sample)
+ 
+-    manager = multiprocessing.Manager()
++    # lora_research: SkyRL/Ray set the process-wide start method to "spawn", which cannot pickle a local target.
++    # Use a fork context (the original LiveCodeBench semantics) and a module-level target.
++    ctx = multiprocessing.get_context("fork")
++    manager = ctx.Manager()
+     result = manager.list()
+     metadata_list = manager.list()
+ 
+-    def _temp_run(sample, generation, debug, result, metadata_list, timeout):
+-        res, metadata = run_test(sample, test=generation, debug=debug, timeout=timeout)
+-        result.append(res)
+-        metadata_list.append(metadata)
+-
+-    p = multiprocessing.Process(
++    p = ctx.Process(
+         target=_temp_run,
+         args=(sample, generation, debug, result, metadata_list, timeout),
+     )
+diff --git a/skyrl/backends/skyrl_train/distributed/megatron/megatron_strategy.py b/skyrl/backends/skyrl_train/distributed/megatron/megatron_strategy.py
+index c5d771da..0cf805ed 100644
+--- a/skyrl/backends/skyrl_train/distributed/megatron/megatron_strategy.py
++++ b/skyrl/backends/skyrl_train/distributed/megatron/megatron_strategy.py
+@@ -611,7 +611,10 @@ class MegatronStrategy(DistributedStrategy):
+         if scheduler and load_lr_scheduler_states:
+             sharded_state_dict["lr_scheduler"] = scheduler.state_dict()
+ 
+-        if io.is_cloud_path(ckpt_dir):
++        if not sharded_state_dict:
++            # lora_research: LoRA weights-only load (SKYRL_RESUME_WEIGHTS_ONLY) has nothing to read from dist ckpt.
++            state_dict = {}
++        elif io.is_cloud_path(ckpt_dir):
+             state_dict = self._load_dist_checkpoint_from_cloud(ckpt_dir, sharded_state_dict)
+         else:
+             # Load from local filesystem with full parallel strategy.
+diff --git a/skyrl/backends/skyrl_train/workers/megatron/megatron_worker.py b/skyrl/backends/skyrl_train/workers/megatron/megatron_worker.py
+index 2db323ee..d6ed335a 100644
+--- a/skyrl/backends/skyrl_train/workers/megatron/megatron_worker.py
++++ b/skyrl/backends/skyrl_train/workers/megatron/megatron_worker.py
+@@ -845,6 +845,23 @@ class MegatronWorker:
+ 
+         patch_moe_release_dispatcher_probs()
+ 
++        # lora_research: optional per-expert LoRA dispatch-shape recording (SKYRL_RECORD_EXPERT_SPLITS).
++        from skyrl.backends.skyrl_train.patches.megatron.patch_record_expert_lora_splits import (
++            patch_record_expert_lora_splits,
++        )
++
++        patch_record_expert_lora_splits()
++
++        # lora_research: route-gated shared expert LoRA (SKYRL_MOE_LORA_GATE).
++        from skyrl.backends.skyrl_train.patches.megatron.patch_moe_lora_gate import patch_moe_lora_gate
++
++        patch_moe_lora_gate()
++
++        # lora_research: token-0 expert-LoRA gating (SKYRL_MOE_LORA_TOKEN0_GATE).
++        from skyrl.backends.skyrl_train.patches.megatron.patch_moe_lora_token0 import patch_moe_lora_token0
++
++        patch_moe_lora_token0()
++
+         # Let the TileLang SparseMLA kernel take NoPE MLA (q/k width 512) and top-k widths that
+         # are not a multiple of 64 (GLM-5.3-Flash k-pool: 2051); otherwise DSA falls back to a
+         # dense O(L^2) softmax. Delete along with the patch module once the megatron-core pin
+@@ -1710,6 +1727,10 @@ class MegatronPolicyWorkerBase(MegatronWorker, PolicyWorkerBase):
+ 
+     def load_checkpoint(self, ckpt_dir: str, load_optimizer_states: bool = True, load_lr_scheduler_states: bool = True):
+         states = super().load_checkpoint(ckpt_dir, load_optimizer_states, load_lr_scheduler_states)
++        # lora_research: a weights-only load (e.g. SKYRL_RESUME_WEIGHTS_ONLY) changes model params behind the optimizer's
++        # back. Refresh the fp32 main params from them, or the first step copies the pre-load main params back.
++        if not load_optimizer_states and getattr(self, "optimizer", None) is not None:
++            self.optimizer.reload_model_params()
+         self._sync_expert_nvfp4_weight_version()
+         return states
+ 
+@@ -2191,6 +2212,39 @@ class MegatronPolicyWorkerBase(MegatronWorker, PolicyWorkerBase):
+ 
+         torch.distributed.barrier()
+ 
++    def save_adapter_snapshot(self, out_dir: str) -> None:
++        """lora_research: save this rank's trainable (LoRA) tensors for offline analysis.
++
++        Writes ``<out_dir>/rank_{global_rank:04d}.pt`` with ``{"meta": ..., "tensors": {name: bf16 cpu}}``.
++        Grouped-expert adapters hold this EP rank's local experts (contiguous block ``ep_rank``); shared
++        adapters are saved on every rank so EP synchronization can be checked offline.
++        """
++        from skyrl.backends.skyrl_train.patches.megatron.patch_record_expert_lora_splits import (
++            flush_recorded_expert_lora_splits,
++        )
++
++        flush_recorded_expert_lora_splits()
++        sync_params_for_export(self.actor_module, getattr(self, "optimizer", None))
++        tensors = {}
++        for chunk_idx, chunk in enumerate(self.actor_module):
++            for name, param in chunk.named_parameters():
++                if param.requires_grad:
++                    tensors[f"{chunk_idx}.{name}"] = param.detach().to("cpu", copy=True)
++        meta = {
++            "global_rank": torch.distributed.get_rank(),
++            "tp_rank": mpu.get_tensor_model_parallel_rank(),
++            "tp_size": mpu.get_tensor_model_parallel_world_size(),
++            "ep_rank": mpu.get_expert_model_parallel_rank(),
++            "ep_size": mpu.get_expert_model_parallel_world_size(),
++            "pp_rank": mpu.get_pipeline_model_parallel_rank(),
++            "dp_rank": mpu.get_data_parallel_rank(),
++            "lora_alpha": self.cfg.policy.model.lora.alpha,
++            "lora_rank": self.cfg.policy.model.lora.rank,
++        }
++        os.makedirs(out_dir, exist_ok=True)
++        torch.save({"meta": meta, "tensors": tensors}, os.path.join(out_dir, f"rank_{meta['global_rank']:04d}.pt"))
++        torch.distributed.barrier()
++
+     async def broadcast_to_inference_engines(
+         self,
+         inference_engine_client: "InferenceEngineInterface",
+@@ -2221,6 +2275,17 @@ class MegatronPolicyWorkerBase(MegatronWorker, PolicyWorkerBase):
+             return
+ 
+         await self._sync_weights_to_inference_engines(inference_engine_client, inference_engine_cfg)
++        # lora_research: route-gated shared LoRA export counters (cumulative; one line per sync).
++        if (os.environ.get("SKYRL_MOE_LORA_GATE") or os.environ.get("SKYRL_MOE_LORA_TOKEN0_GATE")) and (
++            torch.distributed.get_rank() == 0
++        ):
++            from skyrl.backends.skyrl_train.patches.megatron.patch_moe_lora_gate import log_export_counts
++
++            log_export_counts()
++        if os.environ.get("SKYRL_MOE_LORA_TOKEN0_GATE") and torch.distributed.get_rank() == 0:
++            from skyrl.backends.skyrl_train.patches.megatron.patch_moe_lora_token0 import log_token0_counts
++
++            log_token0_counts()
+ 
+     def _set_pad_token_id(self, pad_token_id):
+         # this already gets set in the init_model method
+diff --git a/skyrl/backends/skyrl_train/workers/worker_dispatch.py b/skyrl/backends/skyrl_train/workers/worker_dispatch.py
+index 6823a560..cd9968b2 100644
+--- a/skyrl/backends/skyrl_train/workers/worker_dispatch.py
++++ b/skyrl/backends/skyrl_train/workers/worker_dispatch.py
+@@ -701,7 +701,9 @@ class WorkerDispatch:
+         model_id: Optional[str] = None,
+     ) -> None:
+         """Load checkpoint for model."""
+-        self._ensure_on_gpu(model, need_optimizer=load_optimizer_states, need_model=True)
++        # lora_research: always onload the optimizer. A weights-only load refreshes its main params from the loaded
++        # model params (MegatronPolicyWorkerBase.load_checkpoint), so it must be resident either way.
++        self._ensure_on_gpu(model, need_optimizer=True, need_model=True)
+         self.ensure_active_adapter(model, model_id)
+ 
+         deadline.ray_get(
+@@ -715,6 +717,13 @@ class WorkerDispatch:
+             "load_checkpoint",
+         )
+ 
++    def save_adapter_snapshot(self, model: str, out_dir: str) -> None:
++        """lora_research: each rank saves its trainable tensors (no GPU placement change)."""
++        deadline.ray_get(
++            self._actor_groups[model].async_run_ray_method("pass_through", "save_adapter_snapshot", out_dir),
++            "save_adapter_snapshot",
++        )
++
+     def save_hf_model(self, model: str, export_dir: str, tokenizer) -> None:
+         """Save model in HuggingFace format."""
+         self._ensure_on_gpu(model, need_optimizer=False, need_model=True)
+diff --git a/skyrl/train/trainer.py b/skyrl/train/trainer.py
+index efc63409..dae74211 100644
+--- a/skyrl/train/trainer.py
++++ b/skyrl/train/trainer.py
+@@ -328,6 +328,9 @@ class RayPPOTrainer:
+         async with self._weight_sync_deadline(), Timer("sync_weights"):
+             await self.dispatch.save_weights_for_sampler()
+ 
++        # lora_research: initial adapter snapshot (step 0 = init A, zero B).
++        self._maybe_save_adapter_snapshot(force=True)
++
+         # Compute start_epoch up-front so callback metadata is ready before
+         # any event fires (including the baseline eval below).
+         start_epoch = self.global_step // len(self.train_dataloader)
+@@ -346,6 +349,15 @@ class RayPPOTrainer:
+             self._fire("on_log", logs=eval_metrics)
+             self.tracker.log(eval_metrics, step=self.global_step, commit=True)
+ 
++        # lora_research: SKYRL_EVAL_ONLY=1 -> evaluate the loaded weights once and stop (no training, no checkpoint).
++        if os.environ.get("SKYRL_EVAL_ONLY") == "1":
++            logger.info("[lora_research] SKYRL_EVAL_ONLY=1: stopping after the pre-train eval")
++            await self.finalize_metrics("success")
++            if self._ray_gpu_monitor is not None:
++                self._ray_gpu_monitor.stop()
++            self.tracker.finish()
++            return
++
+         # initialize kl controller
+         if self.cfg.trainer.algorithm.use_kl_in_reward:
+             self.reward_kl_controller = get_kl_controller(self.cfg.trainer.algorithm)
+@@ -431,6 +443,13 @@ class RayPPOTrainer:
+                         with Timer("postprocess_generator_output", self.all_timings):
+                             generator_output, uids = self.postprocess_generator_output(generator_output, uids)
+ 
++                        # lora_research: log routing load from rollout routes, then drop them so the
++                        # step is unchanged (see skyrl/train/utils/route_stats.py).
++                        if self._route_stats_enabled() and generator_output.get("rollout_expert_indices"):
++                            with Timer("route_stats", self.all_timings):
++                                self._log_route_stats(generator_output, uids)
++                            generator_output["rollout_expert_indices"] = None
++
+                         # 2.1 print example just for debugging
+                         print_interval = self.cfg.trainer.print_example_interval
+                         if print_interval > 0 and self.global_step % print_interval == 0:
+@@ -523,6 +542,8 @@ class RayPPOTrainer:
+                         if hf_model_save:
+                             with Timer("save_hf_model", self.all_timings):
+                                 self.save_models()
++                        with Timer("adapter_snapshot", self.all_timings):
++                            self._maybe_save_adapter_snapshot()
+ 
+                         # 9. conditionally sync policy and ref at the end of the epoch
+                         if (
+@@ -1232,6 +1253,37 @@ class RayPPOTrainer:
+         return generator_output, uids
+ 
+     @torch.no_grad()
++    def _maybe_save_adapter_snapshot(self, force: bool = False) -> None:
++        """lora_research: every SKYRL_ADAPTER_SNAPSHOT_INTERVAL steps, each policy rank saves its trainable
++        (LoRA) tensors to <export_path>/adapter_snapshots/step_XXXXX/rank_YYYY.pt. Off when unset or 0."""
++        interval = int(os.environ.get("SKYRL_ADAPTER_SNAPSHOT_INTERVAL", "0") or 0)
++        if interval <= 0 or not (force or self.global_step % interval == 0):
++            return
++        out_dir = os.path.join(self.cfg.trainer.export_path, "adapter_snapshots", f"step_{self.global_step:05d}")
++        self.dispatch.save_adapter_snapshot("policy", out_dir)
++
++    def _route_stats_enabled(self) -> bool:
++        """lora_research: route stats are on when routes are returned but not replayed."""
++        return bool(self.cfg.generator.inference_engine.enable_return_routed_experts) and not bool(
++            getattr(self.cfg.trainer.policy.megatron_config, "moe_enable_routing_replay", False)
++        )
++
++    def _log_route_stats(self, generator_output: GeneratorOutput, uids: List[str]) -> None:
++        from skyrl.train.utils import route_stats
++
++        if not hasattr(self, "_route_stats_num_experts"):
++            self._route_stats_num_experts = route_stats.num_experts_from_model_path(self.cfg.trainer.policy.model.path)
++        num_experts = self._route_stats_num_experts
++        routes = generator_output["rollout_expert_indices"]
++        if num_experts is None:
++            num_experts = int(max(int(r.max()) for r in routes if r.size)) + 1
++        stats = route_stats.compute_route_stats(
++            routes, generator_output["prompt_token_ids"], generator_output["rewards"], uids, num_experts
++        )
++        out_dir = os.path.join(self.cfg.trainer.export_path, "route_stats")
++        route_stats.dump_route_stats(out_dir, self.global_step, stats)
++        self.all_metrics.update(route_stats.summary_metrics(stats))
++
+     def compute_advantages_and_returns(self, data: TrainingInputBatch) -> TrainingInputBatch:
+         """Calculate advantages and returns for the data batch.
+ 
+@@ -1798,9 +1850,12 @@ class RayPPOTrainer:
+             logger.warning(f"Failed to save dataloader state: {e}")
+ 
+         # Save additional trainer state
++        from skyrl.backends.skyrl_train.patches.megatron.patch_moe_lora_gate import gate_record
++
+         trainer_state = {
+             "global_step": self.global_step,
+             "config": asdict(self.cfg),
++            "moe_lora_gate": gate_record(),  # lora_research: lets a later load detect a gate mismatch
+         }
+         trainer_state_path = os.path.join(global_step_folder, "trainer_state.pt")
+         with io.open_file(trainer_state_path, "wb") as f:
+@@ -1906,11 +1961,25 @@ class RayPPOTrainer:
+         self._resumed_from_checkpoint = True
+         saved_global_step = trainer_state.get("global_step", global_step)
+         logger.info("Successfully loaded trainer state")
++        from skyrl.backends.skyrl_train.patches.megatron.patch_moe_lora_gate import gate_mismatch, gate_record
++
++        if "moe_lora_gate" in trainer_state or os.environ.get("SKYRL_MOE_LORA_GATE"):
++            msg = gate_mismatch(trainer_state.get("moe_lora_gate"), gate_record())
++            if msg:
++                logger.warning(msg)
+         if saved_global_step != global_step:
+             logger.warning(f"Global step mismatch: path={global_step}, saved={saved_global_step}. Using path value.")
+ 
++        # lora_research: SKYRL_RESUME_WEIGHTS_ONLY=1 -> start a NEW run from a checkpoint's weights (e.g. sequential
++        # task RL): fresh optimizer, LR schedule, dataloader and step counter.
++        weights_only = os.environ.get("SKYRL_RESUME_WEIGHTS_ONLY") == "1"
++        if weights_only:
++            logger.info("[lora_research] SKYRL_RESUME_WEIGHTS_ONLY=1: loading weights only, restarting at step 0")
++
+         # 2. Load dataloader state if available
+-        if io.exists(dataloader_state_path):
++        if weights_only:
++            pass
++        elif io.exists(dataloader_state_path):
+             try:
+                 with io.open_file(dataloader_state_path, "rb") as f:
+                     dataloader_state = torch.load(f, map_location="cpu", weights_only=False)
+@@ -1928,8 +1997,8 @@ class RayPPOTrainer:
+         self.dispatch.load_checkpoint(
+             "policy",
+             policy_ckpt_dir,
+-            load_optimizer_states=True,
+-            load_lr_scheduler_states=True,
++            load_optimizer_states=not weights_only,
++            load_lr_scheduler_states=not weights_only,
+         )
+         logger.info("Successfully loaded policy checkpoint")
+ 
+@@ -1945,6 +2014,8 @@ class RayPPOTrainer:
+             logger.info("Successfully loaded critic checkpoint")
+ 
+         logger.info(f"Successfully loaded complete checkpoint state from global_step_{global_step}")
++        if weights_only:
++            return 0, str(checkpoint_path)
+         return global_step, str(checkpoint_path)
+ 
+     def save_models(self):
+diff --git a/skyrl/train/utils/utils.py b/skyrl/train/utils/utils.py
+index 60bbd68f..0af32319 100644
+--- a/skyrl/train/utils/utils.py
++++ b/skyrl/train/utils/utils.py
+@@ -563,7 +563,19 @@ def validate_optimizer_offload_to_disk_cfg(cfg: SkyRLTrainConfig):
+         raise ValueError("optimizer_offload_to_disk requires a local trainer.ckpt_path.")
+ 
+ 
++def validate_eval_only(cfg: SkyRLTrainConfig) -> None:
++    """lora_research: SKYRL_EVAL_ONLY=1 stops after the pre-train eval, so that eval must run on resumed weights."""
++    if os.environ.get("SKYRL_EVAL_ONLY") != "1":
++        return
++    t = cfg.trainer
++    if not (t.eval_interval > 0 and t.eval_before_train):
++        raise ValueError("SKYRL_EVAL_ONLY=1 needs trainer.eval_interval > 0 and trainer.eval_before_train=true")
++    if t.resume_mode is None or str(t.resume_mode).lower() == "none":
++        raise ValueError("SKYRL_EVAL_ONLY=1 needs a trainer.resume_mode that loads weights (latest or from_path)")
++
++
+ def validate_cfg(cfg: SkyRLTrainConfig):
++    validate_eval_only(cfg)
+     if cfg.trainer.strategy == "fsdp2":
+         import warnings
+ 
+@@ -765,6 +777,16 @@ def validate_cfg(cfg: SkyRLTrainConfig):
+                 "`megatron_config.lora_config.experts_shared_outer_loras` is only supported with "
+                 f'`lora_type="lora"`, got lora_type="{megatron_lora_cfg.lora_type}"'
+             )
++        # lora_research: route-gated shared expert LoRA only applies to the plain shared expert adapter.
++        from skyrl.backends.skyrl_train.patches.megatron.patch_moe_lora_gate import validate_moe_lora_gate
++
++        validate_moe_lora_gate(
++            os.environ.get("SKYRL_MOE_LORA_GATE"),
++            cfg.trainer.policy.model.lora.share_expert_adapters,
++            megatron_lora_cfg.experts_shared_outer_loras,
++            merge_lora=megatron_lora_cfg.merge_lora,
++            weight_sync_backend=cfg.generator.inference_engine.weight_sync_backend,
++        )
+ 
+         # delta weight sync is not yet supported
+         # TODO (sumanthrh): Delta weight sync should be naturally supported for `merge_lora=true`, we should
+@@ -1026,9 +1048,13 @@ def validate_inference_engine_cfg(cfg: SkyRLTrainConfig):
+         assert (
+             cfg.trainer.strategy == "megatron"
+         ), "rollout router replay (r3) is only supported with Megatron training backend"
+-        assert (
+-            cfg.trainer.policy.megatron_config.moe_enable_routing_replay
+-        ), "moe_enable_routing_replay must be True to consume rollout expert indices"
++        # lora_research: without replay, the routes are only logged (skyrl/train/utils/route_stats.py) and the
++        # trainer drops them before the training step, so nothing consumes them; allow that combination.
++        if not cfg.trainer.policy.megatron_config.moe_enable_routing_replay:
++            logger.warning(
++                "enable_return_routed_experts without moe_enable_routing_replay: routes are logged as "
++                "route stats and dropped before training (lora_research patch); no router replay."
++            )
+ 
+     pp_size = ie_cfg.pipeline_parallel_size
+     tp_pp_size = tp_size * pp_size
+@@ -1276,6 +1302,24 @@ def prepare_runtime_environment(cfg: SkyRLTrainConfig) -> dict[str, str]:
+     if os.environ.get("WANDB_API_KEY"):
+         logger.info("Exporting wandb api key to ray runtime env")
+         env_vars["WANDB_API_KEY"] = os.environ["WANDB_API_KEY"]
++    # Other wandb settings (mode, dir, group, entity, ...) also live only in the driver env; on an
++    # existing Ray cluster the entrypoint task would otherwise run with the raylet's env instead.
++    for k, v in os.environ.items():
++        if k.startswith("WANDB_") and k != "WANDB_API_KEY":
++            env_vars[k] = v
++    # Read at import time in the entrypoint task; needed to run several jobs on one Ray cluster
++    # without their vLLM servers racing for the same port window.
++    if os.environ.get("SKYRL_VLLM_START_PORT"):
++        env_vars["SKYRL_VLLM_START_PORT"] = os.environ["SKYRL_VLLM_START_PORT"]
++    # lora_research: periodic LoRA adapter snapshots (read by the trainer in the entrypoint task).
++    if os.environ.get("SKYRL_ADAPTER_SNAPSHOT_INTERVAL"):
++        env_vars["SKYRL_ADAPTER_SNAPSHOT_INTERVAL"] = os.environ["SKYRL_ADAPTER_SNAPSHOT_INTERVAL"]
++    # lora_research: gated / Sink-Null shared expert LoRA (patch_moe_lora_gate), read inside the Megatron workers.
++    for k in ("SKYRL_MOE_LORA_GATE", "SKYRL_MOE_LORA_PROJ_TRAIN", "SKYRL_EVAL_ONLY"):
++        if os.environ.get(k):
++            env_vars[k] = os.environ[k]
++    if os.environ.get("SKYRL_RECORD_EXPERT_SPLITS"):
++        env_vars["SKYRL_RECORD_EXPERT_SPLITS"] = os.environ["SKYRL_RECORD_EXPERT_SPLITS"]
+ 
+     if os.environ.get("MLFLOW_TRACKING_URI"):
+         logger.info("Exporting mlflow tracking uri to ray runtime env")
+diff --git a/skyrl/backends/skyrl_train/patches/megatron/patch_moe_lora_gate.py b/skyrl/backends/skyrl_train/patches/megatron/patch_moe_lora_gate.py
+new file mode 100644
+index 00000000..3131a957
+--- /dev/null
++++ b/skyrl/backends/skyrl_train/patches/megatron/patch_moe_lora_gate.py
+@@ -0,0 +1,307 @@
++"""lora_research: route-gated shared expert LoRA (``SKYRL_MOE_LORA_GATE=<npz>``).
++
++With ``share_expert_adapters=true`` one adapter (A, B) serves every expert. This patch scales expert e's update
++by a fixed per-expert gate phi[layer, e] in [0, 1]:
++
++    delta W_e = phi_e * (alpha / r) * B @ A
++
++phi comes from the npz key ``phi`` ([num_layers, num_experts], built by
++``lora_research/scripts/make_moe_lora_gate.py``) and stays fixed for the run. Two places must agree:
++
++* **Trainer forward.** Bridge applies the shared ``ParallelLinearAdapter`` to the grouped-expert input, whose
++  rows are sorted by local expert with counts ``m_splits``. The adapter output is multiplied per row by
++  phi of that row's expert, so cold experts get no update and send no gradient into (A, B).
++* **Sink-Null in training** (``SKYRL_MOE_LORA_PROJ_TRAIN=1``, gate npz with ``proj_*`` keys). Rows of a listed
++  expert enter the shared adapter as x - (x U) U^T (fp32), i.e. that expert trains with A_e = A (I - U U^T). The
++  base linear is untouched. Export applies the same projection, so trainer and vLLM agree.
++* **Merged export to vLLM** (``merge_lora=true``). Every merge path picks each expert's adapter slice through
++  ``MegatronPeftBridge._select_expert_adapter_weight``. The B (linear_out) slice is scaled by phi_e there,
++  out of place: with EP=1 the slice is the live parameter.
++"""
++
++from __future__ import annotations
++
++import contextvars
++import functools
++import hashlib
++import os
++import re
++from typing import Callable, Optional
++
++import numpy as np
++import torch
++from loguru import logger
++
++ENV_VAR = "SKYRL_MOE_LORA_GATE"
++PROJ_TRAIN_ENV = "SKYRL_MOE_LORA_PROJ_TRAIN"
++
++_EXPERT_LINEAR = re.compile(r"(?:^|\.)layers\.(\d+)\.mlp\.experts\.(linear_fc[12])(?:$|\.)")
++# (layer, id of the B tensor) for the merge call in progress; None outside a gated expert merge.
++_EXPORT_CTX: contextvars.ContextVar = contextvars.ContextVar("moe_lora_gate_export", default=None)
++
++
++def parse_expert_linear(name: str) -> Optional[tuple[int, str]]:
++    """``(layer, "linear_fc1"|"linear_fc2")`` for a routed-expert linear name, else None."""
++    m = _EXPERT_LINEAR.search(name or "")
++    return (int(m.group(1)), m.group(2)) if m else None
++
++
++def token_scale(phi_layer: torch.Tensor, ep_rank: int, splits: list[int], numel: int) -> torch.Tensor:
++    """Per-row gate for expert-sorted grouped input: this EP rank's phi slice repeated by token counts."""
++    if sum(splits) != numel:
++        raise ValueError(f"expert splits sum to {sum(splits)} but the adapter output has {numel} rows")
++    n = len(splits)
++    local = phi_layer[ep_rank * n : (ep_rank + 1) * n]
++    return torch.repeat_interleave(local, torch.as_tensor(splits, device=local.device))
++
++
++def _splits_from_call(args: tuple, kwargs: dict) -> list[int]:
++    splits = kwargs.get("m_splits")
++    if splits is None:
++        splits = kwargs.get("tokens_per_expert")
++    if splits is None and args:
++        splits = args[0]
++    if splits is None:
++        raise ValueError("gated expert LoRA needs grouped expert token splits (m_splits)")
++    if isinstance(splits, torch.Tensor):
++        splits = splits.tolist()
++    return [int(s) for s in splits]
++
++
++def project_rows(x: torch.Tensor, layer_proj: dict, ep_rank: int, splits: list[int]) -> torch.Tensor:
++    """Sink-Null on expert-sorted grouped rows: rows of each listed global expert e get x - (x U_e) U_e^T (fp32
++    math, x's dtype out); all other rows are returned unchanged. layer_proj: {global expert: U [in, k]}."""
++    if sum(splits) != x.shape[0]:
++        raise ValueError(f"expert splits sum to {sum(splits)} but the adapter input has {x.shape[0]} rows")
++    n, out = len(splits), None
++    offs = [0]
++    for c in splits:
++        offs.append(offs[-1] + c)
++    for e, U in layer_proj.items():
++        i = e - ep_rank * n
++        if not 0 <= i < n or splits[i] == 0:
++            continue
++        if out is None:
++            out = x.clone()
++        seg = x[offs[i] : offs[i + 1]].float()
++        U = U.to(x.device, torch.float32)
++        out[offs[i] : offs[i + 1]] = (seg - (seg @ U) @ U.T).to(x.dtype)
++    return x if out is None else out
++
++
++def wrap_adapter_forward(adapter_cls, phi: torch.Tensor, ep_rank_fn: Callable[[], int], proj: Optional[dict] = None) -> None:
++    """Scale routed-expert adapter outputs per token by phi and (training Sink-Null) project the adapter input of
++    listed experts: proj[(layer, expert, "linear_fc1"|"linear_fc2")] = U [in, k]. Idempotent."""
++    if getattr(adapter_cls, "_moe_lora_gate_forward", False):
++        return
++    phi = phi.detach().float().cpu()
++    rows: dict = {}  # (layer, device) -> phi row on that device
++    by_site: dict = {}  # (layer, fc) -> {expert: U}
++    announced: set = set()
++    for (layer, e, fc), U in (proj or {}).items():
++        by_site.setdefault((int(layer), fc), {})[int(e)] = U.detach().float()
++
++    original_forward = adapter_cls.forward
++
++    @functools.wraps(original_forward)
++    def forward(self, x, *args, **kwargs):
++        parsed = parse_expert_linear(getattr(self, "base_linear_name", "")) if getattr(self, "is_expert", False) else None
++        if parsed is None:
++            return original_forward(self, x, *args, **kwargs)
++        layer, fc = parsed
++        splits = _splits_from_call(args, kwargs)
++        site = by_site.get((layer, fc))
++        if site:
++            x = project_rows(x, site, ep_rank_fn(), splits)
++            adapter_cls._moe_lora_gate_proj_calls += 1
++            if (layer, fc) not in announced:  # worker loguru output is not captured by the driver log; print once
++                announced.add((layer, fc))
++                print(f"[moe_lora_gate] train-time Sink-Null active: layer {layer} {fc} experts {sorted(site)} "
++                      f"ep_rank {ep_rank_fn()} rows {x.shape[0]}", flush=True)
++        out = original_forward(self, x, *args, **kwargs)
++        key = (layer, out.device)
++        if key not in rows:
++            rows[key] = phi[layer].to(out.device)
++        scale = token_scale(rows[key], ep_rank_fn(), splits, out.shape[0])
++        adapter_cls._moe_lora_gate_calls += 1
++        return out * scale.to(out.dtype).unsqueeze(-1)
++
++    adapter_cls.forward = forward
++    adapter_cls._moe_lora_gate_forward = True
++    adapter_cls._moe_lora_gate_calls = 0
++    adapter_cls._moe_lora_gate_proj_calls = 0
++
++
++def wrap_export_merge(bridge_cls, phi: torch.Tensor, proj: Optional[dict] = None) -> None:
++    """Scale each expert's B slice by phi_e wherever Bridge merges expert LoRA for export, and (Sink-Null) project the
++    A slice of listed experts: A_e' = A (I - U U^T) for proj[(layer, expert, "linear_fc1"|"linear_fc2")] = U [in, k].
++    Wraps once; a repeated call only replaces the (phi, proj) state."""
++    bridge_cls._moe_lora_gate_state = (phi.detach().float().cpu(), dict(proj or {}))
++    if getattr(bridge_cls, "_moe_lora_gate_export", False):
++        return
++
++    def with_context(method):
++        @functools.wraps(method)
++        def wrapped(self, *args, **kwargs):
++            adapter_weights = kwargs.get("adapter_weights", args[2] if len(args) > 2 else None)
++            ctx = None
++            if adapter_weights and len(adapter_weights) == 1:
++                aw = adapter_weights[0]
++                parsed = parse_expert_linear(getattr(aw, "global_base_prefix", ""))
++                if parsed is not None:
++                    ctx = (parsed[0], id(aw.linear_out_weight.weight), id(aw.linear_in_weight.weight), parsed[1])
++            token = _EXPORT_CTX.set(ctx)
++            try:
++                return method(self, *args, **kwargs)
++            finally:
++                _EXPORT_CTX.reset(token)
++
++        return wrapped
++
++    original_select = bridge_cls._select_expert_adapter_weight
++
++    @functools.wraps(original_select)
++    def select(self, weight, gathered, expert_idx, num_experts):
++        res = original_select(self, weight, gathered, expert_idx, num_experts)
++        ctx = _EXPORT_CTX.get()
++        if ctx is None:
++            return res
++        phi, proj = bridge_cls._moe_lora_gate_state
++        if id(weight) == ctx[2]:
++            U = proj.get((ctx[0], int(expert_idx), ctx[3]))
++            if U is None:
++                return res
++            bridge_cls._moe_lora_gate_export_projected += 1
++            U = U.to(res.device, torch.float32)
++            rf = res.float()
++            return (rf - (rf @ U) @ U.T).to(res.dtype)  # out of place: res may be the live A parameter
++        if id(weight) != ctx[1]:
++            return res
++        g = float(phi[ctx[0], expert_idx])
++        bridge_cls._moe_lora_gate_export_slices += 1
++        if g == 0.0:
++            bridge_cls._moe_lora_gate_export_zeroed += 1
++        return res * g  # out of place: res may be the live B parameter
++
++    bridge_cls._merge_lora_adapter_weights = with_context(bridge_cls._merge_lora_adapter_weights)
++    bridge_cls._merge_grouped_export_adapter_weights = with_context(bridge_cls._merge_grouped_export_adapter_weights)
++    bridge_cls._select_expert_adapter_weight = select
++    bridge_cls._moe_lora_gate_export = True
++    bridge_cls._moe_lora_gate_export_slices = 0
++    bridge_cls._moe_lora_gate_export_zeroed = 0
++    bridge_cls._moe_lora_gate_export_projected = 0
++
++
++def validate_moe_lora_gate(
++    gate_path: Optional[str],
++    share_expert_adapters: bool,
++    experts_shared_outer_loras: bool,
++    merge_lora: bool = True,
++    weight_sync_backend: str = "nccl",
++) -> None:
++    """A gate only applies to the plain shared expert adapter; refuse anything it would silently skip."""
++    if not gate_path:
++        return
++    if not share_expert_adapters or experts_shared_outer_loras:
++        raise ValueError(
++            f"{ENV_VAR} gates the shared expert LoRA and needs trainer.policy.model.lora.share_expert_adapters=true "
++            "and megatron_config.lora_config.experts_shared_outer_loras=false"
++        )
++    # The gate is applied on export only in the merged path (_select_expert_adapter_weight). Adapter-only export
++    # and sharded_rdt's own B@A merge skip it, so vLLM would sample from the ungated adapter.
++    if not merge_lora:
++        raise ValueError(f"{ENV_VAR} needs megatron_config.lora_config.merge_lora=true (adapter export is not gated)")
++    if weight_sync_backend == "sharded_rdt":
++        raise ValueError(f"{ENV_VAR} does not support weight_sync_backend=sharded_rdt (its merge is not gated)")
++
++
++def gate_record() -> Optional[dict]:
++    """The active gate (path + content hash), stored with each checkpoint so a later load can detect a mismatch."""
++    path = os.environ.get(ENV_VAR)
++    if not path:
++        return None
++    with open(path, "rb") as f:
++        return {"path": path, "sha256": hashlib.sha256(f.read()).hexdigest()}
++
++
++def gate_mismatch(saved: Optional[dict], current: Optional[dict]) -> Optional[str]:
++    """A warning when the checkpoint's gate differs from this run's (None when they match)."""
++    if (saved or {}).get("sha256") == (current or {}).get("sha256"):
++        return None
++    was = saved["path"] if saved else "ungated"
++    now = current["path"] if current else "ungated"
++    return f"[moe_lora_gate] checkpoint was saved with gate {was} but this run is {now} ({ENV_VAR})"
++
++
++def load_phi(path: str) -> torch.Tensor:
++    phi = np.load(path)["phi"].astype(np.float32)
++    if phi.ndim != 2 or not np.isfinite(phi).all() or phi.min() < 0 or phi.max() > 1:
++        raise ValueError(f"{ENV_VAR}={path}: phi must be a finite [layers, experts] array in [0, 1]")
++    return torch.from_numpy(phi)
++
++
++def load_sinkproj(path: str) -> dict:
++    """Sink-Null projections in a gate npz -> {(layer, expert, "linear_fc1"|"linear_fc2"): U [in, k] fp32}, or {}.
++    Same format as lora_research/scripts/offline_lora_diag.load_sinkproj (proj_index, proj_fc1, proj_fc2)."""
++    z = np.load(path)
++    if "proj_index" not in z.files:
++        return {}
++    out = {}
++    for (layer, e), U1, U2 in zip(z["proj_index"].tolist(), z["proj_fc1"], z["proj_fc2"]):
++        for fc, U in (("linear_fc1", U1), ("linear_fc2", U2)):
++            U = np.asarray(U, dtype=np.float32)
++            if not np.allclose(U.T @ U, np.eye(U.shape[1]), atol=1e-4):
++                raise ValueError(f"{ENV_VAR}={path}: {fc} basis for (layer {layer}, expert {e}) is not orthonormal")
++            out[(int(layer), int(e), fc)] = torch.from_numpy(U)
++    return out
++
++
++def check_proj_eval_only(proj: dict) -> None:
++    """Sink-Null projections need either an eval-only run (export path only) or SKYRL_MOE_LORA_PROJ_TRAIN=1 (the
++    trainer forward projects too). Refuse a training run that would train unprojected but export projected."""
++    if proj and os.environ.get("SKYRL_EVAL_ONLY") != "1" and os.environ.get(PROJ_TRAIN_ENV) != "1":
++        raise ValueError(
++            f"{ENV_VAR} carries Sink-Null projections: set SKYRL_EVAL_ONLY=1 (post-hoc eval) or "
++            f"{PROJ_TRAIN_ENV}=1 (train with the projection in the trainer forward)"
++        )
++
++
++def patch_moe_lora_gate() -> bool:
++    path = os.environ.get(ENV_VAR)
++    if not path:
++        return False
++    from megatron.bridge.models.conversion.peft_bridge import MegatronPeftBridge
++    from megatron.bridge.peft.utils import ParallelLinearAdapter
++    from megatron.core import parallel_state
++
++    phi = load_phi(path)
++    proj = load_sinkproj(path)
++    check_proj_eval_only(proj)
++    train_proj = proj if os.environ.get(PROJ_TRAIN_ENV) == "1" else None
++    wrap_adapter_forward(
++        ParallelLinearAdapter, phi, ep_rank_fn=parallel_state.get_expert_model_parallel_rank, proj=train_proj
++    )
++    wrap_export_merge(MegatronPeftBridge, phi, proj)
++    logger.info(
++        f"[moe_lora_gate] enabled: {path} shape={tuple(phi.shape)} mean_phi={phi.mean().item():.4f} "
++        f"sinknull_proj={sorted(proj)} train_proj={bool(train_proj)}"
++    )
++    return True
++
++
++def log_export_counts() -> None:
++    """Log cumulative export gate counters (called after each weight sync)."""
++    from megatron.bridge.models.conversion.peft_bridge import MegatronPeftBridge
++    from megatron.bridge.peft.utils import ParallelLinearAdapter
++
++    s = getattr(MegatronPeftBridge, "_moe_lora_gate_export_slices", None)
++    if s is None:
++        return
++    z = MegatronPeftBridge._moe_lora_gate_export_zeroed
++    pj = getattr(MegatronPeftBridge, "_moe_lora_gate_export_projected", 0)
++    calls = getattr(ParallelLinearAdapter, "_moe_lora_gate_calls", 0)
++    pcalls = getattr(ParallelLinearAdapter, "_moe_lora_gate_proj_calls", 0)
++    logger.info(
++        f"[moe_lora_gate] forward_calls={calls} proj_forward_calls={pcalls} export_slices={s} export_zeroed={z} "
++        f"export_projected={pj}"
++    )
+diff --git a/skyrl/backends/skyrl_train/patches/megatron/patch_moe_lora_token0.py b/skyrl/backends/skyrl_train/patches/megatron/patch_moe_lora_token0.py
+new file mode 100644
+index 00000000..960deed6
+--- /dev/null
++++ b/skyrl/backends/skyrl_train/patches/megatron/patch_moe_lora_token0.py
+@@ -0,0 +1,206 @@
++"""lora_research: token-0 expert-LoRA gating (``SKYRL_MOE_LORA_TOKEN0_GATE=<npz>``).
++
++Experts with ``phi == 0`` in the npz lose their (shared) LoRA contribution at the **first token of every sequence**
++during the trainer forward; at every other position, and for every other expert, the adapter is unchanged. This
++protects the attention sink (token 0) from the adapter while keeping those experts trainable elsewhere (spec:
++docs/superpowers/specs/2026-12-02-sensitivity-probe.md, "Training-time token-0 gating").
++
++Mechanism: an exact correction after each gated MoE layer. For a first-token row t routed to a gated expert e with
++routing weight p, ``out[t] -= p * (expert_e(x_t; base + LoRA) - expert_e(x_t; base))``. Autograd through the
++correction cancels the LoRA gradient from those rows, so A/B receive no signal from (token 0, gated expert). The gated
++experts' frozen base weights (fc1, fc2) are broadcast once from their expert-parallel owner and cached on every rank;
++the shared LoRA factors are local on every rank.
++
++vLLM cannot apply a position-scoped adapter (weights are merged). The merged export therefore gates the listed
++experts at **all** tokens (``wrap_export_merge`` from patch_moe_lora_gate, export only); MMLU is measured exactly with
++lora_research/scripts/lmeval_gated.py ``--gate_scope pos0``.
++"""
++
++from __future__ import annotations
++
++import functools
++import os
++from typing import Callable, Optional
++
++import numpy as np
++import torch
++import torch.nn.functional as F
++from loguru import logger
++
++ENV_VAR = "SKYRL_MOE_LORA_TOKEN0_GATE"
++
++
++def load_gated(path: str) -> dict[int, list[int]]:
++    """{0-based layer: [experts with phi == 0]} from a gate npz (key ``phi`` [layers, experts])."""
++    phi = np.load(path)["phi"]
++    out: dict[int, list[int]] = {}
++    for layer, e in np.argwhere(phi == 0).tolist():
++        out.setdefault(int(layer), []).append(int(e))
++    return out
++
++
++def check_env_conflict() -> None:
++    if os.environ.get(ENV_VAR) and os.environ.get("SKYRL_MOE_LORA_GATE"):
++        raise ValueError(f"{ENV_VAR} and SKYRL_MOE_LORA_GATE are mutually exclusive (token-0 vs all-token gating)")
++
++
++def first_token_rows(seq_len: int, batch: int, padding_mask=None, packed_seq_params=None) -> torch.Tensor:
++    """Row indices (into hidden_states.reshape(-1, H), seq-first layout row = s * batch + b) of each sequence's
++    first real token. Packed (thd): batch must be 1; starts come from cu_seqlens_q_padded (else cu_seqlens_q), empty
++    sequences skipped. Unpacked: padding_mask is batch-first [B, S], True = padding; None means every row starts at 0."""
++    if packed_seq_params is not None:
++        if batch != 1:
++            raise ValueError(f"packed sequences need batch == 1, got {batch}")
++        cu = packed_seq_params.cu_seqlens_q_padded
++        if cu is None:
++            cu = packed_seq_params.cu_seqlens_q
++        cu = cu.long().cpu()
++        starts, ends = cu[:-1], cu[1:]
++        keep = (ends > starts) & (starts < seq_len)
++        return starts[keep].unique()
++    if padding_mask is None:
++        return torch.arange(batch, dtype=torch.long)
++    valid = ~padding_mask.bool().cpu()  # [B, S]
++    has = valid.any(1)
++    first_s = valid.float().argmax(1)
++    b = torch.arange(batch)[has]
++    return (first_s[has].long() * batch + b).sort().values
++
++
++def expert_lora_delta(x, W1, W2, A1, B1, s1, A2, B2, s2) -> torch.Tensor:
++    """expert(x; base + shared LoRA) - expert(x; base) for a SwiGLU expert, in fp32. fc1 rows are [gate; up]."""
++    x = x.float()
++    W1, W2 = W1.float(), W2.float()
++    h_base = x @ W1.T
++    h_lora = h_base + s1 * ((x @ A1.float().T) @ B1.float().T)
++    g_b, u_b = h_base.chunk(2, dim=-1)
++    g_l, u_l = h_lora.chunk(2, dim=-1)
++    a_base, a_lora = F.silu(g_b) * u_b, F.silu(g_l) * u_l
++    return (a_lora - a_base) @ W2.T + s2 * ((a_lora @ A2.float().T) @ B2.float().T)
++
++
++def wrap_moe_forward(moe_cls, gated: dict[int, list[int]], params_fn: Callable) -> None:
++    """Wrap ``moe_cls.forward`` (Megatron MoELayer signature) to apply the token-0 correction on gated layers.
++    ``params_fn(moe_layer)`` returns ``get(e) -> (W1, W2, A1, B1, s1, A2, B2, s2)`` and must be called collectively
++    (it may broadcast). Idempotent per class."""
++    if getattr(moe_cls, "_moe_lora_token0_orig", None) is not None:
++        moe_cls._moe_lora_token0_gated = dict(gated)
++        return
++    original = moe_cls.forward
++    moe_cls._moe_lora_token0_orig = original
++    moe_cls._moe_lora_token0_gated = dict(gated)
++    moe_cls._moe_lora_token0_rows = 0
++
++    @functools.wraps(original)
++    def forward(self, hidden_states, intermediate_tensors=None, padding_mask=None, input_ids=None,
++                packed_seq_params=None):
++        layer = int(self.layer_number) - 1
++        experts = type(self)._moe_lora_token0_gated.get(layer)
++        if not experts or intermediate_tensors is not None:
++            return original(self, hidden_states, intermediate_tensors, padding_mask, input_ids, packed_seq_params)
++        get = params_fn(self)  # collective on first use per layer
++        captured = {}
++        cls_route = type(self).route
++
++        def route(*args, **kwargs):
++            probs, routing_map = cls_route(self, *args, **kwargs)
++            captured["probs"] = probs
++            return probs, routing_map
++
++        self.route = route
++        try:
++            out, bias = original(self, hidden_states, intermediate_tensors, padding_mask, input_ids, packed_seq_params)
++        finally:
++            del self.route
++        S, Bsz, Hd = hidden_states.shape
++        rows = first_token_rows(S, Bsz, padding_mask, packed_seq_params).to(hidden_states.device)
++        if rows.numel() == 0:
++            return out, bias
++        x = hidden_states.reshape(-1, Hd).index_select(0, rows)
++        probs = captured["probs"].reshape(S * Bsz, -1).index_select(0, rows)
++        corr = torch.zeros(rows.numel(), Hd, device=x.device, dtype=torch.float32)
++        for e in experts:
++            p = probs[:, e]
++            hit = p != 0
++            if bool(hit.any()):
++                d = expert_lora_delta(x[hit], *get(e))
++                corr = corr.index_add(0, hit.nonzero().squeeze(-1), p[hit].float().unsqueeze(-1) * d)
++        type(self)._moe_lora_token0_rows += int(rows.numel())
++        flat = out.reshape(-1, Hd).index_add(0, rows, -corr.to(out.dtype))
++        return flat.reshape(out.shape), bias
++
++    moe_cls.forward = forward
++
++
++def unwrap_moe_forward(moe_cls) -> None:
++    orig = getattr(moe_cls, "_moe_lora_token0_orig", None)
++    if orig is not None:
++        moe_cls.forward = orig
++        moe_cls._moe_lora_token0_orig = None
++
++
++def _megatron_params_fn(gated: dict[int, list[int]]):
++    """params_fn for real Megatron MoELayers: gated experts' base fc1/fc2 weights broadcast once from their
++    expert-parallel owner (cached), shared LoRA factors read live from the experts' LoRA wrappers."""
++    from megatron.core import parallel_state
++
++    cache: dict = {}
++
++    def params_fn(moe):
++        layer = int(moe.layer_number) - 1
++        fc1, fc2 = moe.experts.linear_fc1, moe.experts.linear_fc2
++        if layer not in cache:
++            n_local = int(moe.num_local_experts)
++            ep_rank = parallel_state.get_expert_model_parallel_rank()
++            group = parallel_state.get_expert_model_parallel_group()
++            ws = {}
++            for e in gated[layer]:
++                owner = e // n_local
++                tensors = []
++                for lin in (fc1, fc2):
++                    base = getattr(lin, "to_wrap", lin)
++                    ref = getattr(base, "weight0")
++                    if ep_rank == owner:
++                        w = getattr(base, f"weight{e - owner * n_local}").detach().clone().contiguous()
++                    else:
++                        w = torch.empty_like(ref)
++                    if torch.distributed.is_initialized() and torch.distributed.get_world_size(group) > 1:
++                        torch.distributed.broadcast(w, src=torch.distributed.get_global_rank(group, owner), group=group)
++                    tensors.append(w)
++                ws[e] = tuple(tensors)
++            cache[layer] = ws
++            logger.info(f"[moe_lora_token0] layer {layer}: cached base weights for experts {gated[layer]}")
++        ws = cache[layer]
++        a1, a2 = fc1.adapter, fc2.adapter
++
++        def get(e):
++            W1, W2 = ws[e]
++            return (W1, W2, a1.linear_in.weight, a1.linear_out.weight, a1.alpha / a1.dim,
++                    a2.linear_in.weight, a2.linear_out.weight, a2.alpha / a2.dim)
++
++        return get
++
++    return params_fn
++
++
++def patch_moe_lora_token0() -> bool:
++    path = os.environ.get(ENV_VAR)
++    if not path:
++        return False
++    check_env_conflict()
++    from megatron.bridge.models.conversion.peft_bridge import MegatronPeftBridge
++    from megatron.core.transformer.moe.moe_layer import MoELayer
++
++    from skyrl.backends.skyrl_train.patches.megatron.patch_moe_lora_gate import load_phi, wrap_export_merge
++
++    gated = load_gated(path)
++    wrap_moe_forward(MoELayer, gated, _megatron_params_fn(gated))
++    wrap_export_merge(MegatronPeftBridge, load_phi(path))  # vLLM: gated experts off at all tokens (export only)
++    logger.info(f"[moe_lora_token0] enabled: {path} gated={gated} (trainer: token 0 only; vLLM export: all tokens)")
++    return True
++
++
++def log_token0_counts() -> None:
++    from megatron.core.transformer.moe.moe_layer import MoELayer
++
++    logger.info(f"[moe_lora_token0] corrected_rows={getattr(MoELayer, '_moe_lora_token0_rows', 0)}")
+diff --git a/skyrl/backends/skyrl_train/patches/megatron/patch_record_expert_lora_splits.py b/skyrl/backends/skyrl_train/patches/megatron/patch_record_expert_lora_splits.py
+new file mode 100644
+index 00000000..8a41d101
+--- /dev/null
++++ b/skyrl/backends/skyrl_train/patches/megatron/patch_record_expert_lora_splits.py
+@@ -0,0 +1,90 @@
++"""lora_research: record per-expert LoRA dispatch shapes for the rank-padding benchmark.
++
++When ``SKYRL_RECORD_EXPERT_SPLITS=<dir>`` is set, wraps Megatron-Bridge's
++``GroupedExpertLinearAdapter.forward`` (per-expert LoRA on grouped MoE experts) and records, per call:
++
++  name     adapter's base linear name (layer + projection)
++  rank     LoRA rank (``self.dim``)
++  grouped  1 if the grouped-GEMM fast path is eligible, 0 if Bridge falls back to its per-expert loop
++           (bf16 grouped_mm needs every matrix dimension to be a multiple of 8, so rank 6 loops)
++  grad     1 if autograd is on (training forward), 0 otherwise (log-prob forward)
++  splits   local expert row counts (length = num_local_experts)
++
++Records are flushed every ``_FLUSH_EVERY`` calls to ``<dir>/rank{R}_part{K}.npz``. The adapter's math is
++untouched: the wrapper only reads arguments and calls the original forward.
++"""
++
++import functools
++import os
++
++import numpy as np
++import torch
++from loguru import logger
++
++_FLUSH_EVERY = 2000
++
++
++def patch_record_expert_lora_splits() -> bool:
++    out_dir = os.environ.get("SKYRL_RECORD_EXPERT_SPLITS")
++    if not out_dir:
++        return False
++    from megatron.bridge.peft import utils as bridge_peft_utils
++
++    cls = getattr(bridge_peft_utils, "GroupedExpertLinearAdapter", None)
++    if cls is None or getattr(cls, "_lora_research_recording", False):
++        return False
++    os.makedirs(out_dir, exist_ok=True)
++    state = {"names": [], "rank": [], "grouped": [], "grad": [], "splits": [], "part": 0}
++
++    def flush():
++        if not state["names"]:
++            return
++        rank = torch.distributed.get_rank() if torch.distributed.is_initialized() else 0
++        width = max(len(s) for s in state["splits"])
++        splits = np.zeros((len(state["splits"]), width), dtype=np.int32)
++        for i, s in enumerate(state["splits"]):
++            splits[i, : len(s)] = s
++        np.savez_compressed(
++            os.path.join(out_dir, f"rank{rank:04d}_part{state['part']:05d}.npz"),
++            names=np.array(state["names"]),
++            rank=np.array(state["rank"], dtype=np.int32),
++            grouped=np.array(state["grouped"], dtype=np.int8),
++            grad=np.array(state["grad"], dtype=np.int8),
++            splits=splits,
++        )
++        state["part"] += 1
++        for k in ("names", "rank", "grouped", "grad", "splits"):
++            state[k] = []
++
++    original_forward = cls.forward
++
++    @functools.wraps(original_forward)
++    def forward(self, x, *args, **kwargs):
++        try:
++            splits = self._extract_expert_splits(args, kwargs)
++            grouped = (not self._is_te_fp8_enabled()) and self._can_use_grouped_mm(x) if x.shape[0] else False
++            state["names"].append(self.base_linear_name)
++            state["rank"].append(int(self.dim))
++            state["grouped"].append(int(bool(grouped)))
++            state["grad"].append(int(torch.is_grad_enabled()))
++            state["splits"].append([int(s) for s in splits])
++            if len(state["names"]) >= _FLUSH_EVERY:
++                flush()
++        except Exception as e:  # never break training for a diagnostic
++            logger.warning(f"expert split recording failed: {e}")
++        return original_forward(self, x, *args, **kwargs)
++
++    cls.forward = forward
++    cls._lora_research_recording = True
++    cls._lora_research_flush = staticmethod(flush)
++    logger.info(f"Recording per-expert LoRA dispatch shapes to {out_dir}")
++    return True
++
++
++def flush_recorded_expert_lora_splits() -> None:
++    from megatron.bridge.peft import utils as bridge_peft_utils
++
++    cls = getattr(bridge_peft_utils, "GroupedExpertLinearAdapter", None)
++    flush = getattr(cls, "_lora_research_flush", None)
++    if flush is not None:
++        flush()
+diff --git a/skyrl/train/utils/route_stats.py b/skyrl/train/utils/route_stats.py
+new file mode 100644
+index 00000000..8c108fc8
+--- /dev/null
++++ b/skyrl/train/utils/route_stats.py
+@@ -0,0 +1,126 @@
++"""Per-step MoE routing-load statistics from rollout routes (lora_research local patch).
++
++Enabled when ``generator.inference_engine.enable_return_routed_experts=True`` and Megatron router
++replay is off. vLLM then returns each trajectory's routed experts. This module writes one
++compressed ``.npz`` per training step under ``<export_path>/route_stats/`` and the trainer drops the
++routes afterwards, so the training step itself is unchanged (no replay, no extra data to workers).
++
++Per trajectory i, route rows cover the prompt and response except the last token. Row t is the
++forward pass at input token t. The loss-bearing rows (those that produce response tokens) are
++``[P_i - 1, n_rows)``, where P_i is the prompt length.
++
++Saved arrays:
++  counts      uint16 [N, L, E]  routed-token counts on loss-bearing rows, per trajectory
++  prompt_load float32 [L, E]    routed-token counts on prompt rows, summed over the batch
++  reward      float32 [N]       scalar reward (sum of per-token rewards)
++  adv         float32 [N]       GRPO advantage, (r - mean_group) / (std_group + 1e-6)
++  group       int32   [N]       prompt-group id (index of the uid)
++  n_rows      int32   [N]       loss-bearing rows per trajectory
++"""
++
++from __future__ import annotations
++
++import json
++import os
++from collections import defaultdict
++from typing import List, Optional
++
++import numpy as np
++
++
++def num_experts_from_model_path(model_path: str) -> Optional[int]:
++    cfg_path = os.path.join(model_path, "config.json")
++    if not os.path.exists(cfg_path):
++        return None
++    with open(cfg_path) as f:
++        cfg = json.load(f)
++    for key in ("num_experts", "n_routed_experts", "num_local_experts"):
++        if cfg.get(key):
++            return int(cfg[key])
++    return None
++
++
++def _scalar_reward(r) -> float:
++    if isinstance(r, (list, tuple, np.ndarray)):
++        return float(np.sum(np.asarray(r, dtype=np.float64)))
++    return float(r)
++
++
++def _bincount_layers(rows: np.ndarray, num_experts: int) -> np.ndarray:
++    """rows: [T, L, k] int -> [L, E] counts."""
++    num_layers = rows.shape[1]
++    if rows.shape[0] == 0:
++        return np.zeros((num_layers, num_experts), dtype=np.int64)
++    offsets = (np.arange(num_layers, dtype=np.int64) * num_experts)[None, :, None]
++    flat = (rows.astype(np.int64) + offsets).ravel()
++    return np.bincount(flat, minlength=num_layers * num_experts).reshape(num_layers, num_experts)
++
++
++def compute_route_stats(
++    routes: List[np.ndarray],
++    prompt_token_ids: List[List[int]],
++    rewards: list,
++    uids: List[str],
++    num_experts: int,
++) -> dict:
++    n = len(routes)
++    num_layers = routes[0].shape[1]
++    reward = np.array([_scalar_reward(r) for r in rewards], dtype=np.float64)
++
++    group_index = {}
++    group = np.empty(n, dtype=np.int32)
++    members = defaultdict(list)
++    for i, uid in enumerate(uids):
++        g = group_index.setdefault(uid, len(group_index))
++        group[i] = g
++        members[g].append(i)
++    adv = np.zeros(n, dtype=np.float64)
++    for idx in members.values():
++        r = reward[idx]
++        adv[idx] = (r - r.mean()) / (r.std() + 1e-6)
++
++    counts = np.zeros((n, num_layers, num_experts), dtype=np.uint16)
++    prompt_load = np.zeros((num_layers, num_experts), dtype=np.int64)
++    n_rows = np.zeros(n, dtype=np.int32)
++    for i, rows in enumerate(routes):
++        start = max(len(prompt_token_ids[i]) - 1, 0)
++        start = min(start, rows.shape[0])
++        prompt_load += _bincount_layers(rows[:start], num_experts)
++        c = _bincount_layers(rows[start:], num_experts)
++        counts[i] = np.minimum(c, np.iinfo(np.uint16).max)
++        n_rows[i] = rows.shape[0] - start
++
++    return {
++        "counts": counts,
++        "prompt_load": prompt_load.astype(np.float32),
++        "reward": reward.astype(np.float32),
++        "adv": adv.astype(np.float32),
++        "group": group,
++        "n_rows": n_rows,
++    }
++
++
++def summary_metrics(stats: dict) -> dict:
++    """A few scalars for W&B: how uneven response-token load is across experts."""
++    load = stats["counts"].sum(axis=0).astype(np.float64)  # [L, E]
++    total = load.sum(axis=1, keepdims=True)
++    p = load / np.maximum(total, 1.0)
++    num_experts = load.shape[1]
++    entropy = -(p * np.log(np.where(p > 0, p, 1.0))).sum(axis=1) / np.log(num_experts)
++    mean = load.mean(axis=1, keepdims=True)
++    max_over_mean = (load.max(axis=1, keepdims=True) / np.maximum(mean, 1e-9)).ravel()
++    cold = (load < 0.5 * mean).mean(axis=1)
++    return {
++        "routing/norm_entropy_mean": float(entropy.mean()),
++        "routing/norm_entropy_min": float(entropy.min()),
++        "routing/max_over_mean_mean": float(max_over_mean.mean()),
++        "routing/max_over_mean_max": float(max_over_mean.max()),
++        "routing/frac_experts_below_half_mean": float(cold.mean()),
++    }
++
++
++def dump_route_stats(out_dir: str, step: int, stats: dict) -> str:
++    os.makedirs(out_dir, exist_ok=True)
++    path = os.path.join(out_dir, f"step_{step:05d}.npz")
++    np.savez_compressed(path, **stats)
++    return path
+diff --git a/tests/backends/skyrl_train/patches/megatron/test_moe_lora_gate.py b/tests/backends/skyrl_train/patches/megatron/test_moe_lora_gate.py
+new file mode 100644
+index 00000000..955b765e
+--- /dev/null
++++ b/tests/backends/skyrl_train/patches/megatron/test_moe_lora_gate.py
+@@ -0,0 +1,382 @@
++"""CPU tests for the route-gated shared expert LoRA patch (lora_research, SKYRL_MOE_LORA_GATE)."""
++
++from __future__ import annotations
++
++from types import SimpleNamespace
++
++import numpy as np
++import pytest
++import torch
++
++pytestmark = pytest.mark.megatron
++
++try:
++    from megatron.bridge.models.conversion import peft_bridge
++
++    from skyrl.backends.skyrl_train.patches.megatron import patch_moe_lora_gate as G
++except ModuleNotFoundError as e:
++    if not e.name or (e.name != "megatron" and not e.name.startswith("megatron.") and "patch_moe_lora_gate" not in e.name):
++        raise
++    if "patch_moe_lora_gate" in (e.name or ""):
++        raise
++    pytest.skip(f"megatron unavailable: {e}", allow_module_level=True)
++
++
++def test_parse_expert_linear():
++    assert G.parse_expert_linear("module.decoder.layers.3.mlp.experts.linear_fc1") == (3, "linear_fc1")
++    assert G.parse_expert_linear("decoder.layers.47.mlp.experts.linear_fc2") == (47, "linear_fc2")
++    for n in (
++        "decoder.layers.3.mlp.shared_experts.linear_fc1",
++        "decoder.layers.3.self_attention.linear_qkv",
++        "decoder.layers.3.mlp.linear_fc1",
++    ):
++        assert G.parse_expert_linear(n) is None
++
++
++def test_token_scale_ep_offset_and_empty_expert():
++    phi = torch.arange(8.0) / 7
++    s = G.token_scale(phi, ep_rank=1, splits=[2, 0, 1, 3], numel=6)
++    assert torch.allclose(s, torch.tensor([4, 4, 6, 7, 7, 7.0]) / 7)
++    with pytest.raises(ValueError):
++        G.token_scale(phi, 1, [2, 0, 1, 3], numel=5)
++
++
++def _stub_cls():
++    class Stub(torch.nn.Module):
++        def __init__(self, name, is_expert=True):
++            super().__init__()
++            torch.manual_seed(0)
++            self.W = torch.nn.Parameter(torch.randn(5, 3))
++            self.base_linear_name = name
++            self.is_expert = is_expert
++
++        def forward(self, x, *args, **kwargs):
++            return x @ self.W
++
++    return Stub
++
++
++PHI = torch.stack([torch.arange(8.0) / 7, torch.ones(8)])  # [L=2, E=8]
++NAME0 = "decoder.layers.0.mlp.experts.linear_fc1"
++
++
++def test_forward_gated_matches_reference_and_grads():
++    Stub = _stub_cls()
++    ref = Stub(NAME0)
++    G.wrap_adapter_forward(Stub, PHI, ep_rank_fn=lambda: 1)
++    gated = Stub(NAME0)
++    x = torch.randn(6, 5, requires_grad=True)
++    splits = [2, 0, 1, 3]
++    out = gated(x, splits)
++    scale = G.token_scale(PHI[0], 1, splits, 6)
++    expected = (x @ ref.W) * scale[:, None]
++    assert torch.allclose(out, expected)
++    out.sum().backward()
++    expected.sum().backward()
++    assert torch.allclose(gated.W.grad, ref.W.grad)
++    # splits passed as a tensor kwarg resolve the same way
++    assert torch.allclose(gated(x, m_splits=torch.tensor(splits)), out)
++
++
++def test_forward_phi_ones_is_identity_and_zero_expert_no_grad():
++    Stub = _stub_cls()
++    ref = Stub(NAME0)
++    phi = torch.ones(2, 8)
++    G.wrap_adapter_forward(Stub, phi, ep_rank_fn=lambda: 1)
++    gated = Stub(NAME0)
++    x = torch.randn(6, 5)
++    assert torch.equal(gated(x, [2, 0, 1, 3]), x @ ref.W)  # ref shares the wrapped class: use its raw math
++
++    phi2 = torch.ones(2, 8)
++    phi2[0, 6] = 0.0  # ep_rank 1 holds experts 4..7; expert 6 owns row 2 under splits [2,0,1,3]
++    Stub2 = _stub_cls()
++    G.wrap_adapter_forward(Stub2, phi2, ep_rank_fn=lambda: 1)
++    m = Stub2(NAME0)
++    x = torch.randn(6, 5, requires_grad=True)
++    y = m(x, [2, 0, 1, 3])
++    assert torch.equal(y[2], torch.zeros(3))
++    y.sum().backward()
++    assert torch.equal(x.grad[2], torch.zeros(5))
++    assert x.grad[0].abs().sum() > 0
++
++
++def test_forward_untouched_for_non_expert_and_shared_experts():
++    Stub = _stub_cls()
++    G.wrap_adapter_forward(Stub, torch.zeros(2, 8), ep_rank_fn=lambda: 0)
++    x = torch.randn(4, 5)
++    for m in (Stub(NAME0, is_expert=False), Stub("decoder.layers.0.mlp.shared_experts.linear_fc1")):
++        assert torch.equal(m(x, [1, 1, 1, 1]), x @ m.W)
++
++
++@pytest.mark.parametrize("ep_size", [1, 4])
++def test_export_merge_scales_only_B(monkeypatch, ep_size):
++    cls = peft_bridge.MegatronPeftBridge
++    phi = torch.ones(2, 8)
++    phi[0, 5] = 0.0
++    phi[0, 6] = 0.5
++    G.wrap_export_merge(cls, phi)
++    monkeypatch.setattr(peft_bridge.parallel_state, "get_expert_model_parallel_world_size", lambda: ep_size)
++    bridge = object.__new__(cls)
++    torch.manual_seed(1)
++    r, d_in, d_out, alpha = 2, 4, 3, 4
++    A = torch.randn(r, d_in)
++    B = torch.randn(d_out, r)
++    B_before = B.clone()
++    # Shared 2-D adapter: distinct per-rank copies make cross-rank indexing observable.
++    gathered = {id(A): [A + k for k in range(ep_size)], id(B): [B + k for k in range(ep_size)]}
++    if ep_size > 1:
++        monkeypatch.setattr(bridge, "_gather_expert_adapter_weight", lambda w: gathered[id(w)], raising=False)
++    aw = SimpleNamespace(
++        global_base_prefix="decoder.layers.0.mlp.experts.linear_fc1",
++        adapter_key=None,
++        alpha=alpha,
++        dim=r,
++        linear_in_weight=SimpleNamespace(weight=A),
++        linear_out_weight=SimpleNamespace(weight=B),
++    )
++    base = torch.randn(d_out, d_in)
++    s0, z0 = cls._moe_lora_gate_export_slices, cls._moe_lora_gate_export_zeroed
++    for e in (2, 5, 6):
++        task = SimpleNamespace(global_param_name=f"decoder.layers.0.mlp.experts.linear_fc1.weight{e}")
++        out = bridge._merge_grouped_export_adapter_weights(task, {"w": base.clone()}, [aw], 8)["w"]
++        k = e // (8 // ep_size) if ep_size > 1 else 0
++        Ak, Bk = (A + k, B + k) if ep_size > 1 else (A, B)
++        expected = base + float(phi[0, e]) * (alpha / r) * (Bk @ Ak)
++        assert torch.allclose(out, expected, atol=1e-5), e
++        if phi[0, e] == 0:
++            assert torch.equal(out, base)
++    assert torch.equal(B, B_before)  # never scaled in place
++    assert cls._moe_lora_gate_export_slices - s0 == 3
++    assert cls._moe_lora_gate_export_zeroed - z0 == 1
++
++
++def test_validate_and_idempotent():
++    with pytest.raises(ValueError):
++        G.validate_moe_lora_gate("/g.npz", share_expert_adapters=False, experts_shared_outer_loras=False)
++    with pytest.raises(ValueError):
++        G.validate_moe_lora_gate("/g.npz", share_expert_adapters=True, experts_shared_outer_loras=True)
++    G.validate_moe_lora_gate(None, share_expert_adapters=False, experts_shared_outer_loras=True)
++    G.validate_moe_lora_gate("/g.npz", share_expert_adapters=True, experts_shared_outer_loras=False)
++
++    Stub = _stub_cls()
++    G.wrap_adapter_forward(Stub, PHI, ep_rank_fn=lambda: 0)
++    fwd = Stub.forward
++    G.wrap_adapter_forward(Stub, PHI, ep_rank_fn=lambda: 0)
++    assert Stub.forward is fwd
++    cls = peft_bridge.MegatronPeftBridge
++    G.wrap_export_merge(cls, PHI)
++    sel = cls._select_expert_adapter_weight
++    G.wrap_export_merge(cls, PHI)
++    assert cls._select_expert_adapter_weight is sel
++
++
++def test_ray_env_forwards_gate(monkeypatch):
++    from skyrl.train.utils import utils as train_utils
++    from tests.train.util import example_dummy_config
++
++    monkeypatch.setenv("SKYRL_MOE_LORA_GATE", "/x.npz")
++    monkeypatch.setattr(train_utils, "peer_access_supported", lambda **_kwargs: True)
++    env_vars = train_utils.prepare_runtime_environment(example_dummy_config())
++    assert env_vars["SKYRL_MOE_LORA_GATE"] == "/x.npz"
++
++
++def test_validate_cfg_rejects_gate_on_per_expert_adapters(monkeypatch):
++    from skyrl.train.utils import utils as train_utils
++    from tests.train.util import example_dummy_config
++
++    monkeypatch.setenv("SKYRL_MOE_LORA_GATE", "/x.npz")
++    cfg = example_dummy_config()
++    cfg.trainer.policy.model.lora.rank = 8
++    cfg.trainer.policy.model.lora.share_expert_adapters = False
++    cfg.trainer.policy_mini_batch_size = cfg.trainer.train_batch_size  # dummy config is otherwise inconsistent
++    with pytest.raises(ValueError, match="SKYRL_MOE_LORA_GATE"):
++        train_utils.validate_cfg(cfg)
++
++
++def test_validate_rejects_export_paths_that_skip_the_gate():
++    # Review finding: merge_lora=false (PEFT adapter export) and sharded_rdt (its own B@A merge) never call
++    # _select_expert_adapter_weight, so vLLM would sample from the ungated adapter while training is gated.
++    ok = dict(share_expert_adapters=True, experts_shared_outer_loras=False)
++    with pytest.raises(ValueError, match="merge_lora"):
++        G.validate_moe_lora_gate("/g.npz", **ok, merge_lora=False)
++    with pytest.raises(ValueError, match="sharded_rdt"):
++        G.validate_moe_lora_gate("/g.npz", **ok, weight_sync_backend="sharded_rdt")
++    G.validate_moe_lora_gate("/g.npz", **ok, merge_lora=True, weight_sync_backend="nccl")
++    G.validate_moe_lora_gate(None, **ok, merge_lora=False, weight_sync_backend="sharded_rdt")
++
++
++@pytest.mark.parametrize(
++    "overrides",
++    [{"eval_before_train": False}, {"eval_interval": -1}, {"resume_mode": "none"}, {"resume_mode": None}],
++)
++def test_eval_only_rejects_configs_that_skip_eval_or_resume(monkeypatch, overrides):
++    # Review finding: SKYRL_EVAL_ONLY=1 relies on the pre-train eval of resumed weights; without it the run would
++    # "succeed" having evaluated nothing (or the base model).
++    from skyrl.train.utils import utils as train_utils
++    from tests.train.util import example_dummy_config
++
++    monkeypatch.setenv("SKYRL_EVAL_ONLY", "1")
++    cfg = example_dummy_config()
++    cfg.trainer.eval_before_train, cfg.trainer.eval_interval, cfg.trainer.resume_mode = True, 5, "from_path"
++    for k, v in overrides.items():
++        setattr(cfg.trainer, k, v)
++    with pytest.raises(ValueError, match="SKYRL_EVAL_ONLY"):
++        train_utils.validate_eval_only(cfg)
++
++
++def test_eval_only_accepts_resumed_eval_config(monkeypatch):
++    from skyrl.train.utils import utils as train_utils
++    from tests.train.util import example_dummy_config
++
++    cfg = example_dummy_config()
++    cfg.trainer.eval_before_train, cfg.trainer.eval_interval, cfg.trainer.resume_mode = False, -1, "none"
++    train_utils.validate_eval_only(cfg)  # env var unset: no constraint
++    monkeypatch.setenv("SKYRL_EVAL_ONLY", "1")
++    cfg.trainer.eval_before_train, cfg.trainer.eval_interval, cfg.trainer.resume_mode = True, 5, "from_path"
++    train_utils.validate_eval_only(cfg)
++
++
++def test_gate_record_and_mismatch(monkeypatch, tmp_path):
++    # Review finding: the gate lives only in an env var, so a resumed/eval run launched without it runs ungated silently.
++    monkeypatch.delenv("SKYRL_MOE_LORA_GATE", raising=False)
++    assert G.gate_record() is None
++    a, b = tmp_path / "a.npz", tmp_path / "b.npz"
++    np.savez(a, phi=np.ones((2, 4), np.float32))
++    np.savez(b, phi=np.zeros((2, 4), np.float32))
++    monkeypatch.setenv("SKYRL_MOE_LORA_GATE", str(a))
++    ra = G.gate_record()
++    assert ra["path"] == str(a) and len(ra["sha256"]) == 64
++    monkeypatch.setenv("SKYRL_MOE_LORA_GATE", str(b))
++    rb = G.gate_record()
++    assert G.gate_mismatch(ra, dict(ra)) is None
++    assert G.gate_mismatch(None, None) is None
++    assert "a.npz" in G.gate_mismatch(ra, rb) and "b.npz" in G.gate_mismatch(ra, rb)
++    assert "ungated" in G.gate_mismatch(ra, None)
++    assert "ungated" in G.gate_mismatch(None, rb)
++
++
++# ---------------------------------------------------------------------------------------------- Sink-Null projection
++def _orth(n, k, seed):
++    q, _ = np.linalg.qr(np.random.default_rng(seed).standard_normal((n, k)))
++    return torch.tensor(q[:, :k], dtype=torch.float32)
++
++
++@pytest.mark.parametrize("ep_size", [1, 4])
++@pytest.mark.parametrize("fc", ["linear_fc1", "linear_fc2"])
++def test_export_merge_projects_A_only_for_listed_expert_and_fc(monkeypatch, ep_size, fc):
++    # Sink-Null: expert 5 of layer 0 gets Delta W' = s * B A (I - U U^T) on `fc`; every other expert / fc is unchanged.
++    cls = peft_bridge.MegatronPeftBridge
++    r, d_in, d_out, alpha = 2, 6, 3, 4
++    U = _orth(d_in, 2, 0)
++    phi = torch.ones(2, 8)
++    G.wrap_export_merge(cls, phi, proj={(0, 5, fc): U})
++    monkeypatch.setattr(peft_bridge.parallel_state, "get_expert_model_parallel_world_size", lambda: ep_size)
++    bridge = object.__new__(cls)
++    torch.manual_seed(2)
++    A, B = torch.randn(r, d_in), torch.randn(d_out, r)
++    A_before = A.clone()
++    gathered = {id(A): [A + k for k in range(ep_size)], id(B): [B + k for k in range(ep_size)]}
++    if ep_size > 1:
++        monkeypatch.setattr(bridge, "_gather_expert_adapter_weight", lambda w: gathered[id(w)], raising=False)
++    for this_fc in ("linear_fc1", "linear_fc2"):
++        aw = SimpleNamespace(global_base_prefix=f"decoder.layers.0.mlp.experts.{this_fc}", adapter_key=None, alpha=alpha,
++                             dim=r, linear_in_weight=SimpleNamespace(weight=A), linear_out_weight=SimpleNamespace(weight=B))
++        base = torch.randn(d_out, d_in)
++        for e in (2, 5):
++            task = SimpleNamespace(global_param_name=f"decoder.layers.0.mlp.experts.{this_fc}.weight{e}")
++            out = bridge._merge_grouped_export_adapter_weights(task, {"w": base.clone()}, [aw], 8)["w"]
++            k = e // (8 // ep_size) if ep_size > 1 else 0
++            Ak, Bk = (A + k, B + k) if ep_size > 1 else (A, B)
++            if e == 5 and this_fc == fc:
++                Ak = Ak - (Ak @ U) @ U.T
++            assert torch.allclose(out, base + (alpha / r) * (Bk @ Ak), atol=1e-5), (this_fc, e)
++    assert torch.equal(A, A_before)  # never projected in place
++    G.wrap_export_merge(cls, phi)  # reset class state for other tests
++
++
++def test_load_sinkproj_and_eval_only_guard(monkeypatch, tmp_path):
++    f = tmp_path / "sn.npz"
++    U1, U2 = _orth(6, 1, 0).numpy(), _orth(4, 1, 1).numpy()
++    np.savez(f, phi=np.ones((2, 8), np.float32), proj_index=np.array([[1, 3]]), proj_fc1=U1[None], proj_fc2=U2[None])
++    p = G.load_sinkproj(str(f))
++    assert sorted(p) == [(1, 3, "linear_fc1"), (1, 3, "linear_fc2")]
++    assert torch.allclose(p[(1, 3, "linear_fc2")], torch.from_numpy(U2))
++    np.savez(tmp_path / "plain.npz", phi=np.ones((2, 8), np.float32))
++    assert G.load_sinkproj(str(tmp_path / "plain.npz")) == {}
++    monkeypatch.delenv("SKYRL_EVAL_ONLY", raising=False)
++    monkeypatch.delenv("SKYRL_MOE_LORA_PROJ_TRAIN", raising=False)
++    with pytest.raises(ValueError, match="SKYRL_EVAL_ONLY"):
++        G.check_proj_eval_only(p)
++    G.check_proj_eval_only({})
++    monkeypatch.setenv("SKYRL_EVAL_ONLY", "1")
++    G.check_proj_eval_only(p)
++    bad = tmp_path / "bad.npz"
++    np.savez(bad, phi=np.ones((2, 8), np.float32), proj_index=np.array([[1, 3]]),
++             proj_fc1=np.ones((1, 6, 1), np.float32), proj_fc2=U2[None])
++    with pytest.raises(ValueError, match="orthonormal"):
++        G.load_sinkproj(str(bad))
++
++
++# ------------------------------------------------------------------------------------- Sink-Null in the trainer forward
++def test_project_rows_listed_experts_only_with_ep_offset():
++    U = _orth(5, 1, 3)
++    x = torch.randn(6, 5)
++    splits = [2, 0, 1, 3]  # ep_rank 1 holds global experts 4..7
++    out = G.project_rows(x, {6: U, 5: _orth(5, 1, 4), 1: _orth(5, 1, 5)}, ep_rank=1, splits=splits)
++    P = torch.eye(5) - U @ U.T
++    assert torch.allclose(out[2], x[2] @ P, atol=1e-6)  # expert 6 owns row 2
++    assert torch.equal(out[[0, 1, 3, 4, 5]], x[[0, 1, 3, 4, 5]])  # expert 5 has no rows; expert 1 is on another rank
++    assert torch.allclose(out[2] @ U, torch.zeros(1), atol=1e-6)
++    assert G.project_rows(x, {1: U}, ep_rank=1, splits=splits) is x
++    with pytest.raises(ValueError):
++        G.project_rows(x, {6: U}, 1, [2, 0, 1, 2])
++
++
++def test_forward_proj_trains_A_times_projector_and_matches_export():
++    # The trainer forward with proj must equal an adapter whose input weight is A (I - U U^T) for the listed expert's
++    # rows (what wrap_export_merge exports), in output and in the gradient w.r.t. the shared weight and the input.
++    Stub = _stub_cls()
++    ref = Stub(NAME0)  # created before wrapping; W is identical (seeded)
++    U = _orth(5, 1, 7)
++    G.wrap_adapter_forward(Stub, torch.ones(2, 8), ep_rank_fn=lambda: 1, proj={(0, 6, "linear_fc1"): U})
++    m = Stub(NAME0)
++    x = torch.randn(6, 5, requires_grad=True)
++    x_ref = x.detach().clone().requires_grad_(True)
++    splits = [2, 0, 1, 3]
++    y = m(x, splits)
++    P = torch.eye(5) - U @ U.T
++    W_eff = P @ ref.W  # Stub computes x @ W, so W plays A^T: A (I - U U^T) <-> (I - U U^T) W
++    rows = torch.tensor([0, 0, 1, 0, 0, 0], dtype=torch.bool)
++    y_ref = torch.where(rows[:, None], x_ref @ W_eff, x_ref @ ref.W)
++    assert torch.allclose(y, y_ref, atol=1e-6)
++    g = torch.randn_like(y)
++    (y * g).sum().backward()
++    (y_ref * g).sum().backward()
++    assert torch.allclose(m.W.grad, ref.W.grad, atol=1e-5)
++    assert torch.allclose(x.grad, x_ref.grad, atol=1e-5)
++    assert torch.allclose(x.grad[2] @ U, torch.zeros(1), atol=1e-6)  # no gradient along the sink direction
++    # other site (fc2) and other layer untouched
++    m2 = Stub("decoder.layers.0.mlp.experts.linear_fc2")
++    assert torch.allclose(m2(x.detach(), splits), x.detach() @ m2.W)
++    assert Stub._moe_lora_gate_proj_calls == 1
++
++
++def test_eval_only_guard_accepts_proj_train(monkeypatch):
++    p = {(1, 3, "linear_fc1"): _orth(6, 1, 0)}
++    monkeypatch.delenv("SKYRL_EVAL_ONLY", raising=False)
++    monkeypatch.delenv(G.PROJ_TRAIN_ENV, raising=False)
++    with pytest.raises(ValueError, match=G.PROJ_TRAIN_ENV):
++        G.check_proj_eval_only(p)
++    monkeypatch.setenv(G.PROJ_TRAIN_ENV, "1")
++    G.check_proj_eval_only(p)
++
++
++def test_ray_env_forwards_proj_train(monkeypatch):
++    from skyrl.train.utils import utils as train_utils
++    from tests.train.util import example_dummy_config
++
++    monkeypatch.setenv("SKYRL_MOE_LORA_GATE", "/x.npz")
++    monkeypatch.setenv("SKYRL_MOE_LORA_PROJ_TRAIN", "1")
++    monkeypatch.setattr(train_utils, "peer_access_supported", lambda **_kwargs: True)
++    env_vars = train_utils.prepare_runtime_environment(example_dummy_config())
++    assert env_vars["SKYRL_MOE_LORA_PROJ_TRAIN"] == "1"
+diff --git a/tests/backends/skyrl_train/patches/megatron/test_moe_lora_token0.py b/tests/backends/skyrl_train/patches/megatron/test_moe_lora_token0.py
+new file mode 100644
+index 00000000..4405896b
+--- /dev/null
++++ b/tests/backends/skyrl_train/patches/megatron/test_moe_lora_token0.py
+@@ -0,0 +1,162 @@
++"""CPU tests for token-0 expert-LoRA gating (lora_research, SKYRL_MOE_LORA_TOKEN0_GATE).
++
++Gated experts (phi == 0 in the npz) lose their LoRA contribution at the first token of every sequence during the
++trainer forward; everywhere else the adapter is untouched. Implemented as an exact correction applied after the MoE
++layer: out[row] -= p_e * (expert_e(x; LoRA) - expert_e(x; base)) for first-token rows routed to a gated expert.
++"""
++
++from __future__ import annotations
++
++from types import SimpleNamespace
++
++import pytest
++import torch
++import torch.nn.functional as F
++
++from skyrl.backends.skyrl_train.patches.megatron import patch_moe_lora_token0 as T
++
++H, I, R, E = 6, 4, 3, 5
++
++
++def _glu(h):
++    g, u = h.chunk(2, dim=-1)
++    return F.silu(g) * u
++
++
++def _params(seed=0):
++    g = torch.Generator().manual_seed(seed)
++    W1 = [torch.randn(2 * I, H, generator=g) for _ in range(E)]
++    W2 = [torch.randn(H, I, generator=g) for _ in range(E)]
++    A1, B1 = torch.randn(R, H, generator=g), torch.randn(2 * I, R, generator=g)
++    A2, B2 = torch.randn(R, I, generator=g), torch.randn(H, R, generator=g)
++    return W1, W2, [p.requires_grad_() for p in (A1, B1, A2, B2)]
++
++
++def _expert(x, W1, W2, A1, B1, A2, B2, s1=0.5, s2=0.25, lora=True):
++    h = x @ W1.T + (s1 * (x @ A1.T) @ B1.T if lora else 0)
++    a = _glu(h)
++    return a @ W2.T + (s2 * (a @ A2.T) @ B2.T if lora else 0)
++
++
++# ------------------------------------------------------------------------------------------------- first-token rows
++def test_first_token_rows_unpacked_no_mask():
++    assert T.first_token_rows(5, 3).tolist() == [0, 1, 2]
++
++
++def test_first_token_rows_unpacked_padding_mask_seq_first_layout():
++    # padding_mask is batch-first [B, S], True = padding; hidden rows are seq-first: row = s * B + b
++    pm = torch.tensor([[True, True, False, False, False], [False, False, False, True, True], [False] * 5])
++    assert T.first_token_rows(5, 3, padding_mask=pm).tolist() == [1, 2, 6]
++
++
++def test_first_token_rows_packed_uses_padded_offsets_and_skips_empty():
++    p = SimpleNamespace(cu_seqlens_q=torch.tensor([0, 4, 7, 10]), cu_seqlens_q_padded=None)
++    assert T.first_token_rows(10, 1, packed_seq_params=p).tolist() == [0, 4, 7]
++    p = SimpleNamespace(cu_seqlens_q=torch.tensor([0, 4, 7, 7, 10]), cu_seqlens_q_padded=torch.tensor([0, 4, 8, 8, 12]))
++    assert T.first_token_rows(12, 1, packed_seq_params=p).tolist() == [0, 4, 8]
++
++
++def test_first_token_rows_rejects_packed_with_batch():
++    p = SimpleNamespace(cu_seqlens_q=torch.tensor([0, 4]), cu_seqlens_q_padded=None)
++    with pytest.raises(ValueError):
++        T.first_token_rows(4, 2, packed_seq_params=p)
++
++
++# ------------------------------------------------------------------------------------------------- delta
++def test_expert_lora_delta_matches_reference():
++    W1, W2, (A1, B1, A2, B2) = _params()
++    x = torch.randn(7, H)
++    got = T.expert_lora_delta(x, W1[2], W2[2], A1, B1, 0.5, A2, B2, 0.25)
++    want = _expert(x, W1[2], W2[2], A1, B1, A2, B2) - _expert(x, W1[2], W2[2], A1, B1, A2, B2, lora=False)
++    assert torch.allclose(got, want, atol=1e-5)
++
++
++# ------------------------------------------------------------------------------------------------- wrapped MoE layer
++class FakeMoE(torch.nn.Module):
++    """Dense reference MoE: out = sum_e probs[:, e] * expert_e(x; shared LoRA). route() mimics Megatron's signature."""
++
++    def __init__(self, layer_number, W1, W2, ab):
++        super().__init__()
++        self.layer_number = layer_number
++        self.W1, self.W2, self.ab = W1, W2, ab
++
++    def route(self, hidden_states, padding_mask=None, input_ids=None, packed_seq_params=None):
++        x = hidden_states.reshape(-1, H)
++        logits = x @ torch.stack([w[:, 0] for w in self.W2]).T  # any deterministic routing
++        top = logits.topk(2, dim=-1)
++        probs = torch.zeros_like(logits).scatter(1, top.indices, top.values.softmax(-1))
++        return probs, probs > 0
++
++    def forward(self, hidden_states, intermediate_tensors=None, padding_mask=None, input_ids=None, packed_seq_params=None):
++        probs, _ = self.route(hidden_states, padding_mask, input_ids, packed_seq_params=packed_seq_params)
++        x = hidden_states.reshape(-1, H)
++        out = sum(probs[:, e : e + 1] * _expert(x, self.W1[e], self.W2[e], *self.ab) for e in range(E))
++        return out.reshape(hidden_states.shape), None
++
++
++def _getter(moe):
++    A1, B1, A2, B2 = moe.ab
++    return lambda e: (moe.W1[e], moe.W2[e], A1, B1, 0.5, A2, B2, 0.25)
++
++
++def test_wrapped_forward_removes_gated_lora_only_at_first_tokens_and_grads_match():
++    W1, W2, ab = _params()
++    S, B = 4, 3
++    pm = torch.tensor([[False] * 4, [True, False, False, False], [False] * 4])
++    x = torch.randn(S, B, H)
++    moe = FakeMoE(layer_number=2, W1=W1, W2=W2, ab=ab)
++    probs, _ = moe.route(x)
++    gated = int(probs[T.first_token_rows(S, B, padding_mask=pm)].sum(0).argmax())  # an expert first tokens use
++    T.wrap_moe_forward(FakeMoE, {1: [gated]}, lambda m: _getter(m))  # layer_number 2 -> 0-based layer 1
++    out, _ = moe(x, padding_mask=pm)
++
++    # reference: gated expert without LoRA on first-token rows only
++    rows = set(T.first_token_rows(S, B, padding_mask=pm).tolist())
++    xf = x.reshape(-1, H)
++    ref = []
++    for i in range(S * B):
++        terms = []
++        for e in range(E):
++            lora = not (e == gated and i in rows)
++            terms.append(probs[i, e] * _expert(xf[i : i + 1], W1[e], W2[e], *ab, lora=lora))
++        ref.append(sum(terms))
++    ref = torch.cat(ref).reshape(S, B, H)
++    assert torch.allclose(out, ref, atol=1e-4)
++    # untouched rows are bit-identical to the unwrapped layer
++    plain = sum(probs[:, e : e + 1] * _expert(xf, W1[e], W2[e], *ab) for e in range(E)).reshape(S, B, H)
++    keep = [i for i in range(S * B) if i not in rows]
++    assert torch.equal(out.reshape(-1, H)[keep], plain.reshape(-1, H)[keep])
++    # gradients equal the reference model's
++    g_out = torch.autograd.grad(out.square().sum(), ab)
++    g_ref = torch.autograd.grad(ref.square().sum(), ab)
++    for a, b in zip(g_out, g_ref):
++        assert torch.allclose(a, b, atol=1e-3, rtol=1e-4)
++    T.unwrap_moe_forward(FakeMoE)
++
++
++def test_wrapped_forward_leaves_other_layers_and_restores_route():
++    W1, W2, ab = _params(1)
++    moe = FakeMoE(layer_number=1, W1=W1, W2=W2, ab=ab)
++    x = torch.randn(3, 2, H)
++    before, _ = moe(x)
++    T.wrap_moe_forward(FakeMoE, {5: [0, 1]}, lambda m: _getter(m))  # gates only 0-based layer 5
++    after, _ = moe(x)
++    assert torch.equal(before, after)
++    assert "route" not in vars(moe)  # the per-call route capture is removed again
++    T.unwrap_moe_forward(FakeMoE)
++
++
++def test_load_gate_and_conflict(tmp_path, monkeypatch):
++    import numpy as np
++
++    phi = np.ones((4, 8), np.float32)
++    phi[1, 3] = 0
++    phi[2, 5] = 0
++    np.savez(tmp_path / "g.npz", phi=phi)
++    assert T.load_gated(str(tmp_path / "g.npz")) == {1: [3], 2: [5]}
++    monkeypatch.setenv(T.ENV_VAR, "/t.npz")
++    monkeypatch.setenv("SKYRL_MOE_LORA_GATE", "/x.npz")
++    with pytest.raises(ValueError, match="SKYRL_MOE_LORA_GATE"):
++        T.check_env_conflict()
++    monkeypatch.delenv("SKYRL_MOE_LORA_GATE")
++    T.check_env_conflict()
+diff --git a/tests/backends/skyrl_train/workers/megatron/test_weights_only_resume.py b/tests/backends/skyrl_train/workers/megatron/test_weights_only_resume.py
+new file mode 100644
+index 00000000..5ba29bb8
+--- /dev/null
++++ b/tests/backends/skyrl_train/workers/megatron/test_weights_only_resume.py
+@@ -0,0 +1,66 @@
++"""lora_research: a weights-only checkpoint load (load_optimizer_states=False) must refresh the optimizer's fp32 main
++params from the freshly loaded model params. Otherwise the first optimizer step copies the pre-load (initial) main
++params back over the loaded weights (Megatron's reload_model_params contract).
++"""
++import pytest
++
++from skyrl.backends.skyrl_train.workers.megatron.megatron_worker import MegatronPolicyWorkerBase
++
++
++class _FakeOptimizer:
++    def __init__(self):
++        self.reloads = 0
++
++    def reload_model_params(self, state_dict=None):
++        self.reloads += 1
++
++
++@pytest.fixture
++def worker_cls(monkeypatch):
++    # Stub the next load_checkpoint in the MRO (the generic Worker one that calls the strategy).
++    mro = MegatronPolicyWorkerBase.__mro__
++    nxt = next(c for c in mro[mro.index(MegatronPolicyWorkerBase) + 1 :] if "load_checkpoint" in vars(c))
++    monkeypatch.setattr(nxt, "load_checkpoint", lambda self, d, a=True, b=True: {"ckpt_dir": d})
++    monkeypatch.setattr(MegatronPolicyWorkerBase, "_sync_expert_nvfp4_weight_version", lambda self: None)
++
++    def make(optimizer):
++        w = MegatronPolicyWorkerBase.__new__(MegatronPolicyWorkerBase)
++        w.optimizer = optimizer
++        return w
++
++    return make
++
++
++def test_weights_only_load_reloads_main_params(worker_cls):
++    opt = _FakeOptimizer()
++    worker_cls(opt).load_checkpoint("/ckpt", load_optimizer_states=False, load_lr_scheduler_states=False)
++    assert opt.reloads == 1
++
++
++def test_full_load_does_not_reload_main_params(worker_cls):
++    opt = _FakeOptimizer()
++    worker_cls(opt).load_checkpoint("/ckpt")
++    assert opt.reloads == 0  # the optimizer state load restores main params itself
++
++
++def test_weights_only_load_without_optimizer_is_ok(worker_cls):
++    assert worker_cls(None).load_checkpoint("/ckpt", load_optimizer_states=False) == {"ckpt_dir": "/ckpt"}
++
++
++def test_dispatch_onloads_optimizer_for_weights_only_load(monkeypatch):
++    # The worker refreshes the optimizer's main params after a weights-only load, so the optimizer must be on GPU then.
++    from skyrl.backends.skyrl_train.workers import worker_dispatch as wd
++
++    calls = []
++    d = wd.WorkerDispatch.__new__(wd.WorkerDispatch)
++    monkeypatch.setattr(d, "_ensure_on_gpu", lambda model, need_optimizer=True, need_model=True: calls.append(need_optimizer), raising=False)
++    monkeypatch.setattr(d, "ensure_active_adapter", lambda model, model_id=None: None, raising=False)
++
++    class _Group:
++        def async_run_ray_method(self, *a, **k):
++            return []
++
++    d._actor_groups = {"policy": _Group()}
++    monkeypatch.setattr(wd.deadline, "ray_get", lambda refs, name: None)
++    d.load_checkpoint("policy", "/ckpt", load_optimizer_states=False, load_lr_scheduler_states=False)
++    assert calls == [True]

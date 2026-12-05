@@ -1,0 +1,51 @@
+{
+ "_comment": "2026-12-03 (a) replication s7: DAPO eval-only, unmasked vs SE3",
+ "phases": [
+  {
+   "name": "r768s7evalonly",
+   "jobs": [
+    {
+     "name": "evalonly_full_r768a256s7s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 7,
+     "ngpus": 2,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e3_shared_r768_a256_s7/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "evalonly_se3_r768a256s7s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 7,
+     "ngpus": 2,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e3_shared_r768_a256_s7/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/superexperts3.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    }
+   ]
+  }
+ ]
+}

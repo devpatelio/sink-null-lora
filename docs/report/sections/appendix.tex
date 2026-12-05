@@ -1,0 +1,329 @@
+\section{Pre-registration log}\label{app:prereg}
+
+Every confirmatory test in this report had its success rule written into a spec file
+(\texttt{docs/superpowers/specs/2026-12-02-sensitivity-probe.md}) before its result existed. Table~\ref{tab:prereg}
+lists these tests, their rules in one line each, and their verdicts. Times are UTC and all dates are in 2026. Analyses
+not listed here, such as the sink-direction capture diagnostic (Figure~\ref{fig:alignment}), are exploratory. The same
+file also logs earlier pre-registrations on the smaller r48 adapter (gate design and Fisher masks); they are not part
+of this report's claims.
+
+\begin{table}[ht]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Pre-registered tests. ``Registered'' is when the rule was written; ``decided'' is when the verdict was
+  logged. U = ungated, A = \SE{} masked at all tokens, SN = Sink-Null, RAND = random-direction control. MMLU deltas are
+  paired over n = 14,042 items with 95\% bootstrap CIs.}
+  \label{tab:prereg}
+  \begin{tabular}{@{}p{2.6cm}p{5.1cm}p{3.3cm}p{2.3cm}@{}}
+    \toprule
+    Test & Rule & Verdict & Registered $\to$ decided \\
+    \midrule
+    (a) Post-hoc \SE{} mask, MMLU recovery, s42
+      & masked $-$ U CI lower bound $>$ 0; full recovery if masked $-$ base CI upper bound $\ge$ 0
+      & \textbf{Pass}, full recovery (+0.82\ci{+0.43}{+1.20}); secondary selectivity rule failed
+      & 12-03 20:56 $\to$ 12-03 22:50 \\
+    (b) Training-time \SE{} gate, s42
+      & online $-$ U MMLU CI lower bound $>$ 0 and DAPO mean@4 point estimate $\ge$ $-$1.5
+      & \textbf{Success} (+0.85\ci{+0.46}{+1.23}; DAPO +1.25)
+      & 12-03 20:56 $\to$ 12-04 00:05 \\
+    s7 replications of (a) and (b)
+      & precondition: ungated $-$ base CI upper bound $<$ 0; then the same rules as (a), (b)
+      & \textbf{Uninformative}: precondition failed (+0.06\ci{$-$0.31}{+0.43})
+      & 12-03 ${\sim}$23:45 / 12-04 00:12 $\to$ 12-04 03:40 \\
+    Sink-token test: sink-mediated
+      & R(pos0) $\ge$ 0.5 and pos0 $-$ U CI lower bound $>$ 0
+      & \textbf{Pass} (R = 0.86\ci{0.59}{1.15})
+      & 12-04 ${\sim}$02:10 $\to$ 04:05 \\
+    Sink-token test: more selective
+      & sink-mediated and G\textsubscript{kept}(pos0) $-$ G\textsubscript{kept}(A) $>$ 0 with CI excluding 0
+      & \textbf{Fail} ($-$1\ci{$-$14}{+12})
+      & 12-04 ${\sim}$02:10 $\to$ 04:05 \\
+    Sink-Null: $k$ screen
+      & smallest $k \in \{1, 4, 16\}$ with wiki KL $\le$ 0.0413
+      & \textbf{Pass}: all $k$ pass, $k = 1$ chosen
+      & 12-04 ${\sim}$04:15 $\to$ 05:01 \\
+    Sink-Null strictly beats masking
+      & all four: (1) s42 MMLU recovery, R(SN) $\ge$ 0.5; (2) s7 math $\ge$ $-$1.5; (3) s7 SN $-$ mask $>$ 0;
+        (4) R(RAND) $<$ 0.5
+      & \textbf{Fail} on rule 2 ($-$2.62); rule 3 point estimate +0.40; rules 1 and 4 pass (R(SN) = 1.23, R(RAND) = $-$0.20)
+      & 12-04 ${\sim}$04:15 $\to$ 07:40 \\
+    Detector calibration (Qwen)
+      & the rule must return exactly \SE{}
+      & \textbf{Failed as written} (\SE{} plus six layer-46 experts); amended
+      & 12-04 ${\sim}$05:00 $\to$ ${\sim}$05:07 \\
+    OLMoE transfer, post hoc (T1--T3)
+      & pooled SN $-$ full MMLU CI lower bound $>$ 0 and recovered $\ge$ 0.5; GSM8K $\ge$ $-$2.0; RAND recovered $<$ 0.5
+      & \textbf{Cancelled} before any result (user-approved swap for a token-0 test, itself then cancelled)
+      & 12-04 ${\sim}$05:00 \\
+    OLMoE training-time arm (O1/O2)
+      & pooled online $-$ full MMLU CI lower bound $>$ 0 and recovered $\ge$ 0.5; GSM8K $\ge$ $-$2.0
+      & \textbf{O1 fail} ($-$0.54\ci{$-$0.84}{$-$0.21}, worse); \textbf{O2 pass} (GSM8K +0.00)
+      & 12-04 ${\sim}$05:30 $\to$ 09:25 \\
+    Training-time Sink-Null, Qwen s42
+      & SN $-$ U MMLU CI lower bound $>$ 0 and R $\ge$ 0.5; DAPO SN $-$ U $\ge$ $-$1.5 on each seed
+      & \textbf{Pass} (+0.86\ci{+0.50}{+1.25}, R = 0.99; DAPO $-$1.15)
+      & 12-04 ${\sim}$09:15 $\to$ 14:26 \\
+    Replication on s13 (forgetting seed)
+      & same rules, if U forgets (CI below 0)
+      & \textbf{Pass} (U $-$0.85; SN +0.71\ci{+0.32}{+1.10}, R = 0.83; DAPO +5.20)
+      & 12-04 ${\sim}$10:00 $\to$ 17:26 \\
+    Task-matched step size (exploratory)
+      & SN vs.\ $\alpha$ 128/192/256 curve at SN's DAPO
+      & \pending{$\alpha$192}; vs.\ $\alpha$128 alone: SN retains less ($-$0.35, $-$0.61)
+      & 12-04 21:18 $\to$ -- \\
+    Training-time RAND and s42 rerun (Qwen)
+      & SN $-$ RAND CI lower bound $>$ 0 and R(RAND) $<$ 0.5 on s42 and s13
+      & \pending{}
+      & 12-04 ${\sim}$20:00 $\to$ -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Deviations.}
+\begin{itemize}
+  \item \textbf{Detector depth cutoff.} The calibration rule allowed one amendment to its routing and relative-size
+  thresholds. Neither can separate layer 46's expert 96 from \SE{}, so we added the Super Experts paper's own layer
+  cutoff ($L < 0.75\cdot$depth) instead. This goes beyond the pre-registered scope and is flagged as such. It was taken
+  from the source paper, not tuned, and logged before any OLMoE detector run or OLMoE result.
+  \item \textbf{Launcher bug.} A launcher bug delayed the Sink-Null evaluations by about 2 minutes. It changed no
+  configuration, checkpoint or rule, and had no effect on the results.
+  \item \textbf{Corrected sink-strength comparison.} An earlier log entry compared raw token-0 peaks across models
+  (OLMoE 55 vs.\ Qwen 717) and read OLMoE's sink as about 13$\times$ weaker. We corrected this to peaks normalized by each
+  model's median expert peak (OLMoE 1,096$\times$, Qwen 1,170$\times$). This changed an interpretation, not a rule or a
+  verdict.
+  \item \textbf{DeepSeek lock rule not met.} The DeepSeek stage-0 rule required an MMLU loss of at least 1.5 points
+  before locking the training budget. The chosen setting ($\alpha$512, lr $10^{-4}$) gave $-$0.99 on a 2,850-question
+  screen, and the rule's own fallback (lr $3\cdot10^{-4}$) diverged. We ran stage 1 at $\alpha$512 anyway and report it
+  as exploratory.
+  \item \textbf{DeepSeek collapse criterion corrected.} We first counted runs with a low answer-format rate as
+  collapsed; one plain run kept 45\% GSM8K accuracy while dropping the answer marker. We redefined collapse as GSM8K
+  below base before reading the remaining runs, and report all runs.
+\end{itemize}
+
+\section{Reproducibility}\label{app:repro}
+
+\paragraph{Code.} Paths are relative to the repository root.
+\begin{itemize}
+  \item \texttt{scripts/offline\_lora\_diag.py}: teacher-forced KL to the base model and the adapter hooks (expert
+  gates and token scopes) used by every offline analysis.
+  \item \texttt{scripts/lmeval\_gated.py}: MMLU 5-shot through lm-eval-harness with an unmerged adapter, expert gates
+  and token scopes (\texttt{pos0}, \texttt{posgt0}).
+  \item \texttt{scripts/sink\_subspace.py}: the data-free detector (\texttt{--detect}) and the Sink-Null subspace fit
+  and projection.
+  \item \texttt{scripts/sink\_screen.py}: the cross-model normalized sink-strength screen.
+  \item \texttt{scripts/olmoe\_sinknull\_eval.py}: the OLMoE post-hoc and training-time arms.
+  \item \texttt{scripts/figures\_compute.py} and \texttt{scripts/figures\_plot.py}: every plotted number, recomputed
+  from raw per-item results, and the figures.
+  \item \url{SkyRL/skyrl/backends/skyrl_train/patches/megatron/patch_moe_lora_gate.py}: the SkyRL patch that
+  applies a per-expert gate $\phi$ to the shared LoRA during GRPO training.
+  \item Unit tests on tiny Qwen3-MoE and OLMoE models for every hook, e.g.\ \texttt{scripts/test\_offline\_lora\_diag.py},
+  \texttt{test\_lmeval\_gated.py}, \texttt{test\_token\_scope.py} and \texttt{test\_sink\_null.py}.
+\end{itemize}
+
+\paragraph{Qwen RL hyperparameters.}
+\begin{itemize}
+  \item Model: Qwen3-30B-A3B-Base \citep{qwen3}, 48 layers $\times$ 128 routed experts, top-8 routing, ${\sim}$3B active
+  parameters.
+  \item Training: GRPO \citep{shao2024deepseekmath} on DAPO-math \citep{yu2025dapo} with SkyRL \citep{skyrl} (Megatron
+  backend); lr 1e-4; 30 steps; 4 GPUs; evaluation every 10 steps.
+  \item LoRA on the expert MLPs only (fc1 and fc2); attention, router and embeddings frozen. Arms are matched on
+  $\alpha/\sqrt{r}$.
+  \item Main forgetting runs: shared r768 $\alpha$256 (236M parameters, $\alpha/\sqrt{r}$ = 9.24), seeds 42 and 7;
+  shared r768 $\alpha$362, seed 42 ($\alpha/\sqrt{r}$ = 13.06).
+  \item Gate: $\phi = 0$ on the LoRA slots of (1,68), (2,92), (3,82) (0-based), $\phi = 1$ on the other 6,141.
+  \item Rollouts: 32 prompts $\times$ 16 samples per step (two optimizer updates per step), responses of up to 4,096
+  tokens.
+  \item Task evaluation: DAPO held-out, 500 problems; mean@4 at training time, mean@8 for eval-only comparisons;
+  temperature 1.0, top-p 0.7, 4,096 tokens.
+  \item Forgetting: MMLU 5-shot \citep{hendrycks2021mmlu}, n = 14,042, lm-eval-harness with the unmerged adapter; base
+  81.01.
+  \item Drift: per-token KL(adapted$\|$base) on 256 $\times$ 1,024-token chunks of WikiText-103, Python code, and
+  in-domain base responses.
+  \item Statistics: paired bootstrap over items, 95\% CI, 10,000 resamples; pooled estimates are the mean of per-seed
+  deltas with an independent bootstrap per seed.
+\end{itemize}
+
+\paragraph{OLMoE SFT hyperparameters.}
+OLMoE-1B-7B-0125 base \citep{muennighoff2024olmoe}, plain prompt format; GSM8K SFT with a shared rank-8 LoRA
+($\alpha$ 16), lr 2e-3, 1 epoch, batch size 16, 2,048 training rows, seeds 42, 7 and 13. Evaluation: MMLU
+option-likelihood (n = 14,042) and GSM8K exact match (n = 919).
+
+\section{Detector details}\label{app:detector}
+
+\paragraph{Rule.}
+Feed every token id to the base model as a one-token sequence. At position 0 a causal model's state depends only on the
+token id, so this enumerates every possible first token. For each (layer, expert) record \emph{routed\_frac}, the share
+of ids routed to it, and \emph{amax}, the median over those ids of the peak $|$expert output$|$ before the routing
+weight. Sink experts are the experts with routed\_frac $\ge$ 0.5 and amax $\ge$ 0.1 $\times$ the largest amax among
+them, restricted to layers $L < 0.75\cdot$depth (the amendment). The detector runs on CPU in about 1--2 minutes per
+model.
+
+\paragraph{Qwen calibration.}
+The calibration used 8,192 seeded-random token ids. The top of the amax ranking is (2,92) 717, (46,96) 549, (3,82) 423,
+(1,68) 320, (46,74) 266. Without the depth cutoff the rule returned \SE{} plus six layer-46 experts: (46,5), (46,44),
+(46,51), (46,74), (46,96) and (46,126). These late-layer experts also produce massive token-0 outputs. Expert (46,96), for
+example, is routed for 99.95\% of ids and is larger than (3,82) and (1,68), so no setting of the two thresholds could
+exclude it. With the cutoff ($L < 36$) the rule
+returns exactly \SE{}. The margin is thin: the next candidate, (3,107), has amax 68.1, which is 9.5\% of the maximum
+against the 10\% threshold.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\linewidth]{../figures/f4_detector.pdf}
+\caption{Output of the data-free detector. For each model, bars show the top experts by median token-0 peak
+$|$expert output$|$ over all token ids fed at position 0, labelled (layer, expert). Blue: flagged sink experts. Grey:
+below the 10\%-of-top cutoff (dashed line). Hatched: late layers ($\ge 0.75\cdot$depth), excluded by the depth cutoff
+that we added after the pre-registered calibration on Qwen failed. Top: Qwen3-30B-A3B, where the amended rule returns
+exactly the three super experts (2,92), (3,82) and (1,68); the runner-up (3,107) is just under the cutoff. Bottom:
+OLMoE-1B-7B, where it flags six experts. DeepSeek-V2-Lite is not shown.}
+\label{fig:detector}
+\end{figure}
+
+\paragraph{OLMoE output.}
+On OLMoE-1B-7B-0125 base, with all 50,280 token ids, 111 experts take token 0 for at least half of the ids. The amended
+rule flags (1,11), (1,18), (2,30), (3,39), (6,18) and (9,8). This overlaps the Super Experts activation set $\{(1,9),
+(1,18), (2,30), (4,27)\}$ at (1,18) and (2,30), and includes the workstream's Fisher pick (2,30). Raw peaks are smaller
+and less separated than on Qwen (55, 37, 16, 14, 12, 8), but after normalizing by the median expert peak the top sink is
+as strong as Qwen's (1,096$\times$ vs.\ 1,170$\times$; DeepSeek-V2-Lite 828$\times$, a single expert).
+
+\paragraph{Rank-1 token-0 subspace.}
+On Qwen, the Sink-Null fit uses all 151,669 token ids. Nearly all of them route to the super experts at position 0:
+151,445 to (1,68), 151,598 to (2,92) and 151,606 to (3,82). The captured energy of the top direction ($k = 1$) is:
+\begin{itemize}
+  \item (2,92) and (3,82): 100.0\% for both the fc1 and fc2 inputs;
+  \item (1,68): 99.8\% for the fc2 input; the fc1 input is diffuse (37\% at $k = 1$, 49\% at $k = 16$).
+\end{itemize}
+Once layer 1 has written the massive activation, every first token looks the same to the later super experts,
+whatever its identity. On the actual first tokens of the evaluation prompts, coverage is $\ge$ 0.999 everywhere except
+(1,68) fc1 (0.26 for MMLU, 0.22 for DAPO at $k = 1$). On OLMoE the token-0 inputs are rank-1 from layer 2 on (95--100\%),
+and the layer-1 experts' fc1 input is diffuse (35\%), as in Qwen.
+
+\section{Layout and drift details}\label{app:drift}
+
+\begin{table}[ht]
+  \centering
+  \small
+  \caption{\textbf{At matched step size, layouts tie on math.} Held-out DAPO accuracy (mean@4, \%) after 30 GRPO
+  steps, single seed (s42), at matched $\alpha/\sqrt{r} \approx 9$--13. A single score has a binomial SE of about
+  $\pm 2$\pt, and the only same-configuration seed pair in our runs differs by 5.4\pt.}
+  \label{tab:layout}
+  \begin{tabular}{lrrr}
+    \toprule
+    arm & trainable params & $\alpha/\sqrt{r}$ & DAPO @30 \\
+    \midrule
+    per-expert, normalized r48 (6 per expert), $\alpha$32 & 236M  & 13.06 & 45.6 \\
+    shared-outer r16, $\alpha$52           & 230M  & 13.0  & 44.3 \\
+    shared r768, $\alpha$256              & 236M  & 9.24  & 45.6 \\
+    shared r48, $\alpha$90                & 14.75M & 12.99 & 45.5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Shared r768 at $\alpha$362, also matched, ends lower at 42.1, which suggests $\alpha$362 is slightly past its best step
+size; it is a single seed. At equal $\alpha = 32$, per-expert does look faster, but its $\alpha/\sqrt{r}$ is then 13.1
+against 1.15 for shared r768: that gap is step size, not layout.
+
+\section{Fisher ranking of expert gates}\label{app:fisher}
+
+A shared LoRA gives every expert in a layer the same weight update. Its effect on predictions can still vary with
+the expert that applies it. To measure that difference, we give each routed expert its own scalar gate
+$\varphi_e$ on the shared update (Section~\ref{sec:setup}). With all gates at zero, we sample a next token from the
+base model at each position of an off-domain passage. For each expert we differentiate the sum of the sampled tokens'
+log probabilities with respect to its gate, square that derivative, and average over passages. This estimates the
+diagonal Fisher for that gate. A high score means that turning on the shared update at that expert can move the
+base model's predictions appreciably even for a small change in the gate.
+
+\paragraph{Ranking.} For the rank-48 checkpoint at step 30, we normalize the scores on WikiText and Python code
+separately to sum to one across all slots, add the two scores, and rank experts within each layer. The scores are
+reproducible across two halves of the calibration data (pooled Spearman $\rho=0.83$). Routing frequency alone
+gives a different ordering (median within-layer $\rho=0.21$ with the Fisher score).
+
+\paragraph{Independent check.} \citet{su2025superexperts} identified three Qwen super experts from extreme activations.
+Our ranking uses neither their activation criterion nor their expert IDs. Experts (1,68), (2,92) and (3,82)
+each rank first in their layer under the combined score. Each also ranks first using only WikiText and the step-5
+pilot adapter. We use the published three-slot set, denoted \SE, to test how much of the measured drift those
+early-layer experts carry.
+
+\paragraph{Masking test.} After training, zeroing the LoRA on \SE\ removes 75--84\% of off-domain KL across the two
+shared adapters (Table~\ref{tab:drift}). On rank 48, masking the two highest Fisher scores in every layer uses 96 slots
+and reduces WikiText KL by 82\%. Masking just the three super experts reduces it by 77\%. These reductions come
+from rerunning the model with the masks. The diagonal score omits interactions between experts, so its values
+cannot be added to attribute the observed KL exactly. In-domain KL also roughly halves under the three-slot mask.
+
+\section{Sink-Null details}\label{app:sinknull}
+
+\paragraph{Design.} For each super expert $e$, separately for fc1 and fc2, we project the adapter's input off the
+$k$-dimensional token-0 subspace $U_k$ found by the data-free sweep:
+\begin{equation*}
+\Delta W_e' = s\, B A\, (I - U_k U_k^{\top}),
+\end{equation*}
+with $s$ the LoRA scale; all other experts are unchanged. The pre-registered $k$ screen picks the smallest
+$k \in \{1, 4, 16\}$ whose WikiText KL is at most 0.0413 (80\% of the way from the ungated value to the token-0 gate's).
+Sink-Null ``strictly beats'' whole-expert masking only if, among other rules, its seed-7 math change is at least
+$-$1.5\pt{} (Appendix~\ref{app:prereg}).
+
+\paragraph{Results.} All three $k$ pass the screen (0.02409, 0.02411, 0.02407), so $k = 1$: one direction per
+projection. Sink-Null then matches whole-expert masking on KL (wiki 0.0241 and code 0.0065 for both; in-domain 0.0447
+vs 0.0444), and it costs math the same way. On DAPO held-out (mean@8, eval-only, same checkpoint), the change against
+the unmasked adapter on seed 7 is $-$2.62\ci{$-$4.20}{$-$1.08}\pt{} for Sink-Null and $-$3.02\ci{$-$4.60}{$-$1.45}\pt{}
+for the mask (difference +0.40\ci{$-$0.88}{+1.65}); on seed 42 it is $-$1.52\ci{$-$3.17}{+0.15} and
+$-$0.95\ci{$-$2.65}{+0.75}. The pre-registered ``strictly beats masking'' verdict therefore fails. On MMLU (seed 42,
+the seed that forgets), Sink-Null recovers all of the mask's gain: +1.01\ci{+0.64}{+1.38}\pt{} over the ungated adapter
+($R = 1.23$\ci{0.98}{1.71}), ending at 81.16 against 81.01 for the base model, and it gives the same answer as the mask
+on 98.4\% of questions. Projecting out a random direction in the same experts recovers nothing
+($R = -0.20$\ci{$-$0.61}{0.03}) and leaves KL at its ungated value (wiki 0.0948 vs 0.0947), so the recovery and
+specificity rules both pass.
+
+\section{Sink-Null LoRA: implementation and tests}\label{app:method}
+
+\paragraph{Where the projection happens.} Our Qwen trainer (SkyRL with Megatron, expert-parallel) batches the tokens
+routed to each expert and applies the expert adapters in one grouped call. Sink-Null projects the rows routed to a
+sink expert, on the device that holds that expert, before its adapter's input matrix:
+$x \mapsto x - (x u) u^{\top}$, which is the same as using $A(I - u u^{\top})$. When the trainer exports the adapter to
+the rollout engine, it merges the projected input matrix, so trainer and rollout use the same weights.
+
+\paragraph{Tests.} (i) Unit tests check that the projected adapter's outputs \emph{and gradients} equal those of an
+explicit $(I - uu^{\top})$ reference, that only the listed experts on the right device are projected, and that the
+export applies the same projection. (ii) In the real runs, the trainer logs the projection firing at all six sites (three
+experts $\times$ fc1, fc2) on each of the four expert-parallel devices. (iii) During the real runs, rollout and trainer log-probabilities agree to
+0.015 on average (max 0.028), as with the whole-expert gate (0.017); a mismatch between the trained and exported adapter would raise this.
+
+\paragraph{The whole-expert gate (earlier variant).} Setting the adapter gate of \SE{} to 0 throughout training
+(Section~\ref{sec:setup}) also keeps MMLU at base on seed 42 (+0.85\ci{+0.46}{+1.23}; 80.99 vs.\ 81.01) and
+on seed 7 (80.92, $-$0.15\ci{$-$0.51}{+0.23} vs.\ plain), with DAPO +1.25 and +0.65 (CIs span 0). Relative to base,
+the seed-42 gated model loses 142 MMLU answers and gains 139, against 436 lost and 314 gained for the plain model.
+
+\section{DeepSeek-V2-Lite details}\label{app:dsv2}
+
+\paragraph{Trainer.} A compact GRPO implementation: vLLM rollouts, 12 GSM8K prompts $\times$ 8 samples per step,
+group-normalized advantages, one on-policy update per batch (no KL penalty, no ratio clipping), AdamW at lr
+$10^{-4}$ with a three-step warmup, gradient clipping at 1.0, 40 steps. The shared rank-256 adapter sits on the routed
+experts' fc1 and fc2. MMLU is scored by option likelihood with 5-shot prompts. Checkpoints at steps 10, 20 and 30 are
+scored on GSM8K and a 2,850-question MMLU subset.
+
+\paragraph{Full CIs.} Change against the plain run of the same seed, 95\% paired bootstrap.
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llcc}
+\toprule
+seed & arm & $\Delta$MMLU & $\Delta$GSM8K \\
+\midrule
+42 & Sink-Null (fc2) & $-$0.44\ci{$-$0.91}{+0.04} & $-$4.93\ci{$-$8.04}{$-$2.05} \\
+42 & random (fc2) & $-$1.18\ci{$-$1.69}{$-$0.67} & $-$16.30\ci{$-$19.18}{$-$13.42} \\
+42 & half step & $-$0.21\ci{$-$0.64}{+0.23} & +2.50\ci{$-$0.30}{+5.53} \\
+42 & half lr & +0.15\ci{$-$0.26}{+0.55} & +7.05\ci{+4.02}{+10.16} \\
+7 & Sink-Null (fc2) & +0.76\ci{+0.26}{+1.30} & +5.46\ci{+2.81}{+8.49} \\
+7 & random (fc2) & +0.41\ci{$-$0.08}{+0.90} & +0.99\ci{$-$2.05}{+3.79} \\
+7 & half step & +0.19\ci{$-$0.28}{+0.66} & +3.26\ci{+0.30}{+6.22} \\
+7 & half lr & $-$1.19\ci{$-$1.80}{$-$0.56} & +3.71\ci{+0.76}{+6.75} \\
+13 & Sink-Null (fc2) & +3.88\ci{+3.24}{+4.53} & +16.68\ci{+13.87}{+19.41} \\
+13 & random (fc2) & +3.94\ci{+3.23}{+4.67} & +13.12\ci{+10.39}{+15.77} \\
+13 & half step & +1.92\ci{+1.40}{+2.44} & +5.99\ci{+3.18}{+8.79} \\
+13 & half lr & +4.06\ci{+3.38}{+4.69} & +18.50\ci{+15.77}{+21.23} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Sink-Null minus random (fc2): GSM8K +11.37\ci{+8.34}{+14.40}, +4.47\ci{+1.59}{+7.43}, +3.56\ci{+0.53}{+6.44}; MMLU
++0.74\ci{+0.30}{+1.20}, +0.35\ci{$-$0.09}{+0.78}, $-$0.06\ci{$-$0.53}{+0.46} (seeds 42, 7, 13).

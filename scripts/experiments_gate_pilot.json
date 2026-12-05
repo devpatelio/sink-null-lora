@@ -1,0 +1,70 @@
+{
+ "_comment": "2026-12-02 Gate-1 online pilot (spec 2026-12-02-load-grouped-moe-lora-design.md \u00a76): route-gated shared r48 (top64 @ a90/a125, min(u,1) @ a90) + ungated a90 seed 7 noise control; 30 steps, 4 GPUs each. Gated runs only; the ungated s7 control runs from experiments_gate_pilot_u.json.",
+ "phases": [
+  {
+   "name": "gate_pilot",
+   "jobs": [
+    {
+     "name": "gate_top64_r48_a90_s42",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 48,
+     "lr": 0.0001,
+     "alpha": 90,
+     "seed": 42,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/top64_e4shared_s42_st1-5.npz"
+     },
+     "ckpt_interval": 5,
+     "resume_mode": "latest",
+     "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+    },
+    {
+     "name": "gate_top64_r48_a125_s42",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 48,
+     "lr": 0.0001,
+     "alpha": 125,
+     "seed": 42,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/top64_e4shared_s42_st1-5.npz"
+     },
+     "ckpt_interval": 5,
+     "resume_mode": "latest",
+     "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+    },
+    {
+     "name": "gate_minu_r48_a90_s42",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 48,
+     "lr": 0.0001,
+     "alpha": 90,
+     "seed": 42,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/minu_e4shared_s42_st1-5.npz"
+     },
+     "ckpt_interval": 5,
+     "resume_mode": "latest",
+     "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+\section{Introduction}\label{sec:intro}
+
+Large language models are increasingly built as \emph{mixtures of experts} (MoE)
+\citep{shazeer2017moe,fedus2022switch}. Each MoE layer holds many feed-forward ``experts'', and a small router sends
+every token to only a few of them, so a model can store many parameters while using few per token. Qwen3-30B-A3B
+\citep{qwen3}, the main model in this report, has 48 layers of 128 routed experts and activates about 3B parameters
+per token. Such models are often post-trained with reinforcement learning (RL) on verifiable tasks such as math, for
+example with GRPO \citep{shao2024deepseekmath}. Doing this with LoRA \citep{hu2022lora}, which freezes the weights and
+learns a small low-rank update, makes RL on a 30B-parameter model affordable.
+
+Post-training can cost the model what it already knew. This is \emph{forgetting}: accuracy outside the training
+domain drops as the model adapts to the new one \citep{mccloskey1989catastrophic,kirkpatrick2017ewc}. LoRA forgets
+less than full fine-tuning \citep{biderman2024lora}, and RL forgets less than supervised fine-tuning (SFT), because it
+trains on the model's own samples and so stays close to the base distribution \citep{shenfeld2025razor,chen2025retaining}.
+Mild is not zero, however. In our runs, GRPO with LoRA on math lowers 5-shot MMLU \citep{hendrycks2021mmlu} by
+0.87\pt{} on 14,042 questions. That is small in absolute terms, but on the same scale as the +0.3 to +2.2 point gains
+that published MoE-LoRA methods report \citep{ace2026,drlora2026,epng2026,hellora2026}.
+
+This report asks a simple question: \emph{where inside an MoE does that damage sit?} An MoE gives a natural unit of
+analysis, the expert, and a natural intervention, leaving some experts' adapters out.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item \textbf{Layout and drift.} At matched $\alpha/\sqrt{r}$ (the effective step size under Adam), one LoRA shared
+        by all experts in a layer learns math as well as per-expert LoRA: a 14.75M-parameter shared adapter keeps up
+        with 236M-parameter adapters, 16$\times$ larger. Yet shared adapters drift about $2.8$--$10\times$ more on
+        WikiText than a per-expert adapter (Section~\ref{sec:drift}).
+  \item \textbf{Localization.} At step 5, a diagonal-Fisher score on WikiText ranks each of the three ``super experts''
+        identified by \citet{su2025superexperts} first among the 128 experts in its layer. Zeroing the LoRA on those 3
+        of 6,144 expert slots (0.05\%) removes 75--84\% of off-domain drift, and in the run that forgets it recovers
+        +0.82\pt{} of MMLU, back to the base model (Section~\ref{sec:drift}).
+  \item \textbf{A sink-mediated mechanism.} The effect runs through the \emph{attention sink}: the first token of a
+        sequence, on which most attention heads place a large share of their attention
+        \citep{xiao2024streamingllm,sun2024massive}. In a pre-registered test, gating the super experts at token~0 alone
+        recovers 86\% of the effect, while gating every other position recovers none. Without gating, RL spends
+        19--33\% of its early-layer update on the sink direction, 146--256$\times$ chance (Section~\ref{sec:mechanism}).
+  \item \textbf{A data-free method.} A detector that feeds every one of 151,669 token ids through the model at
+        position~0 returns exactly the 3 super experts in 1--2 CPU minutes (after one logged amendment). Excluding them
+        during GRPO keeps MMLU at base (80.99 vs.\ 81.01) with no measurable math cost ($+1.25$ and $+0.65$ points on
+        two seeds, both CIs spanning zero), whereas post-hoc removal costs up to 3.02 points of math
+        (Section~\ref{sec:method}).
+  \item \textbf{A boundary.} On OLMoE under high-learning-rate SFT, no expert gate recovers MMLU, while a $4\times$
+        lower learning rate recovers 86\% of the loss over 3 seeds (Section~\ref{sec:boundary}). The method targets
+        sink-mediated forgetting, not all forgetting.
+\end{itemize}
+
+Every confirmatory test had its success rule written down before its result existed, and we report deviations
+(Appendix~\ref{app:prereg}). The effects are small and come from two seeds of one RL model; forgetting itself appears
+on only one of the two seeds, and we say where this limits the conclusions.

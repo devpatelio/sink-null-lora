@@ -1,0 +1,14 @@
+{
+  "_comment": "DAPO-Math (Qwen3-30B-A3B-Base), experts-only LoRA at the SkyRL#1884 budget. alpha=32, lr=1e-4 fixed for all arms (no sweep). 4 GPUs/run, two runs at a time.",
+  "phases": [
+    {
+      "name": "dapo_qwen30b",
+      "jobs": [
+        {"name": "dapo_shared_r768_s42",   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh", "arm": "shared",          "rank": 768, "lr": 1e-4, "seed": 42, "ngpus": 4, "steps": 60},
+        {"name": "dapo_perexp_r48n_s42",   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh", "arm": "per_expert_norm", "rank": 48,  "lr": 1e-4, "seed": 42, "ngpus": 4, "steps": 60},
+        {"name": "dapo_outer_r16_s42",     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh", "arm": "shared_outer",    "rank": 16,  "lr": 1e-4, "seed": 42, "ngpus": 4, "steps": 60},
+        {"name": "dapo_shared_r768_s7",    "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh", "arm": "shared",          "rank": 768, "lr": 1e-4, "seed": 7,  "ngpus": 4, "steps": 60}
+      ]
+    }
+  ]
+}

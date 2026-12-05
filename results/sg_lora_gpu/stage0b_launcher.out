@@ -1,0 +1,26 @@
+[2026-12-04 02:43:23] olmoe-stage0b: start: 12 ungated stage-0 jobs on GPUs 3,4,5,6,7
+[2026-12-04 02:44:23] olmoe-stage0b: launched /home/dev_patel/lora_research/results/sg_lora_gpu/stage0/rescored/lr5e-4_ep1 on gpu 3
+[2026-12-04 02:57:43] olmoe-stage0b: launched /home/dev_patel/lora_research/results/sg_lora_gpu/stage0/rescored/lr1e-3_ep1 on gpu 7
+[2026-12-04 02:59:44] olmoe-stage0b: launched /home/dev_patel/lora_research/results/sg_lora_gpu/stage0/rescored/lr2e-3_ep1 on gpu 6
+[2026-12-04 03:06:03] olmoe-stage0b: /home/dev_patel/lora_research/results/sg_lora_gpu/stage0/rescored/lr5e-4_ep1 rc=0 (gpu 3)
+[2026-12-04 03:06:32] olmoe-stage0b: /home/dev_patel/lora_research/results/sg_lora_gpu/stage0/rescored/lr1e-3_ep1 rc=0 (gpu 7)
+[2026-12-04 03:07:16] olmoe-stage0b: launched /home/dev_patel/lora_research/results/sg_lora_gpu/stage0/rescored/lr4e-3_ep1 on gpu 3
+[2026-12-04 03:08:16] olmoe-stage0b: launched /home/dev_patel/lora_research/results/sg_lora_gpu/stage0/rescored/lr2e-3_ep2 on gpu 7
+[2026-12-04 03:11:16] olmoe-stage0b: launched /home/dev_patel/lora_research/results/sg_lora_gpu/stage0/rescored/lr4e-3_ep2 on gpu 4
+[2026-12-04 03:11:35] olmoe-stage0b: /home/dev_patel/lora_research/results/sg_lora_gpu/stage0/rescored/lr2e-3_ep1 rc=0 (gpu 6)
+[2026-12-04 03:12:47] olmoe-stage0b: launched /home/dev_patel/lora_research/results/sg_lora_gpu/stage0_base/lr5e-4_ep1 on gpu 6
+[2026-12-04 03:19:48] olmoe-stage0b: /home/dev_patel/lora_research/results/sg_lora_gpu/stage0/rescored/lr2e-3_ep2 rc=0 (gpu 7)
+[2026-12-04 03:20:56] olmoe-stage0b: /home/dev_patel/lora_research/results/sg_lora_gpu/stage0/rescored/lr4e-3_ep1 rc=0 (gpu 3)
+[2026-12-04 03:25:07] olmoe-stage0b: launched /home/dev_patel/lora_research/results/sg_lora_gpu/stage0_base/lr1e-3_ep1 on gpu 3
+[2026-12-04 03:26:07] olmoe-stage0b: launched /home/dev_patel/lora_research/results/sg_lora_gpu/stage0_base/lr2e-3_ep1 on gpu 5
+[2026-12-04 03:27:07] olmoe-stage0b: launched /home/dev_patel/lora_research/results/sg_lora_gpu/stage0_base/lr4e-3_ep1 on gpu 7
+[2026-12-04 03:28:34] olmoe-stage0b: /home/dev_patel/lora_research/results/sg_lora_gpu/stage0/rescored/lr4e-3_ep2 rc=0 (gpu 4)
+[2026-12-04 03:29:37] olmoe-stage0b: launched /home/dev_patel/lora_research/results/sg_lora_gpu/stage0_base/lr2e-3_ep2 on gpu 4
+[2026-12-04 03:43:38] olmoe-stage0b: /home/dev_patel/lora_research/results/sg_lora_gpu/stage0_base/lr5e-4_ep1 rc=0 (gpu 6)
+[2026-12-04 03:45:08] olmoe-stage0b: launched /home/dev_patel/lora_research/results/sg_lora_gpu/stage0_base/lr4e-3_ep2 on gpu 6
+[2026-12-04 03:47:10] olmoe-stage0b: /home/dev_patel/lora_research/results/sg_lora_gpu/stage0_base/lr1e-3_ep1 rc=0 (gpu 3)
+[2026-12-04 03:47:15] olmoe-stage0b: /home/dev_patel/lora_research/results/sg_lora_gpu/stage0_base/lr2e-3_ep1 rc=0 (gpu 5)
+[2026-12-04 03:49:30] olmoe-stage0b: /home/dev_patel/lora_research/results/sg_lora_gpu/stage0_base/lr4e-3_ep1 rc=0 (gpu 7)
+[2026-12-04 03:55:23] olmoe-stage0b: /home/dev_patel/lora_research/results/sg_lora_gpu/stage0_base/lr2e-3_ep2 rc=0 (gpu 4)
+[2026-12-04 04:08:48] olmoe-stage0b: /home/dev_patel/lora_research/results/sg_lora_gpu/stage0_base/lr4e-3_ep2 rc=0 (gpu 6)
+[2026-12-04 04:08:48] olmoe-stage0b: ALL DONE

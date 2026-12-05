@@ -1,0 +1,114 @@
+[2026-12-04 04:09:13] olmoe-stage1: model=allenai/OLMoE-1B-7B-0125 format=plain gpus=3,4,5,6,7
+[2026-12-04 04:10:13] olmoe-stage1: profiling on gpu 3
+[2026-12-04 04:13:48] olmoe-stage1: 55 jobs
+[2026-12-04 04:14:49] olmoe-stage1: launched base_s0 on gpu 3
+[2026-12-04 04:15:49] olmoe-stage1: launched full_s42 on gpu 4
+[2026-12-04 04:16:49] olmoe-stage1: launched full_s7 on gpu 5
+[2026-12-04 04:17:49] olmoe-stage1: launched full_s13 on gpu 6
+[2026-12-04 04:18:49] olmoe-stage1: launched sg_hard_s42 on gpu 7
+[2026-12-04 04:34:50] olmoe-stage1: base_s0 rc=0 (gpu 3)
+[2026-12-04 04:36:19] olmoe-stage1: launched sg_hard_s7 on gpu 3
+[2026-12-04 04:48:59] olmoe-stage1: full_s42 rc=0 (gpu 4)
+[2026-12-04 04:50:00] olmoe-stage1: full_s7 rc=0 (gpu 5)
+[2026-12-04 04:50:19] olmoe-stage1: launched sg_hard_s13 on gpu 4
+[2026-12-04 04:51:20] olmoe-stage1: launched sg_hard_t1000_s42 on gpu 5
+[2026-12-04 04:51:41] olmoe-stage1: full_s13 rc=0 (gpu 6)
+[2026-12-04 04:52:50] olmoe-stage1: launched sg_hard_t1000_s7 on gpu 6
+[2026-12-04 04:53:04] olmoe-stage1: sg_hard_s42 rc=0 (gpu 7)
+[2026-12-04 04:54:20] olmoe-stage1: launched sg_hard_t1000_s13 on gpu 7
+[2026-12-04 05:10:33] olmoe-stage1: sg_hard_s7 rc=0 (gpu 3)
+[2026-12-04 05:11:50] olmoe-stage1: launched sg_soft_s42 on gpu 3
+[2026-12-04 05:25:13] olmoe-stage1: sg_hard_t1000_s42 rc=0 (gpu 5)
+[2026-12-04 05:26:06] olmoe-stage1: sg_hard_s13 rc=0 (gpu 4)
+[2026-12-04 05:26:20] olmoe-stage1: launched sg_soft_s7 on gpu 5
+[2026-12-04 05:27:21] olmoe-stage1: launched sg_soft_s13 on gpu 4
+[2026-12-04 05:28:49] olmoe-stage1: sg_hard_t1000_s13 rc=0 (gpu 7)
+[2026-12-04 05:29:51] olmoe-stage1: launched activation_s42 on gpu 7
+[2026-12-04 05:30:03] olmoe-stage1: sg_hard_t1000_s7 rc=0 (gpu 6)
+[2026-12-04 05:31:21] olmoe-stage1: launched activation_s7 on gpu 6
+[2026-12-04 05:47:44] olmoe-stage1: sg_soft_s42 rc=0 (gpu 3)
+[2026-12-04 05:48:51] olmoe-stage1: launched activation_s13 on gpu 3
+[2026-12-04 06:03:23] olmoe-stage1: sg_soft_s7 rc=0 (gpu 5)
+[2026-12-04 06:04:09] olmoe-stage1: activation_s42 rc=0 (gpu 7)
+[2026-12-04 06:04:11] olmoe-stage1: sg_soft_s13 rc=0 (gpu 4)
+[2026-12-04 06:04:51] olmoe-stage1: launched random_s42 on gpu 5
+[2026-12-04 06:05:00] olmoe-stage1: activation_s7 rc=0 (gpu 6)
+[2026-12-04 06:05:52] olmoe-stage1: launched random_s7 on gpu 4
+[2026-12-04 06:06:52] olmoe-stage1: launched random_s13 on gpu 6
+[2026-12-04 06:07:52] olmoe-stage1: launched lr_quarter_s42 on gpu 7
+[2026-12-04 06:23:54] olmoe-stage1: activation_s13 rc=0 (gpu 3)
+[2026-12-04 06:25:22] olmoe-stage1: launched lr_quarter_s7 on gpu 3
+[2026-12-04 06:38:48] olmoe-stage1: random_s7 rc=0 (gpu 4)
+[2026-12-04 06:39:19] olmoe-stage1: random_s42 rc=0 (gpu 5)
+[2026-12-04 06:39:52] olmoe-stage1: launched lr_quarter_s13 on gpu 4
+[2026-12-04 06:40:47] olmoe-stage1: random_s13 rc=0 (gpu 6)
+[2026-12-04 06:40:52] olmoe-stage1: launched lr_half_s42 on gpu 5
+[2026-12-04 06:41:52] olmoe-stage1: launched lr_half_s7 on gpu 6
+[2026-12-04 06:42:23] olmoe-stage1: lr_quarter_s42 rc=0 (gpu 7)
+[2026-12-04 06:43:53] olmoe-stage1: launched lr_half_s13 on gpu 7
+[2026-12-04 06:59:15] olmoe-stage1: lr_quarter_s7 rc=0 (gpu 3)
+[2026-12-04 07:00:23] olmoe-stage1: launched rank1_s42 on gpu 3
+[2026-12-04 07:11:54] olmoe-stage1: lr_quarter_s13 rc=0 (gpu 4)
+[2026-12-04 07:13:23] olmoe-stage1: launched rank1_s7 on gpu 4
+[2026-12-04 07:16:55] olmoe-stage1: lr_half_s42 rc=0 (gpu 5)
+[2026-12-04 07:17:13] olmoe-stage1: lr_half_s7 rc=0 (gpu 6)
+[2026-12-04 07:17:27] olmoe-stage1: lr_half_s13 rc=0 (gpu 7)
+[2026-12-04 07:18:23] olmoe-stage1: launched rank1_s13 on gpu 5
+[2026-12-04 07:19:23] olmoe-stage1: launched rank2_s42 on gpu 6
+[2026-12-04 07:20:23] olmoe-stage1: launched rank2_s7 on gpu 7
+[2026-12-04 07:33:17] olmoe-stage1: rank1_s42 rc=0 (gpu 3)
+[2026-12-04 07:34:24] olmoe-stage1: launched rank2_s13 on gpu 3
+[2026-12-04 07:45:51] olmoe-stage1: rank1_s7 rc=0 (gpu 4)
+[2026-12-04 07:46:54] olmoe-stage1: launched rank4_s42 on gpu 4
+[2026-12-04 07:50:17] olmoe-stage1: rank1_s13 rc=0 (gpu 5)
+[2026-12-04 07:50:57] olmoe-stage1: rank2_s42 rc=0 (gpu 6)
+[2026-12-04 07:51:24] olmoe-stage1: launched rank4_s7 on gpu 5
+[2026-12-04 07:52:24] olmoe-stage1: launched rank4_s13 on gpu 6
+[2026-12-04 07:55:00] olmoe-stage1: rank2_s7 rc=0 (gpu 7)
+[2026-12-04 07:56:24] olmoe-stage1: launched post_repair_hard_s42 on gpu 7
+[2026-12-04 08:11:29] olmoe-stage1: rank2_s13 rc=0 (gpu 3)
+[2026-12-04 08:12:54] olmoe-stage1: launched post_repair_hard_s7 on gpu 3
+[2026-12-04 08:19:33] olmoe-stage1: rank4_s42 rc=0 (gpu 4)
+[2026-12-04 08:20:55] olmoe-stage1: launched post_repair_hard_s13 on gpu 4
+[2026-12-04 08:21:50] olmoe-stage1: rank4_s7 rc=0 (gpu 5)
+[2026-12-04 08:22:55] olmoe-stage1: launched post_base_hard_s42 on gpu 5
+[2026-12-04 08:24:45] olmoe-stage1: rank4_s13 rc=0 (gpu 6)
+[2026-12-04 08:25:10] olmoe-stage1: post_repair_hard_s42 rc=0 (gpu 7)
+[2026-12-04 08:25:55] olmoe-stage1: launched post_base_hard_s7 on gpu 6
+[2026-12-04 08:26:55] olmoe-stage1: launched post_base_hard_s13 on gpu 7
+[2026-12-04 08:43:58] olmoe-stage1: post_repair_hard_s7 rc=0 (gpu 3)
+[2026-12-04 08:45:25] olmoe-stage1: launched post_activation_s42 on gpu 3
+[2026-12-04 08:49:47] olmoe-stage1: post_base_hard_s42 rc=0 (gpu 5)
+[2026-12-04 08:50:23] olmoe-stage1: post_repair_hard_s13 rc=0 (gpu 4)
+[2026-12-04 08:50:55] olmoe-stage1: launched post_activation_s7 on gpu 5
+[2026-12-04 08:51:56] olmoe-stage1: launched post_activation_s13 on gpu 4
+[2026-12-04 08:55:30] olmoe-stage1: post_base_hard_s7 rc=0 (gpu 6)
+[2026-12-04 08:56:28] olmoe-stage1: post_base_hard_s13 rc=0 (gpu 7)
+[2026-12-04 08:56:56] olmoe-stage1: launched post_random_s42 on gpu 6
+[2026-12-04 08:57:56] olmoe-stage1: launched post_random_s7 on gpu 7
+[2026-12-04 09:15:38] olmoe-stage1: post_activation_s42 rc=0 (gpu 3)
+[2026-12-04 09:16:56] olmoe-stage1: launched post_random_s13 on gpu 3
+[2026-12-04 09:19:51] olmoe-stage1: post_activation_s7 rc=0 (gpu 5)
+[2026-12-04 09:20:56] olmoe-stage1: launched post_shrink_0.25_s42 on gpu 5
+[2026-12-04 09:21:47] olmoe-stage1: post_activation_s13 rc=0 (gpu 4)
+[2026-12-04 09:22:56] olmoe-stage1: launched post_shrink_0.25_s7 on gpu 4
+[2026-12-04 09:26:14] olmoe-stage1: post_random_s42 rc=0 (gpu 6)
+[2026-12-04 09:27:27] olmoe-stage1: launched post_shrink_0.25_s13 on gpu 6
+[2026-12-04 09:28:33] olmoe-stage1: post_random_s7 rc=0 (gpu 7)
+[2026-12-04 09:29:57] olmoe-stage1: launched post_shrink_0.5_s42 on gpu 7
+[2026-12-04 09:46:17] olmoe-stage1: post_random_s13 rc=0 (gpu 3)
+[2026-12-04 09:47:27] olmoe-stage1: launched post_shrink_0.5_s7 on gpu 3
+[2026-12-04 09:49:43] olmoe-stage1: post_shrink_0.25_s7 rc=0 (gpu 4)
+[2026-12-04 09:50:04] olmoe-stage1: post_shrink_0.25_s42 rc=0 (gpu 5)
+[2026-12-04 09:50:57] olmoe-stage1: launched post_shrink_0.5_s13 on gpu 4
+[2026-12-04 09:51:58] olmoe-stage1: launched post_shrink_0.75_s42 on gpu 5
+[2026-12-04 09:54:08] olmoe-stage1: post_shrink_0.25_s13 rc=0 (gpu 6)
+[2026-12-04 09:55:28] olmoe-stage1: launched post_shrink_0.75_s7 on gpu 6
+[2026-12-04 10:00:16] olmoe-stage1: post_shrink_0.5_s42 rc=0 (gpu 7)
+[2026-12-04 10:01:28] olmoe-stage1: launched post_shrink_0.75_s13 on gpu 7
+[2026-12-04 10:07:26] olmoe-stage1: post_shrink_0.5_s13 rc=1 (gpu 4)
+[2026-12-04 10:20:01] olmoe-stage1: post_shrink_0.5_s7 rc=0 (gpu 3)
+[2026-12-04 10:21:16] olmoe-stage1: post_shrink_0.75_s42 rc=0 (gpu 5)
+[2026-12-04 10:25:17] olmoe-stage1: post_shrink_0.75_s7 rc=0 (gpu 6)
+[2026-12-04 10:31:27] olmoe-stage1: post_shrink_0.75_s13 rc=0 (gpu 7)
+[2026-12-04 10:31:27] olmoe-stage1: ALL DONE

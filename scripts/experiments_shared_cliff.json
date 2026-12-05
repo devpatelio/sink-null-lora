@@ -1,0 +1,86 @@
+{
+  "_comment": "2026-12-01 shared-rank floor sweep (user-approved): shared r=1/16/4/8 at alpha/sqrt(r)~13, seed 42, 30 steps, 4 GPUs, same settings as E2-E4 gate (route stats, snapshots + ckpt every 5). Order puts r1 (untested rank) first.",
+  "phases": [
+    {
+      "name": "cliff",
+      "jobs": [
+        {
+          "name": "cliff_shared_r1_a13_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 1,
+          "lr": 0.0001,
+          "alpha": 13,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          },
+          "ckpt_interval": 5,
+          "resume_mode": "latest",
+          "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+        },
+        {
+          "name": "cliff_shared_r16_a52_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 16,
+          "lr": 0.0001,
+          "alpha": 52,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          },
+          "ckpt_interval": 5,
+          "resume_mode": "latest",
+          "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+        },
+        {
+          "name": "cliff_shared_r4_a26_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 4,
+          "lr": 0.0001,
+          "alpha": 26,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          },
+          "ckpt_interval": 5,
+          "resume_mode": "latest",
+          "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+        },
+        {
+          "name": "cliff_shared_r8_a37_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 8,
+          "lr": 0.0001,
+          "alpha": 37,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          },
+          "ckpt_interval": 5,
+          "resume_mode": "latest",
+          "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+        }
+      ]
+    }
+  ]
+}

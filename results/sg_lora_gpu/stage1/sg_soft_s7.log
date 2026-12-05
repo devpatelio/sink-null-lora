@@ -1,0 +1,9 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   8%|▊         | 15/179 [00:00<00:01, 83.16it/s]Loading weights:  21%|██        | 37/179 [00:00<00:01, 98.92it/s]Loading weights:  27%|██▋       | 49/179 [00:00<00:01, 104.06it/s]Loading weights:  34%|███▎      | 60/179 [00:00<00:01, 105.73it/s]Loading weights:  40%|███▉      | 71/179 [00:00<00:01, 106.72it/s]Loading weights:  51%|█████▏    | 92/179 [00:00<00:00, 105.95it/s]Loading weights:  58%|█████▊    | 103/179 [00:00<00:00, 104.61it/s]Loading weights:  64%|██████▎   | 114/179 [00:01<00:00, 103.86it/s]Loading weights:  70%|██████▉   | 125/179 [00:01<00:00, 103.60it/s]Loading weights:  76%|███████▌  | 136/179 [00:01<00:00, 103.96it/s]Loading weights:  82%|████████▏ | 147/179 [00:01<00:00, 103.86it/s]Loading weights:  88%|████████▊ | 158/179 [00:01<00:00, 104.42it/s]Loading weights:  94%|█████████▍| 169/179 [00:01<00:00, 105.34it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 109.50it/s]
+[stage1 sg_soft s7] step 0/128 loss 0.4595
+[stage1 sg_soft s7] step 32/128 loss 0.3242
+[stage1 sg_soft s7] step 64/128 loss 0.4287
+[stage1 sg_soft s7] step 96/128 loss 0.4020
+[stage1 sg_soft s7] ready (295s); evaluating
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer GPTNeoXTokenizer. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+[W1204 05:57:45.786846995 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 528482304 bytes (free: 6160384, total: 84929347584).
+[stage1 sg_soft s7] gsm=0.4450 mmlu_ol=0.4975 mmlu_free=0.4722 arc=0.5778 (2210s)

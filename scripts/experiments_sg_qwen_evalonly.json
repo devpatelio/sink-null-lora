@@ -1,0 +1,240 @@
+{
+ "_comment": "Pre-registered Exp 1 + Addendum A (2026-12-04-sg-lora-gpu.md): DAPO mean@8 eval-only on r768 a256 s42 step 30 for SG-LoRA (base/learned, tau 100 & 1000, soft) + post-hoc uniform shrink family (0.25, 0.50, 0.75). Note: unmasked full and SE3 (= published activation rule on Qwen) already ran in experiments_r768_evalonly.json. Cross-node controls (_nodeB): unmasked and SE3 re-run on the same machine as the SG/shrink arms.",
+ "phases": [
+  {
+   "name": "sg_qwen_evalonly",
+   "jobs": [
+    {
+     "name": "evalonly_se3_r768a256s42s30_nodeB",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 42,
+     "ngpus": 2,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e3_shared_r768_a256_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/superexperts3.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "evalonly_full_r768a256s42s30_nodeB",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 42,
+     "ngpus": 2,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e3_shared_r768_a256_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "evalonly_sglearnedsoft_r768a256s42s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 42,
+     "ngpus": 2,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e3_shared_r768_a256_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sg_qwen_gpu/learned_soft.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "evalonly_sglearnedhard_r768a256s42s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 42,
+     "ngpus": 2,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e3_shared_r768_a256_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sg_qwen_gpu/learned_hard.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "evalonly_sglearnedhardt1000_r768a256s42s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 42,
+     "ngpus": 2,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e3_shared_r768_a256_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sg_qwen_gpu/learned_hard_t1000.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "evalonly_sgbasehard_r768a256s42s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 42,
+     "ngpus": 2,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e3_shared_r768_a256_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sg_qwen_gpu/base_hard.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "evalonly_sgbasehardt1000_r768a256s42s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 42,
+     "ngpus": 2,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e3_shared_r768_a256_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sg_qwen_gpu/base_hard_t1000.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "evalonly_sgbasesoft_r768a256s42s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 42,
+     "ngpus": 2,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e3_shared_r768_a256_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sg_qwen_gpu/base_soft.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "evalonly_shrink025_r768a256s42s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 42,
+     "ngpus": 2,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e3_shared_r768_a256_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sg_qwen_gpu/shrink_025.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "evalonly_shrink050_r768a256s42s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 42,
+     "ngpus": 2,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e3_shared_r768_a256_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sg_qwen_gpu/shrink_050.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "evalonly_shrink075_r768a256s42s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 42,
+     "ngpus": 2,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e3_shared_r768_a256_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sg_qwen_gpu/shrink_075.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    }
+   ]
+  }
+ ]
+}

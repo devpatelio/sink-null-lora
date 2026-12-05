@@ -1,0 +1,182 @@
+{
+ "base routing (select+eval on base math)|16|random": {
+  "math": 0.12758348390606947,
+  "wiki": 0.11701234181722005,
+  "code": 0.13017223278681436
+ },
+ "base routing (select+eval on base math)|16|top p_math (raw load)": {
+  "math": 0.36069269336002224,
+  "wiki": 0.036303540070851646,
+  "code": 0.05626988410949707
+ },
+ "base routing (select+eval on base math)|16|p_math - 0.5 p_wiki": {
+  "math": 0.3582748254699661,
+  "wiki": 0.021832396586736042,
+  "code": 0.057224820057551064
+ },
+ "base routing (select+eval on base math)|16|p_math - 1.0 p_wiki": {
+  "math": 0.35514231082690745,
+  "wiki": 0.017429570357004803,
+  "code": 0.060612648725509644
+ },
+ "base routing (select+eval on base math)|16|p_math - 2.0 p_wiki": {
+  "math": 0.3494323295897257,
+  "wiki": 0.013549715280532837,
+  "code": 0.06341191132863362
+ },
+ "base routing (select+eval on base math)|16|p_math / (p_wiki+1/E)": {
+  "math": 0.3520787573775043,
+  "wiki": 0.015154123306274414,
+  "code": 0.061852465073267617
+ },
+ "base routing (select+eval on base math)|32|random": {
+  "math": 0.2521773713246818,
+  "wiki": 0.24066139260927835,
+  "code": 0.25376206636428833
+ },
+ "base routing (select+eval on base math)|32|top p_math (raw load)": {
+  "math": 0.5832860204689362,
+  "wiki": 0.1108100414276123,
+  "code": 0.14355931679407755
+ },
+ "base routing (select+eval on base math)|32|p_math - 0.5 p_wiki": {
+  "math": 0.574817129691824,
+  "wiki": 0.07169472177823384,
+  "code": 0.15568594137827554
+ },
+ "base routing (select+eval on base math)|32|p_math - 1.0 p_wiki": {
+  "math": 0.5629548807956509,
+  "wiki": 0.054953932762145996,
+  "code": 0.16263376673062643
+ },
+ "base routing (select+eval on base math)|32|p_math - 2.0 p_wiki": {
+  "math": 0.5399948055204778,
+  "wiki": 0.03862683971722921,
+  "code": 0.193867156902949
+ },
+ "base routing (select+eval on base math)|32|p_math / (p_wiki+1/E)": {
+  "math": 0.5641973717500918,
+  "wiki": 0.05651787916819254,
+  "code": 0.16114749511082968
+ },
+ "base routing (select+eval on base math)|64|random": {
+  "math": 0.5023011180445471,
+  "wiki": 0.4885051151116689,
+  "code": 0.5044041077295939
+ },
+ "base routing (select+eval on base math)|64|top p_math (raw load)": {
+  "math": 0.8610955174104623,
+  "wiki": 0.3669864336649577,
+  "code": 0.34930376211802167
+ },
+ "base routing (select+eval on base math)|64|p_math - 0.5 p_wiki": {
+  "math": 0.8309956916046465,
+  "wiki": 0.22352713346481323,
+  "code": 0.45209240913391113
+ },
+ "base routing (select+eval on base math)|64|p_math - 1.0 p_wiki": {
+  "math": 0.7779024714079726,
+  "wiki": 0.15047977368036905,
+  "code": 0.5802334149678549
+ },
+ "base routing (select+eval on base math)|64|p_math - 2.0 p_wiki": {
+  "math": 0.6897692962599749,
+  "wiki": 0.08648762106895447,
+  "code": 0.706033726533254
+ },
+ "base routing (select+eval on base math)|64|p_math / (p_wiki+1/E)": {
+  "math": 0.8411166843547649,
+  "wiki": 0.24677918354670206,
+  "code": 0.42707135279973346
+ },
+ "train steps 1-5 -> eval on steps 26-30|16|random": {
+  "math": 0.1228816372374043,
+  "wiki": 0.11701234181722005,
+  "code": 0.13017223278681436
+ },
+ "train steps 1-5 -> eval on steps 26-30|16|top p_math (raw load)": {
+  "math": 0.3678101051113823,
+  "wiki": 0.05175351103146871,
+  "code": 0.062358866135279335
+ },
+ "train steps 1-5 -> eval on steps 26-30|16|p_math - 0.5 p_wiki": {
+  "math": 0.37019147823863774,
+  "wiki": 0.027677416801452637,
+  "code": 0.06564877430597942
+ },
+ "train steps 1-5 -> eval on steps 26-30|16|p_math - 1.0 p_wiki": {
+  "math": 0.36843788335336347,
+  "wiki": 0.021467934052149456,
+  "code": 0.06844884157180786
+ },
+ "train steps 1-5 -> eval on steps 26-30|16|p_math - 2.0 p_wiki": {
+  "math": 0.3652582538604759,
+  "wiki": 0.01521150271097819,
+  "code": 0.07073419292767842
+ },
+ "train steps 1-5 -> eval on steps 26-30|16|p_math / (p_wiki+1/E)": {
+  "math": 0.3677360465467399,
+  "wiki": 0.019094685713450115,
+  "code": 0.06886324286460876
+ },
+ "train steps 1-5 -> eval on steps 26-30|32|random": {
+  "math": 0.24756424201196925,
+  "wiki": 0.24066139260927835,
+  "code": 0.25376206636428833
+ },
+ "train steps 1-5 -> eval on steps 26-30|32|top p_math (raw load)": {
+  "math": 0.590015035371066,
+  "wiki": 0.15682374437650046,
+  "code": 0.14811613162358603
+ },
+ "train steps 1-5 -> eval on steps 26-30|32|p_math - 0.5 p_wiki": {
+  "math": 0.6025903731939404,
+  "wiki": 0.08093501130739848,
+  "code": 0.16238337755203247
+ },
+ "train steps 1-5 -> eval on steps 26-30|32|p_math - 1.0 p_wiki": {
+  "math": 0.5888047888411176,
+  "wiki": 0.05648179848988851,
+  "code": 0.18206191062927246
+ },
+ "train steps 1-5 -> eval on steps 26-30|32|p_math - 2.0 p_wiki": {
+  "math": 0.5607143532958689,
+  "wiki": 0.038871208826700844,
+  "code": 0.21044803659121195
+ },
+ "train steps 1-5 -> eval on steps 26-30|32|p_math / (p_wiki+1/E)": {
+  "math": 0.5940800094904152,
+  "wiki": 0.06107585628827413,
+  "code": 0.17255324125289917
+ },
+ "train steps 1-5 -> eval on steps 26-30|64|random": {
+  "math": 0.5000223214753884,
+  "wiki": 0.4885051151116689,
+  "code": 0.5044041077295939
+ },
+ "train steps 1-5 -> eval on steps 26-30|64|top p_math (raw load)": {
+  "math": 0.8698481431416399,
+  "wiki": 0.41098369161287945,
+  "code": 0.3437057038148244
+ },
+ "train steps 1-5 -> eval on steps 26-30|64|p_math - 0.5 p_wiki": {
+  "math": 0.8510345216354569,
+  "wiki": 0.2357784112294515,
+  "code": 0.44225363930066425
+ },
+ "train steps 1-5 -> eval on steps 26-30|64|p_math - 1.0 p_wiki": {
+  "math": 0.7897369781073653,
+  "wiki": 0.14827022949854532,
+  "code": 0.555764893690745
+ },
+ "train steps 1-5 -> eval on steps 26-30|64|p_math - 2.0 p_wiki": {
+  "math": 0.6935399697410318,
+  "wiki": 0.08323029677073161,
+  "code": 0.6997151970863342
+ },
+ "train steps 1-5 -> eval on steps 26-30|64|p_math / (p_wiki+1/E)": {
+  "math": 0.8601384979787258,
+  "wiki": 0.2562098503112793,
+  "code": 0.42312946915626526
+ }
+}

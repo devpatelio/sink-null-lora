@@ -1,0 +1,14 @@
+\begin{abstract}
+Reinforcement learning (RL) with a shared LoRA adapter makes a mixture-of-experts model forget a little general
+knowledge. On Qwen3-30B-A3B trained with GRPO on math, we find that this forgetting is not spread out: three ``super
+experts'' carry 75--84\% of the adapter's off-domain drift, and they act through the attention sink at token~0. We turn
+this diagnosis into \emph{Sink-Null LoRA}: during training, the adapter input of each sink expert is reparametrized as
+$A(I - uu^{\top})$, where $u$ is that expert's token-0 input direction, computed once from the base model. The adapter
+cannot write along the sink, yet every expert keeps training and the result merges into the weights like any LoRA.
+On the two Qwen seeds whose plain runs forget, Sink-Null keeps MMLU at the base level, recovering 99\% and 83\% of the
+loss ($+0.86$ and $+0.71$\pt, $n = 14{,}042$), with no math cost on any of three seeds. A random direction in the same
+experts recovers nothing. On DeepSeek-V2-Lite, Sink-Null also improves task accuracy over a matched random projection on
+all three seeds, but there its retention benefit is largely generic. It is not a free lunch: halving the step size
+retains slightly more MMLU on Qwen, at somewhat lower task accuracy. Under high-learning-rate SFT, no expert-level fix
+helps.
+\end{abstract}

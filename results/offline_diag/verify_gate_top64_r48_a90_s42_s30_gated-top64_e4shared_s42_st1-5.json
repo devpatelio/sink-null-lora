@@ -1,0 +1,5 @@
+{
+ "base": 0.06838402466455241,
+ "adapted": 0.05055795393923165,
+ "gate": "/home/dev_patel/lora_research/results/gates/top64_e4shared_s42_st1-5.npz"
+}

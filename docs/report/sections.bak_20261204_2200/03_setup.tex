@@ -1,0 +1,43 @@
+\section{Experimental setup}\label{sec:setup}
+
+\paragraph{Model and RL training.} All main experiments use Qwen3-30B-A3B-Base \citep{qwen3}: 48 layers of 128 routed
+experts with top-8 routing, so $48 \times 128 = 6{,}144$ expert slots, indexed (layer, expert), both 0-based. We train
+with GRPO \citep{shao2024deepseekmath}, which samples a group of answers per prompt and uses each answer's reward
+relative to its group as the advantage, on DAPO-math \citep{yu2025dapo} problems with verifiable answers. We use SkyRL
+\citep{skyrl} with a Megatron backend, learning rate $10^{-4}$, 30 steps on 4 GPUs, and evaluate every 10 steps
+(further hyperparameters in Appendix~\ref{app:repro}). LoRA \citep{hu2022lora} is applied only to the expert MLPs (both
+linear maps, fc1 and fc2); attention, router and embeddings stay frozen.
+
+\paragraph{Adapter layouts and gates.} For an expert weight $W_e \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$,
+the two layouts differ only in what is shared: per-expert LoRA learns $\Delta W_e = \tfrac{\alpha}{r} B_e A_e$, shared
+LoRA learns $\Delta W_e = \tfrac{\alpha}{r} B A$ for every expert $e$ in the layer, with
+$B_e, B \in \mathbb{R}^{d_{\text{out}} \times r}$ and $A_e, A \in \mathbb{R}^{r \times d_{\text{in}}}$. At equal rank,
+per-expert has 128 times the parameters; our ``normalized'' per-expert arm divides rank 48 by the top-$k$, giving rank 6
+per expert and the same 236M parameters as shared r768. A third layout, \emph{shared-outer}, shares the outer factors
+across experts and keeps the inner ones per expert; we report it only for completeness. Every expert's update passes
+through a gate: $W_e' = W_e + \varphi_e\, \Delta W_e$, with $\varphi_e = 1$ by default. Setting $\varphi_e = 0$ after
+training (\emph{post-hoc mask}) or throughout training (\emph{gated during training}) removes expert $e$'s adaptation;
+Section~\ref{sec:mechanism} also makes $\varphi_e$ depend on token position. Because $\varphi_e$ only scales a slot's
+delta, a gated adapter is still a standard, mergeable LoRA.
+
+\paragraph{Matching step size.} Comparing layouts at equal $\alpha$, or at equal $\alpha/r$, confounds layout with step
+size. Under Adam, $B$ starts at zero and each of its coordinates moves by about the same amount per step whatever $r$
+and $\alpha$ are, while $A$ stays near its random initialization; the resulting $\|\Delta W\|$ then scales as
+$\alpha/\sqrt{r}$, not $\alpha/r$, and our measured per-expert update norms match this prediction to within 0.3\%
+\citep{kalajdzievski2023rslora}. We therefore compare arms at matched $\alpha/\sqrt{r}$.
+
+\paragraph{Evaluations.} \emph{Task accuracy:} 500 held-out DAPO problems, scored as mean@4 (the mean correctness of 4
+samples per problem) during training; eval-only comparisons of a checkpoint with and without a mask use mean@8 on the
+same checkpoint. \emph{Forgetting:} 5-shot MMLU \citep{hendrycks2021mmlu}, all $n = 14{,}042$ questions, with
+lm-eval-harness \citep{gao2023lmeval} and the adapter left unmerged; the base model scores 81.01. \emph{Drift:}
+teacher-forced per-token $\mathrm{KL}(\text{adapted} \,\|\, \text{base})$ on $256 \times 1{,}024$-token chunks of
+WikiText-103 \citep{merity2017wikitext} and of Python code, and on the base model's own responses to 256 held-out DAPO
+prompts (``in-domain'').
+
+\paragraph{Statistics and pre-registration.} All CIs are 95\% paired bootstraps over items (10,000 resamples). A pooled
+two-seed estimate is the mean of the per-seed deltas, with an independent bootstrap per seed. MMLU deltas are computed
+on unrounded per-item data, so they can differ by 0.01 from the difference of the rounded scores. On the 500-problem
+DAPO set, a single score has a binomial standard error of about $\pm 2$\pt. Every confirmatory test had its success
+rule written into a spec file before its result existed, and deviations were logged (Appendix~\ref{app:prereg}). Each
+intervention hook is unit-tested on tiny models; for example, the unmerged adapter matches merging it into the weights
+(Appendix~\ref{app:repro}).

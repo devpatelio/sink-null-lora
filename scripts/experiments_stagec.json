@@ -1,0 +1,58 @@
+{
+ "_comment": "2026-12-02 Stage C (docs/OVERNIGHT_2026-12-02.md): sequential math->code RL from the step-30 math checkpoints (weights only: fresh Adam/LR/dataloader). LCB train (599, tests capped), eval every 10 steps on DAPO held-out 500 + LCB test 279 at mean@8. Step-0 eval = math 'before'; step-30 eval = 'after' (paired). Ungated shared r48 a90 (pre-registered) + per-expert r6 (P) for layout comparison.",
+ "phases": [
+  {
+   "name": "stagec",
+   "jobs": [
+    {
+     "name": "seqcode_u90_s42",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 48,
+     "lr": 0.0001,
+     "alpha": 90,
+     "seed": 42,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e4_shared_r48_a90_s42/ckpt/global_step_30",
+     "env": {
+      "TRAIN_DATA": "['/mnt/work/dev_patel/lora_research/data/stagec/lcb_train.json']",
+      "VAL_DATA": "['/mnt/work/dev_patel/lora_research/data/stagec/val_math_code.json']",
+      "ENV_CLASS": "lcb",
+      "EVAL_N": "8",
+      "EPOCHS": "2",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+     },
+     "ckpt_interval": 10,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "seqcode_P_s42",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "per_expert_norm",
+     "rank": 48,
+     "lr": 0.0001,
+     "alpha": 32,
+     "seed": 42,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e2_perexp_r48n_a32_s42/ckpt/global_step_30",
+     "env": {
+      "TRAIN_DATA": "['/mnt/work/dev_patel/lora_research/data/stagec/lcb_train.json']",
+      "VAL_DATA": "['/mnt/work/dev_patel/lora_research/data/stagec/val_math_code.json']",
+      "ENV_CLASS": "lcb",
+      "EVAL_N": "8",
+      "EPOCHS": "2",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+     },
+     "ckpt_interval": 10,
+     "resume_mode": "from_path"
+    }
+   ]
+  }
+ ]
+}

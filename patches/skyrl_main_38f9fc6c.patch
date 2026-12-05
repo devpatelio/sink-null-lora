@@ -1,0 +1,421 @@
+diff --git a/skyrl/backends/skyrl_train/workers/megatron/megatron_worker.py b/skyrl/backends/skyrl_train/workers/megatron/megatron_worker.py
+index 2db323ee..16444938 100644
+--- a/skyrl/backends/skyrl_train/workers/megatron/megatron_worker.py
++++ b/skyrl/backends/skyrl_train/workers/megatron/megatron_worker.py
+@@ -845,6 +845,13 @@ class MegatronWorker:
+ 
+         patch_moe_release_dispatcher_probs()
+ 
++        # lora_research: optional per-expert LoRA dispatch-shape recording (SKYRL_RECORD_EXPERT_SPLITS).
++        from skyrl.backends.skyrl_train.patches.megatron.patch_record_expert_lora_splits import (
++            patch_record_expert_lora_splits,
++        )
++
++        patch_record_expert_lora_splits()
++
+         # Let the TileLang SparseMLA kernel take NoPE MLA (q/k width 512) and top-k widths that
+         # are not a multiple of 64 (GLM-5.3-Flash k-pool: 2051); otherwise DSA falls back to a
+         # dense O(L^2) softmax. Delete along with the patch module once the megatron-core pin
+@@ -2191,6 +2198,39 @@ class MegatronPolicyWorkerBase(MegatronWorker, PolicyWorkerBase):
+ 
+         torch.distributed.barrier()
+ 
++    def save_adapter_snapshot(self, out_dir: str) -> None:
++        """lora_research: save this rank's trainable (LoRA) tensors for offline analysis.
++
++        Writes ``<out_dir>/rank_{global_rank:04d}.pt`` with ``{"meta": ..., "tensors": {name: bf16 cpu}}``.
++        Grouped-expert adapters hold this EP rank's local experts (contiguous block ``ep_rank``); shared
++        adapters are saved on every rank so EP synchronization can be checked offline.
++        """
++        from skyrl.backends.skyrl_train.patches.megatron.patch_record_expert_lora_splits import (
++            flush_recorded_expert_lora_splits,
++        )
++
++        flush_recorded_expert_lora_splits()
++        sync_params_for_export(self.actor_module, getattr(self, "optimizer", None))
++        tensors = {}
++        for chunk_idx, chunk in enumerate(self.actor_module):
++            for name, param in chunk.named_parameters():
++                if param.requires_grad:
++                    tensors[f"{chunk_idx}.{name}"] = param.detach().to("cpu", copy=True)
++        meta = {
++            "global_rank": torch.distributed.get_rank(),
++            "tp_rank": mpu.get_tensor_model_parallel_rank(),
++            "tp_size": mpu.get_tensor_model_parallel_world_size(),
++            "ep_rank": mpu.get_expert_model_parallel_rank(),
++            "ep_size": mpu.get_expert_model_parallel_world_size(),
++            "pp_rank": mpu.get_pipeline_model_parallel_rank(),
++            "dp_rank": mpu.get_data_parallel_rank(),
++            "lora_alpha": self.cfg.policy.model.lora.alpha,
++            "lora_rank": self.cfg.policy.model.lora.rank,
++        }
++        os.makedirs(out_dir, exist_ok=True)
++        torch.save({"meta": meta, "tensors": tensors}, os.path.join(out_dir, f"rank_{meta['global_rank']:04d}.pt"))
++        torch.distributed.barrier()
++
+     async def broadcast_to_inference_engines(
+         self,
+         inference_engine_client: "InferenceEngineInterface",
+diff --git a/skyrl/backends/skyrl_train/workers/worker_dispatch.py b/skyrl/backends/skyrl_train/workers/worker_dispatch.py
+index 6823a560..4aff2d1f 100644
+--- a/skyrl/backends/skyrl_train/workers/worker_dispatch.py
++++ b/skyrl/backends/skyrl_train/workers/worker_dispatch.py
+@@ -715,6 +715,13 @@ class WorkerDispatch:
+             "load_checkpoint",
+         )
+ 
++    def save_adapter_snapshot(self, model: str, out_dir: str) -> None:
++        """lora_research: each rank saves its trainable tensors (no GPU placement change)."""
++        deadline.ray_get(
++            self._actor_groups[model].async_run_ray_method("pass_through", "save_adapter_snapshot", out_dir),
++            "save_adapter_snapshot",
++        )
++
+     def save_hf_model(self, model: str, export_dir: str, tokenizer) -> None:
+         """Save model in HuggingFace format."""
+         self._ensure_on_gpu(model, need_optimizer=False, need_model=True)
+diff --git a/skyrl/train/trainer.py b/skyrl/train/trainer.py
+index efc63409..659cee90 100644
+--- a/skyrl/train/trainer.py
++++ b/skyrl/train/trainer.py
+@@ -328,6 +328,9 @@ class RayPPOTrainer:
+         async with self._weight_sync_deadline(), Timer("sync_weights"):
+             await self.dispatch.save_weights_for_sampler()
+ 
++        # lora_research: initial adapter snapshot (step 0 = init A, zero B).
++        self._maybe_save_adapter_snapshot(force=True)
++
+         # Compute start_epoch up-front so callback metadata is ready before
+         # any event fires (including the baseline eval below).
+         start_epoch = self.global_step // len(self.train_dataloader)
+@@ -431,6 +434,13 @@ class RayPPOTrainer:
+                         with Timer("postprocess_generator_output", self.all_timings):
+                             generator_output, uids = self.postprocess_generator_output(generator_output, uids)
+ 
++                        # lora_research: log routing load from rollout routes, then drop them so the
++                        # step is unchanged (see skyrl/train/utils/route_stats.py).
++                        if self._route_stats_enabled() and generator_output.get("rollout_expert_indices"):
++                            with Timer("route_stats", self.all_timings):
++                                self._log_route_stats(generator_output, uids)
++                            generator_output["rollout_expert_indices"] = None
++
+                         # 2.1 print example just for debugging
+                         print_interval = self.cfg.trainer.print_example_interval
+                         if print_interval > 0 and self.global_step % print_interval == 0:
+@@ -523,6 +533,8 @@ class RayPPOTrainer:
+                         if hf_model_save:
+                             with Timer("save_hf_model", self.all_timings):
+                                 self.save_models()
++                        with Timer("adapter_snapshot", self.all_timings):
++                            self._maybe_save_adapter_snapshot()
+ 
+                         # 9. conditionally sync policy and ref at the end of the epoch
+                         if (
+@@ -1232,6 +1244,37 @@ class RayPPOTrainer:
+         return generator_output, uids
+ 
+     @torch.no_grad()
++    def _maybe_save_adapter_snapshot(self, force: bool = False) -> None:
++        """lora_research: every SKYRL_ADAPTER_SNAPSHOT_INTERVAL steps, each policy rank saves its trainable
++        (LoRA) tensors to <export_path>/adapter_snapshots/step_XXXXX/rank_YYYY.pt. Off when unset or 0."""
++        interval = int(os.environ.get("SKYRL_ADAPTER_SNAPSHOT_INTERVAL", "0") or 0)
++        if interval <= 0 or not (force or self.global_step % interval == 0):
++            return
++        out_dir = os.path.join(self.cfg.trainer.export_path, "adapter_snapshots", f"step_{self.global_step:05d}")
++        self.dispatch.save_adapter_snapshot("policy", out_dir)
++
++    def _route_stats_enabled(self) -> bool:
++        """lora_research: route stats are on when routes are returned but not replayed."""
++        return bool(self.cfg.generator.inference_engine.enable_return_routed_experts) and not bool(
++            getattr(self.cfg.trainer.policy.megatron_config, "moe_enable_routing_replay", False)
++        )
++
++    def _log_route_stats(self, generator_output: GeneratorOutput, uids: List[str]) -> None:
++        from skyrl.train.utils import route_stats
++
++        if not hasattr(self, "_route_stats_num_experts"):
++            self._route_stats_num_experts = route_stats.num_experts_from_model_path(self.cfg.trainer.policy.model.path)
++        num_experts = self._route_stats_num_experts
++        routes = generator_output["rollout_expert_indices"]
++        if num_experts is None:
++            num_experts = int(max(int(r.max()) for r in routes if r.size)) + 1
++        stats = route_stats.compute_route_stats(
++            routes, generator_output["prompt_token_ids"], generator_output["rewards"], uids, num_experts
++        )
++        out_dir = os.path.join(self.cfg.trainer.export_path, "route_stats")
++        route_stats.dump_route_stats(out_dir, self.global_step, stats)
++        self.all_metrics.update(route_stats.summary_metrics(stats))
++
+     def compute_advantages_and_returns(self, data: TrainingInputBatch) -> TrainingInputBatch:
+         """Calculate advantages and returns for the data batch.
+ 
+diff --git a/skyrl/train/utils/utils.py b/skyrl/train/utils/utils.py
+index 60bbd68f..2c01894f 100644
+--- a/skyrl/train/utils/utils.py
++++ b/skyrl/train/utils/utils.py
+@@ -1026,9 +1026,13 @@ def validate_inference_engine_cfg(cfg: SkyRLTrainConfig):
+         assert (
+             cfg.trainer.strategy == "megatron"
+         ), "rollout router replay (r3) is only supported with Megatron training backend"
+-        assert (
+-            cfg.trainer.policy.megatron_config.moe_enable_routing_replay
+-        ), "moe_enable_routing_replay must be True to consume rollout expert indices"
++        # lora_research: without replay, the routes are only logged (skyrl/train/utils/route_stats.py) and the
++        # trainer drops them before the training step, so nothing consumes them; allow that combination.
++        if not cfg.trainer.policy.megatron_config.moe_enable_routing_replay:
++            logger.warning(
++                "enable_return_routed_experts without moe_enable_routing_replay: routes are logged as "
++                "route stats and dropped before training (lora_research patch); no router replay."
++            )
+ 
+     pp_size = ie_cfg.pipeline_parallel_size
+     tp_pp_size = tp_size * pp_size
+@@ -1276,6 +1280,20 @@ def prepare_runtime_environment(cfg: SkyRLTrainConfig) -> dict[str, str]:
+     if os.environ.get("WANDB_API_KEY"):
+         logger.info("Exporting wandb api key to ray runtime env")
+         env_vars["WANDB_API_KEY"] = os.environ["WANDB_API_KEY"]
++    # Other wandb settings (mode, dir, group, entity, ...) also live only in the driver env; on an
++    # existing Ray cluster the entrypoint task would otherwise run with the raylet's env instead.
++    for k, v in os.environ.items():
++        if k.startswith("WANDB_") and k != "WANDB_API_KEY":
++            env_vars[k] = v
++    # Read at import time in the entrypoint task; needed to run several jobs on one Ray cluster
++    # without their vLLM servers racing for the same port window.
++    if os.environ.get("SKYRL_VLLM_START_PORT"):
++        env_vars["SKYRL_VLLM_START_PORT"] = os.environ["SKYRL_VLLM_START_PORT"]
++    # lora_research: periodic LoRA adapter snapshots (read by the trainer in the entrypoint task).
++    if os.environ.get("SKYRL_ADAPTER_SNAPSHOT_INTERVAL"):
++        env_vars["SKYRL_ADAPTER_SNAPSHOT_INTERVAL"] = os.environ["SKYRL_ADAPTER_SNAPSHOT_INTERVAL"]
++    if os.environ.get("SKYRL_RECORD_EXPERT_SPLITS"):
++        env_vars["SKYRL_RECORD_EXPERT_SPLITS"] = os.environ["SKYRL_RECORD_EXPERT_SPLITS"]
+ 
+     if os.environ.get("MLFLOW_TRACKING_URI"):
+         logger.info("Exporting mlflow tracking uri to ray runtime env")
+diff --git a/skyrl/backends/skyrl_train/patches/megatron/patch_record_expert_lora_splits.py b/skyrl/backends/skyrl_train/patches/megatron/patch_record_expert_lora_splits.py
+new file mode 100644
+index 00000000..8a41d101
+--- /dev/null
++++ b/skyrl/backends/skyrl_train/patches/megatron/patch_record_expert_lora_splits.py
+@@ -0,0 +1,90 @@
++"""lora_research: record per-expert LoRA dispatch shapes for the rank-padding benchmark.
++
++When ``SKYRL_RECORD_EXPERT_SPLITS=<dir>`` is set, wraps Megatron-Bridge's
++``GroupedExpertLinearAdapter.forward`` (per-expert LoRA on grouped MoE experts) and records, per call:
++
++  name     adapter's base linear name (layer + projection)
++  rank     LoRA rank (``self.dim``)
++  grouped  1 if the grouped-GEMM fast path is eligible, 0 if Bridge falls back to its per-expert loop
++           (bf16 grouped_mm needs every matrix dimension to be a multiple of 8, so rank 6 loops)
++  grad     1 if autograd is on (training forward), 0 otherwise (log-prob forward)
++  splits   local expert row counts (length = num_local_experts)
++
++Records are flushed every ``_FLUSH_EVERY`` calls to ``<dir>/rank{R}_part{K}.npz``. The adapter's math is
++untouched: the wrapper only reads arguments and calls the original forward.
++"""
++
++import functools
++import os
++
++import numpy as np
++import torch
++from loguru import logger
++
++_FLUSH_EVERY = 2000
++
++
++def patch_record_expert_lora_splits() -> bool:
++    out_dir = os.environ.get("SKYRL_RECORD_EXPERT_SPLITS")
++    if not out_dir:
++        return False
++    from megatron.bridge.peft import utils as bridge_peft_utils
++
++    cls = getattr(bridge_peft_utils, "GroupedExpertLinearAdapter", None)
++    if cls is None or getattr(cls, "_lora_research_recording", False):
++        return False
++    os.makedirs(out_dir, exist_ok=True)
++    state = {"names": [], "rank": [], "grouped": [], "grad": [], "splits": [], "part": 0}
++
++    def flush():
++        if not state["names"]:
++            return
++        rank = torch.distributed.get_rank() if torch.distributed.is_initialized() else 0
++        width = max(len(s) for s in state["splits"])
++        splits = np.zeros((len(state["splits"]), width), dtype=np.int32)
++        for i, s in enumerate(state["splits"]):
++            splits[i, : len(s)] = s
++        np.savez_compressed(
++            os.path.join(out_dir, f"rank{rank:04d}_part{state['part']:05d}.npz"),
++            names=np.array(state["names"]),
++            rank=np.array(state["rank"], dtype=np.int32),
++            grouped=np.array(state["grouped"], dtype=np.int8),
++            grad=np.array(state["grad"], dtype=np.int8),
++            splits=splits,
++        )
++        state["part"] += 1
++        for k in ("names", "rank", "grouped", "grad", "splits"):
++            state[k] = []
++
++    original_forward = cls.forward
++
++    @functools.wraps(original_forward)
++    def forward(self, x, *args, **kwargs):
++        try:
++            splits = self._extract_expert_splits(args, kwargs)
++            grouped = (not self._is_te_fp8_enabled()) and self._can_use_grouped_mm(x) if x.shape[0] else False
++            state["names"].append(self.base_linear_name)
++            state["rank"].append(int(self.dim))
++            state["grouped"].append(int(bool(grouped)))
++            state["grad"].append(int(torch.is_grad_enabled()))
++            state["splits"].append([int(s) for s in splits])
++            if len(state["names"]) >= _FLUSH_EVERY:
++                flush()
++        except Exception as e:  # never break training for a diagnostic
++            logger.warning(f"expert split recording failed: {e}")
++        return original_forward(self, x, *args, **kwargs)
++
++    cls.forward = forward
++    cls._lora_research_recording = True
++    cls._lora_research_flush = staticmethod(flush)
++    logger.info(f"Recording per-expert LoRA dispatch shapes to {out_dir}")
++    return True
++
++
++def flush_recorded_expert_lora_splits() -> None:
++    from megatron.bridge.peft import utils as bridge_peft_utils
++
++    cls = getattr(bridge_peft_utils, "GroupedExpertLinearAdapter", None)
++    flush = getattr(cls, "_lora_research_flush", None)
++    if flush is not None:
++        flush()
+diff --git a/skyrl/train/utils/route_stats.py b/skyrl/train/utils/route_stats.py
+new file mode 100644
+index 00000000..8c108fc8
+--- /dev/null
++++ b/skyrl/train/utils/route_stats.py
+@@ -0,0 +1,126 @@
++"""Per-step MoE routing-load statistics from rollout routes (lora_research local patch).
++
++Enabled when ``generator.inference_engine.enable_return_routed_experts=True`` and Megatron router
++replay is off. vLLM then returns each trajectory's routed experts. This module writes one
++compressed ``.npz`` per training step under ``<export_path>/route_stats/`` and the trainer drops the
++routes afterwards, so the training step itself is unchanged (no replay, no extra data to workers).
++
++Per trajectory i, route rows cover the prompt and response except the last token. Row t is the
++forward pass at input token t. The loss-bearing rows (those that produce response tokens) are
++``[P_i - 1, n_rows)``, where P_i is the prompt length.
++
++Saved arrays:
++  counts      uint16 [N, L, E]  routed-token counts on loss-bearing rows, per trajectory
++  prompt_load float32 [L, E]    routed-token counts on prompt rows, summed over the batch
++  reward      float32 [N]       scalar reward (sum of per-token rewards)
++  adv         float32 [N]       GRPO advantage, (r - mean_group) / (std_group + 1e-6)
++  group       int32   [N]       prompt-group id (index of the uid)
++  n_rows      int32   [N]       loss-bearing rows per trajectory
++"""
++
++from __future__ import annotations
++
++import json
++import os
++from collections import defaultdict
++from typing import List, Optional
++
++import numpy as np
++
++
++def num_experts_from_model_path(model_path: str) -> Optional[int]:
++    cfg_path = os.path.join(model_path, "config.json")
++    if not os.path.exists(cfg_path):
++        return None
++    with open(cfg_path) as f:
++        cfg = json.load(f)
++    for key in ("num_experts", "n_routed_experts", "num_local_experts"):
++        if cfg.get(key):
++            return int(cfg[key])
++    return None
++
++
++def _scalar_reward(r) -> float:
++    if isinstance(r, (list, tuple, np.ndarray)):
++        return float(np.sum(np.asarray(r, dtype=np.float64)))
++    return float(r)
++
++
++def _bincount_layers(rows: np.ndarray, num_experts: int) -> np.ndarray:
++    """rows: [T, L, k] int -> [L, E] counts."""
++    num_layers = rows.shape[1]
++    if rows.shape[0] == 0:
++        return np.zeros((num_layers, num_experts), dtype=np.int64)
++    offsets = (np.arange(num_layers, dtype=np.int64) * num_experts)[None, :, None]
++    flat = (rows.astype(np.int64) + offsets).ravel()
++    return np.bincount(flat, minlength=num_layers * num_experts).reshape(num_layers, num_experts)
++
++
++def compute_route_stats(
++    routes: List[np.ndarray],
++    prompt_token_ids: List[List[int]],
++    rewards: list,
++    uids: List[str],
++    num_experts: int,
++) -> dict:
++    n = len(routes)
++    num_layers = routes[0].shape[1]
++    reward = np.array([_scalar_reward(r) for r in rewards], dtype=np.float64)
++
++    group_index = {}
++    group = np.empty(n, dtype=np.int32)
++    members = defaultdict(list)
++    for i, uid in enumerate(uids):
++        g = group_index.setdefault(uid, len(group_index))
++        group[i] = g
++        members[g].append(i)
++    adv = np.zeros(n, dtype=np.float64)
++    for idx in members.values():
++        r = reward[idx]
++        adv[idx] = (r - r.mean()) / (r.std() + 1e-6)
++
++    counts = np.zeros((n, num_layers, num_experts), dtype=np.uint16)
++    prompt_load = np.zeros((num_layers, num_experts), dtype=np.int64)
++    n_rows = np.zeros(n, dtype=np.int32)
++    for i, rows in enumerate(routes):
++        start = max(len(prompt_token_ids[i]) - 1, 0)
++        start = min(start, rows.shape[0])
++        prompt_load += _bincount_layers(rows[:start], num_experts)
++        c = _bincount_layers(rows[start:], num_experts)
++        counts[i] = np.minimum(c, np.iinfo(np.uint16).max)
++        n_rows[i] = rows.shape[0] - start
++
++    return {
++        "counts": counts,
++        "prompt_load": prompt_load.astype(np.float32),
++        "reward": reward.astype(np.float32),
++        "adv": adv.astype(np.float32),
++        "group": group,
++        "n_rows": n_rows,
++    }
++
++
++def summary_metrics(stats: dict) -> dict:
++    """A few scalars for W&B: how uneven response-token load is across experts."""
++    load = stats["counts"].sum(axis=0).astype(np.float64)  # [L, E]
++    total = load.sum(axis=1, keepdims=True)
++    p = load / np.maximum(total, 1.0)
++    num_experts = load.shape[1]
++    entropy = -(p * np.log(np.where(p > 0, p, 1.0))).sum(axis=1) / np.log(num_experts)
++    mean = load.mean(axis=1, keepdims=True)
++    max_over_mean = (load.max(axis=1, keepdims=True) / np.maximum(mean, 1e-9)).ravel()
++    cold = (load < 0.5 * mean).mean(axis=1)
++    return {
++        "routing/norm_entropy_mean": float(entropy.mean()),
++        "routing/norm_entropy_min": float(entropy.min()),
++        "routing/max_over_mean_mean": float(max_over_mean.mean()),
++        "routing/max_over_mean_max": float(max_over_mean.max()),
++        "routing/frac_experts_below_half_mean": float(cold.mean()),
++    }
++
++
++def dump_route_stats(out_dir: str, step: int, stats: dict) -> str:
++    os.makedirs(out_dir, exist_ok=True)
++    path = os.path.join(out_dir, f"step_{step:05d}.npz")
++    np.savez_compressed(path, **stats)
++    return path

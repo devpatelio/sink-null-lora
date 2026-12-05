@@ -1,0 +1,15 @@
+{
+  "_comment": "Follow-ups to the DAPO 3-arm run (all Qwen3-30B-A3B-Base, lr 1e-4, 60 steps, 4 GPUs/run). (a) scale-matched: alpha = effective rank so alpha/r = 1 in every arm (per-expert effective rank is 48/topk8 = 6, so alpha 6). (b) second seed of per-expert and shared-outer at alpha 32.",
+  "phases": [
+    {
+      "name": "dapo_followup",
+      "jobs": [
+        {"name": "dapo_shared_r768_a768_s42", "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh", "arm": "shared",          "rank": 768, "alpha": 768, "lr": 1e-4, "seed": 42, "ngpus": 4, "steps": 60},
+        {"name": "dapo_perexp_r48n_a6_s42",   "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh", "arm": "per_expert_norm", "rank": 48,  "alpha": 6,   "lr": 1e-4, "seed": 42, "ngpus": 4, "steps": 60},
+        {"name": "dapo_outer_r16_a16_s42",    "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh", "arm": "shared_outer",    "rank": 16,  "alpha": 16,  "lr": 1e-4, "seed": 42, "ngpus": 4, "steps": 60},
+        {"name": "dapo_perexp_r48n_s7",       "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh", "arm": "per_expert_norm", "rank": 48,  "lr": 1e-4, "seed": 7,  "ngpus": 4, "steps": 60},
+        {"name": "dapo_outer_r16_s7",         "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh", "arm": "shared_outer",    "rank": 16,  "lr": 1e-4, "seed": 7,  "ngpus": 4, "steps": 60}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+\documentclass{article} % For LaTeX2e
+\usepackage{style/nips15submit_e,times}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+
+% Shared macros (all section files may use these)
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\pending}[1]{\textcolor{orange!80!black}{[pending: #1]}}
+\newcommand{\SE}{SE3}            % the 3 super experts of Qwen3-30B-A3B: (1,68), (2,92), (3,82)
+\newcommand{\pt}{\,pt}           % percentage points
+\newcommand{\ci}[2]{\,[#1,\,#2]} % 95% CI
+
+\title{Sink-Null LoRA: Keeping RL Fine-Tuning of\\ Mixture-of-Experts Models Off the Attention Sink}
+
+\author{
+[Author]\\
+Course project report, December 2026\\
+}
+
+\nipsfinalcopy % show the author block (this is a report, not a blind submission)
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_intro}
+\input{sections/02_background}
+\input{sections/03_setup}
+\input{sections/04_drift}
+\input{sections/05_mechanism}
+\input{sections/06_method}
+\input{sections/07_boundary}
+\input{sections/08_discussion}
+
+\small
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\normalsize
+\appendix
+\input{sections/appendix}
+
+\end{document}

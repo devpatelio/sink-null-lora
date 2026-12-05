@@ -1,0 +1,82 @@
+\section{Where the method does not apply: OLMoE under high-learning-rate SFT}\label{sec:boundary}
+
+A method needs a boundary. On Qwen, the forgetting we prevented ran through the super experts' edit of the attention
+sink. Here we test a setting where forgetting is large and reliable but training is different: supervised fine-tuning
+(SFT) at a high learning rate on a smaller MoE.
+
+\paragraph{Setup.}
+A separate workstream on the same codebase fine-tunes OLMoE-1B-7B-0125 base \citep{muennighoff2024olmoe} on GSM8K
+\citep{cobbe2021gsm8k} with a shared rank-8 LoRA, one epoch, three seeds, and lr 2e-3 locked beforehand by a stage-0
+stress screen. We measure MMLU by option likelihood (n = 14,042) and GSM8K by exact match (n = 919). The ungated
+adapter forgets on every seed ($-$2.03 / $-$3.21 / $-$1.75 MMLU, mean $-$2.33) while GSM8K rises by about 29 points
+(16.87 $\to$ ${\sim}$45.7). Each arm in Table~\ref{tab:olmoe} changes one thing during training and is paired, item by
+item, with the ungated run of the same seed.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{OLMoE under high-learning-rate SFT: change against the ungated adapter of the same seed. Pooled estimates
+  are the mean of per-seed deltas with an independent paired bootstrap per seed (95\% CI); ``recovered'' is the share
+  of the ungated forgetting that the arm removes. Every expert gate is null and the random gate is worse; lower
+  learning rates recover most of the forgetting; lowering the rank gives mixed results.}
+  \label{tab:olmoe}
+  \begin{tabular}{llcccc}
+    \toprule
+    Arm (during training) & Experts gated & Seeds & $\Delta$MMLU & Recovered & $\Delta$GSM8K \\
+    \midrule
+    Fisher hard gate        & (2,30)                       & 3 & $-$0.24\ci{$-$0.55}{+0.06} & 0\%   & $-$1.09\ci{$-$2.76}{+0.62} \\
+    Fisher hard, $\tau = 1000$ & (2,30)                    & 3 & $-$0.03\ci{$-$0.36}{+0.28} & 0\%   & $-$1.49 \\
+    Fisher soft gate        & soft weights                 & 3 & +0.16\ci{$-$0.15}{+0.45}   & 7\%   & $-$0.80 \\
+    Activation rule \citep{su2025superexperts} & \begin{tabular}[t]{@{}l@{}}(1,9), (1,18),\\ (2,30), (4,27)\end{tabular} & 3 & $-$0.05\ci{$-$0.37}{+0.25} & 0\% & $-$1.67\ci{$-$3.45}{+0.15} \\
+    Random expert (control) & (2,8)                        & 3 & $-$0.85\ci{$-$1.13}{$-$0.56} & worse & $-$0.25 \\
+    \midrule
+    2$\times$ lower learning rate & none                 & 3 & +1.58\ci{+1.25}{+1.90}     & 68\%  & +1.78\ci{+0.07}{+3.48} \\
+    4$\times$ lower learning rate & none                 & 3 & +2.01\ci{+1.65}{+2.38}     & 86\%  & +2.87\ci{+1.12}{+4.53} \\
+    Rank-1 LoRA                   & none                 & 3 & +1.36\ci{+0.98}{+1.74}     & 58\%  & +0.65 \\
+    Rank-2 LoRA                   & none                 & 3 & +0.19\ci{$-$0.23}{+0.60}   & 8\%   & +1.99 \\
+    Rank-4 LoRA                   & none                 & 3 & +0.51\ci{+0.14}{+0.91}     & 22\%  & +0.80 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Findings.}
+\emph{Every expert gate is null.} No gate moves MMLU by more than 0.24\pt{}, every CI spans 0, and at most 7\% of
+the forgetting comes back. This holds for the Fisher-selected expert (2,30), for a soft Fisher gate, and for the four
+experts of the Super Experts activation rule, and all of them lower GSM8K slightly. \emph{The random gate is worse}
+($-$0.85\ci{$-$1.13}{$-$0.56}); we did not expect this and have no explanation for it. \emph{A lower learning rate
+works:} at 4$\times$ lower lr, every seed recovers most of its forgetting (+1.28 to +3.10\pt{}; 86\% pooled) and GSM8K
+rises; at 2$\times$ lower lr, 68\% comes back. Lowering the rank is mixed: rank~1 recovers 58\%, rank~2 only 8\% and rank~4 22\% (3 seeds each). This matches the stage-0 screen,
+where lr 5e-4 already did better. The locked learning rate is over-stepped.
+
+\emph{OLMoE adapters show no sink alignment.} With the diagnostic of Section~\ref{sec:mechanism}
+(Figure~\ref{fig:alignment}), alignment with the token-0 direction is 0.00--0.23\% in every detected layer, against a
+chance level of 0.098\%. Expert (2,30) does dominate layer 2's update (top-1 share 35--48\% ungated vs.\ 22--27\%
+gated), but not along the sink. \emph{Sink weakness is not the explanation.} Normalized by each model's median expert
+peak, OLMoE's sink is as strong as Qwen's (1,096$\times$ vs.\ 1,170$\times$). Our earlier raw comparison (peaks
+55 vs.\ 717; Appendix~\ref{app:prereg}) wrongly suggested a sink about 13$\times$ weaker: OLMoE's activations are
+about 20$\times$ smaller overall, so sizes are only comparable across models after normalization.
+
+\paragraph{Hypothesis (not yet tested).}
+High-learning-rate SFT forgetting on OLMoE is mostly a step-size effect outside the sink: the update is too large
+everywhere, so removing a few experts changes nothing, while a smaller step helps. RL forgets less than SFT
+\citep{shenfeld2025razor,chen2025retaining}, and in our Qwen runs it forgot mostly through the sink. If this holds,
+Sink-Null guards against the RL kind of forgetting, not forgetting in general. Model and training regime
+are confounded here, so this section cannot separate them.
+
+\paragraph{The method itself on OLMoE.} Training with the detector's six OLMoE experts gated (pre-registered rules
+O1/O2) does not prevent forgetting: pooled over 3 seeds, MMLU is $-$0.54\ci{$-$0.84}{$-$0.21}\pt{} \emph{below} the
+ungated adapter (seeds: +0.26, $-$1.25, $-$0.63), while GSM8K is unchanged (+0.00\ci{$-$1.78}{+1.63}). O1 fails and
+O2 passes, matching the random-gate result above. The pre-registered post-hoc OLMoE variants (T1--T3) were cancelled
+before any result in favour of a token-0 test (Appendix~\ref{app:prereg}).
+
+\paragraph{Qwen under SFT: separating model from training regime.}
+A separate node fine-tunes the same Qwen3-30B-A3B with a shared LoRA by SFT on MetaMathQA (Config A).
+Forgetting is real but small: MMLU drops by 0.38\ci{$-$0.66}{$-$0.11}\pt, less than half of the RL runs' loss, and
+math does not improve (GSM8K 83.7 base vs.\ 82.6). Masking \SE{} recovers nothing measurable (+0.06\ci{$-$0.16}{+0.27}),
+exactly like a random three-expert mask (+0.05\ci{$-$0.16}{+0.26}). Under SFT the super experts are also not where the
+update sits: ranked by update size within their own layer, they come 13th, 87th and 120th of 128, whereas under RL
+they carried most of the off-domain drift. So on the \emph{same} model, SFT forgetting does not run through the sink
+experts. This supports the hypothesis above: sink-mediated forgetting is an RL phenomenon, and Sink-Null targets that
+kind specifically. Config A failed its pre-registered forgetting precondition (CI upper bound below $-$1.0), so its
+mask test counts as uninformative. \pending{Config B (5$\times$ higher learning rate), and Sink-Null on it}.

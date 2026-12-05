@@ -1,0 +1,58 @@
+\section{Introduction}\label{sec:intro}
+
+Large language models are increasingly built as \emph{mixtures of experts} (MoE)
+\citep{shazeer2017moe,fedus2022switch}. Each MoE layer holds many feed-forward ``experts'', and a small router sends
+every token to only a few of them, so a model can store many parameters while using few per token. Qwen3-30B-A3B
+\citep{qwen3}, the main model in this report, has 48 layers of 128 routed experts and activates about 3B parameters
+per token. Such models are often post-trained with reinforcement learning (RL) on verifiable tasks such as math, for
+example with GRPO \citep{shao2024deepseekmath}. Doing this with LoRA \citep{hu2022lora}, which freezes the weights and
+learns a small low-rank update, makes RL on a 30B-parameter model affordable.
+
+Post-training can cost the model what it already knew. This is \emph{forgetting}: accuracy outside the training
+domain drops as the model adapts to the new one \citep{mccloskey1989catastrophic,kirkpatrick2017ewc}. LoRA forgets
+less than full fine-tuning \citep{biderman2024lora}, and RL forgets less than supervised fine-tuning (SFT), because it
+trains on the model's own samples and so stays close to the base distribution \citep{shenfeld2025razor,chen2025retaining}.
+Mild is not zero, however. In our runs, GRPO with LoRA on math lowers 5-shot MMLU \citep{hendrycks2021mmlu} by
+0.87\pt{} on 14,042 questions. That is small in absolute terms, but on the same scale as the +0.3 to +2.2 point gains
+that published MoE-LoRA methods report \citep{ace2026,drlora2026,epng2026,hellora2026}.
+
+This report asks a simple question: \emph{where inside an MoE does that damage sit?} An MoE gives a natural unit of
+analysis, the expert, and a natural intervention, leaving some experts' adapters out.
+
+This report asks a second question as well: \emph{once we know where the damage sits, can training avoid it without
+giving up the task?} Our main methodological contribution answers it with a one-line change to LoRA.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item \textbf{Sink-Null LoRA (main method).} For each sink expert, the adapter's input matrix is used as
+        $A(I - uu^{\top})$ during training, where $u$ is the expert's token-0 input direction, computed once from the
+        base model. This is an exact forward reparametrization, not a gradient filter, so Adam cannot leak updates back
+        into the sink direction. Every expert keeps learning, and the adapter still merges into the weights. On
+        Qwen3-30B-A3B, on both seeds whose plain run forgets, it keeps 5-shot MMLU at the base level: it recovers
+        99\% and 83\% of the loss (+0.86\ci{+0.50}{+1.25} and +0.71\ci{+0.32}{+1.10}\pt), and held-out math is
+        unchanged or better on all three seeds ($-$1.15, +5.20, +0.55\pt; Section~\ref{sec:method}).
+  \item \textbf{Where the forgetting sits.} At step 5, a diagonal-Fisher score on WikiText ranks each of the three
+        ``super experts'' identified by \citet{su2025superexperts} first among the 128 experts in its layer. Zeroing
+        the LoRA on those 3 of 6,144 expert slots (0.05\%) removes 75--84\% of off-domain drift and returns MMLU to
+        base (Section~\ref{sec:drift}). Shared adapters learn math as well as per-expert ones at matched step size but
+        drift 2.8--10$\times$ more.
+  \item \textbf{Why it works: the attention sink.} Gating the super experts at token~0 alone recovers 86\% of the
+        effect, gating every other position recovers none, and RL spends 19--33\% of its early-layer update on the sink
+        direction, 146--256$\times$ chance (Section~\ref{sec:mechanism}). Removing that direction \emph{after}
+        training also removes part of the math gain; removing it \emph{during} training does not.
+  \item \textbf{Controls and a second model.} A random direction in the same experts recovers nothing on Qwen. On
+        DeepSeek-V2-Lite, Sink-Null beats a matched random projection on task accuracy on all three seeds, but a random
+        projection protects MMLU about as well, so there the retention benefit is largely generic
+        (Section~\ref{sec:method}).
+  \item \textbf{Honest comparisons and a boundary.} Halving the step size retains slightly more MMLU than Sink-Null on
+        Qwen, at lower task accuracy: it halves the sink edit, while Sink-Null removes it and keeps the full step.
+        On DeepSeek, halving the learning rate gives more task accuracy and slightly less MMLU on average. Sink-Null
+        is a different point on the trade-off, not a dominant one. Under
+        high-learning-rate SFT of OLMoE, no expert gate helps while a lower learning rate does, and under SFT of Qwen
+        the super experts are not where the drift sits (Section~\ref{sec:boundary}). The method targets
+        sink-mediated forgetting, which in our runs is an RL phenomenon.
+\end{itemize}
+
+Confirmatory tests had their success rules written down before their results existed, and we report every deviation
+(Appendix~\ref{app:prereg}). The effects are small in absolute terms. On Qwen, forgetting appears on two of three
+seeds, and the claims about preventing it rest on those two.

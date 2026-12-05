@@ -1,0 +1,25 @@
+\BOOKMARK [1][-]{section.1}{Introduction}{}% 1
+\BOOKMARK [1][-]{section.2}{Background and related work}{}% 2
+\BOOKMARK [1][-]{section.3}{Experimental setup}{}% 3
+\BOOKMARK [1][-]{section.4}{Shared adapters match accuracy but drift, and the drift lives in three experts}{}% 4
+\BOOKMARK [2][-]{subsection.4.1}{At matched step size the layouts tie on math, but not on drift}{section.4}% 5
+\BOOKMARK [2][-]{subsection.4.2}{Three super experts carry most of the drift}{section.4}% 6
+\BOOKMARK [2][-]{subsection.4.3}{In runs that forget, the same mask restores MMLU}{section.4}% 7
+\BOOKMARK [1][-]{section.5}{The mechanism: forgetting runs through the attention sink}{}% 8
+\BOOKMARK [2][-]{subsection.5.1}{Token-scoped gating: the effect lives at token 0}{section.5}% 9
+\BOOKMARK [2][-]{subsection.5.2}{Every first token looks the same, and RL captures that direction}{section.5}% 10
+\BOOKMARK [2][-]{subsection.5.3}{Removing only the sink direction after training also costs math}{section.5}% 11
+\BOOKMARK [1][-]{section.6}{Method: Sink-Null LoRA}{}% 12
+\BOOKMARK [2][-]{subsection.6.1}{Results on Qwen}{section.6}% 13
+\BOOKMARK [2][-]{subsection.6.2}{Why during training and not after}{section.6}% 14
+\BOOKMARK [2][-]{subsection.6.3}{A second model: DeepSeek-V2-Lite}{section.6}% 15
+\BOOKMARK [1][-]{section.7}{Where the method does not apply: OLMoE under high-learning-rate SFT}{}% 16
+\BOOKMARK [1][-]{section.8}{Discussion and limitations}{}% 17
+\BOOKMARK [1][-]{appendix.A}{Pre-registration log}{}% 18
+\BOOKMARK [1][-]{appendix.B}{Reproducibility}{}% 19
+\BOOKMARK [1][-]{appendix.C}{Detector details}{}% 20
+\BOOKMARK [1][-]{appendix.D}{Layout and drift details}{}% 21
+\BOOKMARK [1][-]{appendix.E}{Fisher ranking of expert gates}{}% 22
+\BOOKMARK [1][-]{appendix.F}{Sink-Null details}{}% 23
+\BOOKMARK [1][-]{appendix.G}{Sink-Null LoRA: implementation and tests}{}% 24
+\BOOKMARK [1][-]{appendix.H}{DeepSeek-V2-Lite details}{}% 25

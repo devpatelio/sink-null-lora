@@ -1,0 +1,34 @@
+{
+ "_comment": "2026-12-02 RESUME after user pause: Stage C P arm finished training (ckpt global_step_30) but was paused during its final step-30 eval. This evaluates that checkpoint once (eval-only; its global_step_0_evals = P's step-30 eval). u90 is DONE.",
+ "phases": [
+  {
+   "name": "stagec_resume",
+   "jobs": [
+    {
+     "name": "seqcode_P_s42_eval30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "per_expert_norm",
+     "rank": 48,
+     "lr": 0.0001,
+     "alpha": 32,
+     "seed": 42,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/seqcode_P_s42/ckpt/global_step_30",
+     "env": {
+      "TRAIN_DATA": "['/mnt/work/dev_patel/lora_research/data/stagec/lcb_train.json']",
+      "VAL_DATA": "['/mnt/work/dev_patel/lora_research/data/stagec/val_math_code.json']",
+      "ENV_CLASS": "lcb",
+      "EVAL_N": "8",
+      "EPOCHS": "2",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "SKYRL_EVAL_ONLY": "1"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    }
+   ]
+  }
+ ]
+}

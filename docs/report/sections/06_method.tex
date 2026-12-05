@@ -1,0 +1,249 @@
+\section{Method: Sink-Null LoRA}\label{sec:method}
+
+Section~\ref{sec:mechanism} leaves us with two facts. The forgetting runs through one input direction per super
+expert, the direction its inputs take at the attention sink. And removing that direction \emph{after} training also
+removes part of the math gain. Both suggest the same fix: keep the adapter off the sink direction \emph{while} it
+trains, so that RL has to put the math gain somewhere else. We call this \emph{Sink-Null LoRA}.
+
+\paragraph{Step 1: find the sink experts.}
+A detector feeds every token id to the base model as a one-token sequence. It flags the experts that take token~0 for
+at least half of the ids and whose median token-0 peak $|$output$|$ is at least 10\% of the largest such expert's, in
+layers below $0.75\cdot$depth (Appendix~\ref{app:detector}). It uses no training data and runs in 1--2 CPU minutes. On
+Qwen it returns exactly \SE{}, after one logged amendment that added the Super Experts paper's depth cutoff
+\citep{su2025superexperts} (Appendix~\ref{app:prereg}). The margin is thin: the runner-up sits at 9.5\% of the top,
+against the 10\% cutoff (Figure~\ref{fig:detector}). On DeepSeek-V2-Lite it returns a single routed sink expert, layer
+3 expert 54.
+
+\paragraph{Step 2: find each sink expert's sink direction.}
+In the same sweep we collect each sink expert's inputs at token~0, separately for its two adapter sites: fc1 (the
+gate/up projection, input width 2,048 on Qwen) and fc2 (the down projection, input width 768). The direction $u$ is
+the leading singular vector of those inputs. A pre-registered screen chose one direction per site ($k = 1$) over
+$k \in \{4, 16\}$ (Appendix~\ref{app:sinknull}).
+
+\paragraph{Step 3: train with the sink direction removed.}
+For each sink expert $e$ and site, the adapter is used in the forward pass as
+\begin{equation}
+  y = W x + s\, B\, A_{\text{eff}}\, x, \qquad A_{\text{eff}} = A\,(I - u u^{\top}),
+  \label{eq:sinknull}
+\end{equation}
+with $s$ the LoRA scale; all other experts use their adapter unchanged. Three properties matter:
+\begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \item \emph{Exact from step 0.} The constraint is part of the forward pass, so $\Delta W u = 0$ holds at every step.
+        Projecting gradients instead would not work with Adam: its per-coordinate rescaling rotates each update, and
+        a projected gradient does not give a projected step.
+  \item \emph{Nothing is switched off.} Unlike gating a whole expert, the sink experts keep learning in every other
+        direction: $d - 1$ of $d$ input directions per site.
+  \item \emph{Still a standard LoRA.} After training, $s\,B\,A_{\text{eff}}$ merges into the weights. Our trainer
+        exports exactly this merge to the inference engine (vLLM) that generates the RL rollouts, so the policy that
+        samples and the policy that learns agree. Their per-token log-probabilities differ by 0.015 on average (max
+        0.028) over 30 steps on seed 42, the same level as with the whole-expert gate (0.017).
+\end{itemize}
+The cost is three rank-one projections per forward pass, and there is nothing to tune beyond $k$, which the screen
+fixed in advance. Appendix~\ref{app:method} gives the implementation and its tests.
+
+\subsection{Results on Qwen}
+
+\begin{table}[t]
+\centering
+\caption{Sink-Null LoRA during GRPO on Qwen3-30B-A3B (shared r768 $\alpha$256, step 30). MMLU 5-shot, $n = 14{,}042$,
+base 81.01. $\Delta$ is Sink-Null minus the plain (ungated) run of the same seed, with 95\% paired bootstrap CIs over
+items. $R$ is the share of the plain run's MMLU loss that Sink-Null recovers ($R = 1$: back to base). DAPO is held-out
+math accuracy at step 30 (mean@4, $n = 500$). Seeds 42 and 13 forget; seed 7 does not, so it measures task cost only.}
+\label{tab:method}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+seed & plain MMLU & Sink-Null MMLU & $\Delta$MMLU & $R$ & plain DAPO & $\Delta$DAPO \\
+\midrule
+42 & 80.15 & 81.01 & +0.86\ci{+0.50}{+1.25} & 0.99 & 45.55 & $-$1.15\ci{$-$3.80}{+1.45} \\
+13 & 80.16 & 80.87 & +0.71\ci{+0.32}{+1.10} & 0.83 & 41.60 & +5.20\ci{+2.90}{+7.50} \\
+7  & 81.07 & 80.94 & $-$0.13\ci{$-$0.51}{+0.24} & -- & 44.75 & +0.55\ci{$-$1.65}{+2.65} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\emph{MMLU stays at base on both forgetting seeds.} Plain GRPO lowers MMLU by 0.87\ci{$-$1.25}{$-$0.51} (seed 42) and
+0.85\ci{$-$1.26}{$-$0.46}\pt{} (seed 13). With Sink-Null the same runs end at 81.01 and 80.87 against a base of 81.01,
+recovering 99\% and 83\% of the loss (Table~\ref{tab:method}). Both seeds pass the pre-registered rule (CI lower bound
+above 0 and $R \ge 0.5$), so the result replicates on the second forgetting seed. On seed 7, which does not forget,
+Sink-Null also stays at base (80.94, $-$0.13\ci{$-$0.51}{+0.24} against the plain run), so it does no harm where there
+is nothing to recover.
+
+\emph{No math cost.} Held-out DAPO changes by $-$1.15 (seed 42, CI spans 0), +5.20 (seed 13, CI excludes 0) and +0.55
+(seed 7, CI spans 0). Across three seeds, Sink-Null never costs measurable math, and on one seed it helps. Averaged over
+the two forgetting seeds, MMLU goes from 80.16 (plain) to 80.94, which recovers 92\% of the loss, and DAPO goes from
+43.58 to 45.60.
+
+\begin{table}[t]
+\centering
+\caption{Sink-Null LoRA against alternatives on Qwen, on the two forgetting seeds. Each cell is the change against the
+plain run of the same seed (MMLU / DAPO, points), from the same evaluations as Table~\ref{tab:method}. Post-hoc arms
+edit the plain adapter after training, so their DAPO comes from separate eval-only runs (mean@8), given where measured.
+--: not run.}
+\label{tab:alternatives}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcc}
+\toprule
+& intervention & seed 42 & seed 13 \\
+\midrule
+ours & Sink-Null LoRA, during training & +0.86 / $-$1.15 & +0.71 / +5.20 \\
+\midrule
+same experts & whole-expert gate, during training & +0.85 / +1.25 & -- \\
+ & token-0 gate, during training & +0.74 / $-$0.25 & -- \\
+ & Sink-Null, after training & +1.01 / $-$1.52 & +0.78 / -- \\
+ & whole-expert mask, after training & +0.82 / $-$0.95 & +0.79 / -- \\
+\midrule
+controls & random direction, after training & $-$0.16 / -- & -- \\
+ & random direction, during training & \pending{} & \pending{} \\
+\midrule
+step size & half step ($\alpha$128) & +1.21 / $-$2.00 & +1.32 / +3.00 \\
+ & $\alpha$192 & \pending{} & \pending{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\emph{The sink direction is what matters.} Removing a random direction from the same three experts recovers nothing
+($-$0.16\ci{$-$0.36}{+0.03}, seed 42; Table~\ref{tab:alternatives}). Every intervention that targets the sink, after
+or during training, whole-expert or one direction, lands within noise of the base model. \pending{the
+training-time random-direction control (seeds 42 and 13) tests this specificity during training as well.}
+
+\emph{Why Sink-Null rather than a gate.} The whole-expert and token-0 gates retain about as much on seed 42, and both leave the
+non-forgetting seed 7 at base (80.92 and 81.09), but each has a cost that Sink-Null avoids. The whole-expert gate stops three experts from learning anything. The token-0 gate
+cannot be merged into the weights, because a merged weight cannot depend on position; our rollout engine therefore
+had to gate the experts at every position, and the sampling and learning policies drifted apart (log-probability
+difference 0.025 throughout training, against 0.015 for Sink-Null). Sink-Null is the only one of the three that is
+exact, mergeable, and leaves every expert trainable.
+
+\emph{Against a smaller step: a trade-off, not a win.} Halving the LoRA scale ($\alpha$ 256$\to$128) retains
+\emph{more} MMLU than Sink-Null on both forgetting seeds. Sink-Null minus half step is $-$0.35\ci{$-$0.68}{+0.01} (seed
+42) and $-$0.61\ci{$-$0.93}{$-$0.28}\pt{} (seed 13), and the half-step runs end slightly above base. In exchange,
+Sink-Null keeps more of the math gain: +0.85\ci{$-$1.35}{+3.10} and +2.20\ci{$-$0.15}{+4.60} DAPO over the half step,
+with both CIs touching 0. So Sink-Null does not dominate a smaller step. With one smaller step per seed we cannot yet
+place Sink-Null on the step-size curve at equal task accuracy; \pending{$\alpha$192 runs (seeds 42 and 13) add the
+middle point}.
+
+\emph{What each one does to the sink (exploratory).} To see why both work, we measure how strongly each finished
+adapter writes along the sink direction: the size of the shared fc2 update along each super expert's sink direction,
+$\|\Delta W u\|$, combined over layers 1--3 (Table~\ref{tab:dose}). Every plain run, even at half step, puts about
+40\% of its layer-2 update energy on the sink direction within the first 5 steps, so a smaller step does not stop the
+capture. What it does is halve how hard the sink is edited (write 0.11 at $\alpha$128, against 0.18--0.23 at
+$\alpha$256 and 0.26 at $\alpha$362). Sink-Null keeps the rest of the update at full size (total $\|\Delta W\|$
+2.0--2.1, the same as plain $\alpha$256) and removes the sink write: it is exactly zero in the update that is applied,
+and the raw trained matrices show only 0.01. Across the six plain runs, the sink write tracks MMLU loss closely
+(Spearman +0.94), and the half-step runs, which write the least, are the only plain runs that end above base. The
+boundary is blurred, though: seed 7 writes 0.184 and does not forget, while seed 13 writes 0.177 and does. This is
+supporting evidence, not proof: with $n = 6$, total update size also correlates with MMLU loss (Spearman +0.77), and
+the partial correlation of sink write with MMLU loss, controlling for total size, is only +0.48. The token-0 gate is
+the informative exception: its adapter writes to the sink as hard as a plain run (0.18), yet it does not forget,
+because that write is never applied at token~0. In short, a smaller step lowers forgetting by shrinking the whole
+update, the sink write included, and gives up some task gain; Sink-Null removes only the sink write and keeps the full
+step.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Sink write and forgetting on Qwen at step 30 (exploratory). ``Sink write'' is $\|\Delta W u\|$ for the shared
+fc2 update and each super expert's sink direction, combined over layers 1--3 (for Sink-Null, of the raw matrices; the
+applied write is 0). ``Alignment'' is the share of layer 2's fc2 update energy on that direction (chance: 0.13\%). A
+smaller step halves the sink write; Sink-Null removes it while keeping the full update size.}
+\label{tab:dose}
+\begin{tabular}{lcccc}
+\toprule
+run & MMLU $-$ base & sink write & alignment (L2) & total $\|\Delta W\|$ \\
+\midrule
+plain, $\alpha$128 (s42 / s13) & +0.35 / +0.47 & 0.11 / 0.11 & 37.5\% / 35.1\% & 1.0 \\
+plain, $\alpha$256 (s7 / s13 / s42) & +0.06 / $-$0.85 / $-$0.86 & 0.18 / 0.18 / 0.23 & 27--33\% & 2.0--2.1 \\
+plain, $\alpha$362 (s42) & $-$0.90 & 0.26 & 30.9\% & 2.8 \\
+token-0 gate, $\alpha$256 (s42) & $-$0.12 & 0.18 & 30.5\% & 2.0 \\
+Sink-Null, $\alpha$256 (3 seeds) & $-$0.14 to 0.00 & 0.01 & 0.1\% & 2.0--2.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why during training and not after}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../figures/f5_method_vs_posthoc.pdf}
+\caption{Removing the sink edit after training has an unpredictable math cost; intervening during training never
+did. Each point is a difference from the plain adapter with its 95\% CI, for seeds 42 and 7. Left: MMLU
+($n = 14{,}042$). Right: DAPO held-out math ($n = 500$). Orange: post-hoc \SE{} mask; green: post-hoc Sink-Null; blue:
+\SE{} gated during training (the earlier whole-expert variant; training-time Sink-Null is in Table~\ref{tab:method}).
+Post-hoc math is mean@8 from eval-only runs, training-time math is mean@4 at step 30. Not shown: on the shared r768
+$\alpha$362 checkpoint, the post-hoc mask \emph{gained} math (+2.85\ci{+0.85}{+4.88}). Seed 7 did not forget, so its
+MMLU deltas are near 0.}
+\label{fig:posthoc}
+\end{figure}
+
+On seed 42, the post-hoc and training-time versions of Sink-Null give the same MMLU (+1.01 and +0.86), but they differ
+on math. After training, removing the sink direction costs $-$1.52\ci{$-$3.17}{+0.15} (seed 42) and
+$-$2.62\ci{$-$4.20}{$-$1.08}\pt{} (seed 7) of held-out math (Figure~\ref{fig:posthoc}). During training it costs none
+($-$1.15, +5.20, +0.55). Section~\ref{sec:mechanism} explains the post-hoc cost: by the end of plain training the sink
+direction holds part of the math gain. With the direction removed from step 0, RL reaches the same math accuracy
+through other directions. The two math numbers come from different protocols (see the caption), so we compare the
+pattern, not the exact values. The practical lesson is that screening an intervention post hoc \emph{overstates} its
+task cost when applied during training.
+
+\subsection{A second model: DeepSeek-V2-Lite}\label{sec:dsv2}
+
+\emph{Question.} Does Sink-Null transfer to an MoE with a different architecture and a single sink expert?
+\emph{Design.} DeepSeek-V2-Lite \citep{deepseekv2} has 64 routed experts per layer and two shared experts. We train
+one shared rank-256 LoRA on its routed experts with on-policy policy-gradient GRPO on GSM8K (12 prompts $\times$ 8
+samples per step, lr $10^{-4}$, $\alpha$ 512, 40 steps, three seeds), using a simpler trainer than for Qwen
+(Appendix~\ref{app:dsv2}). The detector's sink expert is layer 3 expert 54. Because the adapter is shared across a
+layer's experts, Sink-Null here removes that expert's fc2 input direction from the whole layer-3 adapter. A seeded
+random direction in the same place is the matched control. We measure GSM8K (test, $n = 1{,}319$) and 5-shot MMLU
+($n = 14{,}042$) at step 40; base: 26.16 and 58.14.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{DeepSeek-V2-Lite at step 40: change against the plain run of the same seed (points). $^\dagger$: 95\% paired
+bootstrap CI excludes 0 (full CIs in Appendix~\ref{app:dsv2}). Plain runs forget on all seeds, most on seed 13, where
+training also degrades late (GSM8K 45.2 at step 30, 30.3 at step 40). ``Dual'' also projects the gate/up output side,
+which cannot cancel exactly through the SwiGLU product; we report it but do not recommend it. Its random-direction control (seed 42 only) keeps more MMLU than it does (57.04 vs.\ 55.19). The last two columns are
+absolute 3-seed means.}
+\label{tab:dsv2}
+\begin{tabular}{lcccccccc}
+\toprule
+& \multicolumn{3}{c}{$\Delta$MMLU} & \multicolumn{3}{c}{$\Delta$GSM8K} & \multicolumn{2}{c}{3-seed mean} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+arm (during training) & s42 & s7 & s13 & s42 & s7 & s13 & GSM8K & MMLU \\
+\midrule
+plain run vs.\ base & $-$0.49$^\dagger$ & $-$0.73$^\dagger$ & $-$4.72$^\dagger$ & +18.80 & +19.71 & +4.17 & 40.4 & 56.16 \\
+\midrule
+Sink-Null LoRA (fc2)         & $-$0.44 & +0.76$^\dagger$ & +3.88$^\dagger$ & $-$4.93$^\dagger$ & +5.46$^\dagger$ & +16.68$^\dagger$ & 46.1 & 57.56 \\
+random direction (fc2)       & $-$1.18$^\dagger$ & +0.41 & +3.94$^\dagger$ & $-$16.30$^\dagger$ & +0.99 & +13.12$^\dagger$ & 39.7 & 57.22 \\
+Sink-Null, dual-side         & $-$2.46$^\dagger$ & +0.18 & +1.74$^\dagger$ & $-$10.24$^\dagger$ & +4.62$^\dagger$ & +7.73$^\dagger$ & 41.1 & 55.98 \\
+whole-expert gate (L3E54)    & $-$6.75$^\dagger$ & +0.51 & $-$0.95$^\dagger$ & $-$7.05$^\dagger$ & $-$0.38 & +6.07$^\dagger$ & 39.9 & 53.76 \\
+\midrule
+half step ($\alpha$256)      & $-$0.21 & +0.19 & +1.92$^\dagger$ & +2.50 & +3.26$^\dagger$ & +5.99$^\dagger$ & 44.3 & 56.79 \\
+half learning rate           & +0.15 & $-$1.19$^\dagger$ & +4.06$^\dagger$ & +7.05$^\dagger$ & +3.71$^\dagger$ & +18.50$^\dagger$ & 50.1 & 57.17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Results.} Sink-Null helps most where plain training goes worst (Table~\ref{tab:dsv2}). On seed 13 it recovers
+82\% of a 4.72-point MMLU loss and keeps 16.7 more GSM8K points; on seed 7 it recovers all of a 0.73-point loss; on
+seed 42, which barely forgets, it changes MMLU by $-$0.44 (CI spans 0) and costs 4.9 GSM8K points. Checkpoints at
+steps 10--30 show no difference on a 2,850-question MMLU subset on seed 13 before the plain run degrades, so on
+DeepSeek Sink-Null acts mainly as a stabilizer of late training. Among the arms trained at the full step size, it has
+the best 3-seed mean on both metrics (GSM8K 46.1 and MMLU 57.56, against 40.4 and 56.16 for the plain run); these
+means are dominated by seed 13.
+
+\emph{The retention benefit here is largely generic.} The random-direction control protects MMLU about as well
+(+3.94 on seed 13). Head to head, Sink-Null beats it on GSM8K on all three seeds (+11.4, +4.5, +3.6\pt, all CIs above 0)
+but on MMLU only on seed 42 (+0.74\ci{+0.30}{+1.20}). On DeepSeek, then, the sink direction specifically protects task
+accuracy, and the sink-specific retention claim rests on Qwen.
+
+\emph{Alternatives.} Gating the whole sink expert is unreliable: it costs 6.75 MMLU points on seed 42. Gating a
+non-sink expert in the same layer instead (expert 0, seed 42 only) costs nothing: MMLU +0.63\ci{+0.19}{+1.08} and
+GSM8K $-$1.36 (CI spans 0) against the plain run, more MMLU than Sink-Null gives on that seed. This is one more sign
+that single DeepSeek runs vary a lot and that its retention benefit is not specific to the sink. Against a
+smaller step, the picture matches Qwen's trade-off. Halving the LoRA scale is worse than Sink-Null on average on both
+metrics (44.3 and 56.79). Halving the learning rate gives the best task accuracy of any arm (GSM8K 50.1 on average)
+and slightly less MMLU than Sink-Null on average (57.17 against 57.56). It is less even across seeds: it beats
+Sink-Null on seeds 42 and 13 but loses 1.19 MMLU points to the plain run on seed 7.

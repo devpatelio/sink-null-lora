@@ -1,0 +1,138 @@
+{
+  "_comment": "README E2-E4 in one phase (independent runs, packed onto free GPUs by scheduler_pinned.py). Our regime (lr 1e-4, 32 prompts x16), 30 steps, 2 GPUs per run, route stats every step, adapter snapshots every 5 steps.",
+  "phases": [
+    {
+      "name": "e2_e4",
+      "jobs": [
+        {
+          "name": "e2_perexp_r48n_a32_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "per_expert_norm",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 42,
+          "ngpus": 2,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          }
+        },
+        {
+          "name": "e2_shared_r768_a32_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 768,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 42,
+          "ngpus": 2,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          }
+        },
+        {
+          "name": "e3_shared_r768_a128_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 768,
+          "lr": 0.0001,
+          "alpha": 128,
+          "seed": 42,
+          "ngpus": 2,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          }
+        },
+        {
+          "name": "e3_shared_r768_a256_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 768,
+          "lr": 0.0001,
+          "alpha": 256,
+          "seed": 42,
+          "ngpus": 2,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          }
+        },
+        {
+          "name": "e4_perexp_r48_a32_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "per_expert",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 42,
+          "ngpus": 2,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          }
+        },
+        {
+          "name": "e4_shared_r48_a32_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 42,
+          "ngpus": 2,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          }
+        },
+        {
+          "name": "e4_perexp_r48_a32_s7",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "per_expert",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 7,
+          "ngpus": 2,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          }
+        },
+        {
+          "name": "e4_shared_r48_a32_s7",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 7,
+          "ngpus": 2,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          }
+        }
+      ]
+    }
+  ]
+}

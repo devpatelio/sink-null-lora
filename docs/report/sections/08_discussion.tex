@@ -1,0 +1,81 @@
+\section{Discussion and limitations}\label{sec:discussion}
+
+\paragraph{What the evidence supports.}
+We make four claims, in decreasing order of strength.
+\begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \item \emph{Localization.} On Qwen3-30B-A3B under RL, 3 of 6,144 expert slots carry 75--84\% of the shared adapter's
+        off-domain drift. Removing their contribution restores MMLU to base.
+  \item \emph{Mechanism.} The effect runs through the attention sink: 86\% of it is at token~0 and none elsewhere, and
+        sink capture is 146--256$\times$ chance.
+  \item \emph{Method.} Sink-Null LoRA, which removes one input direction per sink expert during training, keeps MMLU
+        at base on both forgetting seeds (recovering 99\% and 83\%) with no math cost on three seeds. A random
+        direction does nothing. Unlike gating, it leaves every expert trainable and the adapter mergeable.
+  \item \emph{Transfer, with a caveat.} On DeepSeek-V2-Lite, Sink-Null stabilizes late training and beats a matched
+        random projection on task accuracy on all three seeds, but its retention benefit there is mostly generic.
+\end{itemize}
+
+\paragraph{What it is not.}
+Sink-Null is not a free improvement over choosing a smaller step. On Qwen, halving the LoRA scale retains slightly
+more MMLU (0.35 and 0.61\pt{} more) at somewhat lower math (0.85 and 2.20\pt{} less, both CIs touching 0). The two
+answer different questions. A smaller step shrinks the whole update and gives up some task gain. Sink-Null keeps the
+full step and removes only the part of the update that the diagnosis identifies as harmful. When the step size is
+already fixed, for example by a training recipe or by the task gain needed, Sink-Null removes the sink-mediated
+forgetting at no task cost. The sink measurements in Table~\ref{tab:dose} show the difference directly: a half step
+halves the sink write, Sink-Null removes it, and only Sink-Null keeps the full update size. DeepSeek shows the same
+trade-off: halving the learning rate gives the most task accuracy and slightly less MMLU than Sink-Null on average,
+though less evenly across seeds. Combining the two is untested.
+
+\paragraph{A practical recipe.}
+\begin{enumerate}
+  \setlength{\itemsep}{0pt}
+  \item Run the token-0 detector on the base model (1--2 CPU minutes) to get candidate sink experts and their
+        directions.
+  \item On a short pilot run, check that the adapter's update aligns with those directions above chance ($1/d$ for
+        input width $d$). This is what separated Qwen RL (146--256$\times$ chance) from OLMoE SFT (no alignment).
+  \item If it does, train with Equation~\ref{eq:sinknull} on those experts and merge as usual. If it does not,
+        forgetting is not running through the sink, and a smaller step is the better lever.
+\end{enumerate}
+
+\paragraph{Limitations.}
+{\setlength{\leftmargini}{1.5em}
+\begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \item \textbf{Two forgetting seeds on Qwen.} Seed 7 does not forget, so prevention rests on seeds 42 and 13. Each
+        delta is one training run per arm; \pending{a rerun of the plain seed-42 run} measures run-to-run variance.
+  \item \textbf{Specificity during training is still open on Qwen.} The random-direction control was run post hoc;
+        \pending{its training-time version (seeds 42 and 13)}. On DeepSeek, the training-time random control already
+        protects MMLU about as well as Sink-Null.
+  \item \textbf{One smaller step per seed.} We cannot yet place Sink-Null on the step-size curve at equal task
+        accuracy (\pending{$\alpha$192}).
+  \item \textbf{Small absolute effect on Qwen.} We repair under one MMLU point, in line with the literature: GRPO's
+        non-target drops are often near zero \citep{chen2025retaining}, and MoE-LoRA methods report gains of +0.3 to
+        +2.2 \citep{ace2026,drlora2026,epng2026,hellora2026}.
+  \item \textbf{One main forgetting metric.} MMLU 5-shot carries the forgetting claims. WikiText KL is reported as a
+        diagnostic only. After post-hoc edits it tracks MMLU well (about 0.09 for the arms that forget, 0.024 for the
+        mask and Sink-Null), but the whole-expert gate during training is a counterexample: its KL stays near the
+        plain run's (0.084 vs.\ 0.095) while MMLU stays at base. That rests on one forgetting seed, so we do not
+        claim that KL fails as a predictor in general.
+  \item \textbf{Detector amendment.} The detector failed its pre-registered calibration and was amended once, with
+        the Super Experts paper's depth cutoff; the margin is thin (Appendix~\ref{app:detector}).
+  \item \textbf{Different trainers and protocols.} DeepSeek uses a simpler GRPO trainer than Qwen, and post-hoc math
+        on Qwen is eval-only mean@8 while training-time math is mean@4 at step 30.
+\end{itemize}}
+
+\paragraph{Future work.}
+(i) Sink-Null combined with a smaller step, to test whether the two remove different parts of forgetting. (ii) A
+denser step-size curve, to compare at equal task accuracy. (iii) A Fisher split of the drift: on MMLU prompts, divide
+the Fisher-weighted drift $\tfrac12\Delta\theta^{\top}F\Delta\theta$ of the plain adapters into the part along the sink
+direction and the rest, and compare each part's share of the drift with its share of the update size. If the sink
+part's share of the drift is far above its share of the update, that would tie the sink to forgetting more directly
+than the correlations in Table~\ref{tab:dose}. (iv) Why a random rank-one projection also stabilizes late
+training on DeepSeek. (v) Why late-layer experts have massive token-0 outputs: the layer-46 experts that broke the
+detector's calibration lie outside our account.
+
+\paragraph{Conclusion.}
+When a large MoE is trained with RL through a shared LoRA, the forgetting we observed is not spread across the
+network: it sits in three super experts and runs through the attention sink. Sink-Null LoRA turns this diagnosis into
+a training-time constraint, one projection per sink expert, that keeps general knowledge at the base level, costs no
+task accuracy, and leaves a standard mergeable adapter. A smaller step gets similar retention by a different route, shrinking the whole update
+rather than only its sink part, and under SFT the sink is not where forgetting happens. Within those limits, protecting the sink is a
+cheap and well-targeted way to make RL fine-tuning of MoE models forget less.

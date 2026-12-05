@@ -1,0 +1,142 @@
+{
+ "_comment": "2026-12-03 non-oracle wiki-only Fisher gate (s5) at \u03b1125/\u03b190 x seeds 42/7 + P s7 (2nd P seed).",
+ "phases": [
+  {
+   "name": "nonoracle",
+   "jobs": [
+    {
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "rank": 48,
+     "lr": 0.0001,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "ckpt_interval": 5,
+     "resume_mode": "latest",
+     "name": "e2_perexp_r48n_a32_s7",
+     "arm": "per_expert_norm",
+     "alpha": 32,
+     "seed": 7,
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+     }
+    },
+    {
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "rank": 48,
+     "lr": 0.0001,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "ckpt_interval": 5,
+     "resume_mode": "latest",
+     "name": "gate_s5x2_r48_a125_s42",
+     "arm": "shared",
+     "alpha": 125,
+     "seed": 42,
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/nonoracle_s5_wikix2.npz"
+     }
+    },
+    {
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "rank": 48,
+     "lr": 0.0001,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "ckpt_interval": 5,
+     "resume_mode": "latest",
+     "name": "gate_s5x2_r48_a125_s7",
+     "arm": "shared",
+     "alpha": 125,
+     "seed": 7,
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/nonoracle_s5_wikix2.npz"
+     }
+    },
+    {
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "rank": 48,
+     "lr": 0.0001,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "ckpt_interval": 5,
+     "resume_mode": "latest",
+     "name": "gate_randx2_r48_a125_s42",
+     "arm": "shared",
+     "alpha": 125,
+     "seed": 42,
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/nonoracle_rand_wikix2.npz"
+     }
+    },
+    {
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "rank": 48,
+     "lr": 0.0001,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "ckpt_interval": 5,
+     "resume_mode": "latest",
+     "name": "gate_randx2_r48_a125_s7",
+     "arm": "shared",
+     "alpha": 125,
+     "seed": 7,
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/nonoracle_rand_wikix2.npz"
+     }
+    },
+    {
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "rank": 48,
+     "lr": 0.0001,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "ckpt_interval": 5,
+     "resume_mode": "latest",
+     "name": "gate_s5x2_r48_a90_s42",
+     "arm": "shared",
+     "alpha": 90,
+     "seed": 42,
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/nonoracle_s5_wikix2.npz"
+     }
+    },
+    {
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "rank": 48,
+     "lr": 0.0001,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "ckpt_interval": 5,
+     "resume_mode": "latest",
+     "name": "gate_s5x2_r48_a90_s7",
+     "arm": "shared",
+     "alpha": 90,
+     "seed": 7,
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/nonoracle_s5_wikix2.npz"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+/.wandb_key
+/SkyRL/
+/Megatron-Bridge/
+/.agents/
+/.aws/
+/.codex/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+
+# DeepSeek-V2 adapter checkpoints exceed GitHub's per-file limit.
+/results/dsv2_grpo/**/*.adapter.pt
+/results/sg_lora_gpu/stage0/LOCK

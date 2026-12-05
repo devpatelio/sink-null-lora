@@ -1,0 +1,127 @@
+e3_shared_r768_a128_s42 step 5: align_fc2 L1/L2/L3 = 0.172 / 0.417 / 0.389
+e3_shared_r768_a128_s42 step 10: align_fc2 L1/L2/L3 = 0.170 / 0.407 / 0.374
+e3_shared_r768_a128_s42 step 15: align_fc2 L1/L2/L3 = 0.172 / 0.397 / 0.370
+e3_shared_r768_a128_s42 step 20: align_fc2 L1/L2/L3 = 0.167 / 0.390 / 0.369
+e3_shared_r768_a128_s42 step 25: align_fc2 L1/L2/L3 = 0.165 / 0.386 / 0.371
+e3_shared_r768_a128_s42 step 30: align_fc2 L1/L2/L3 = 0.168 / 0.375 / 0.365
+e3_shared_r768_a128_s13 step 5: align_fc2 L1/L2/L3 = 0.206 / 0.415 / 0.374
+e3_shared_r768_a128_s13 step 10: align_fc2 L1/L2/L3 = 0.208 / 0.392 / 0.362
+e3_shared_r768_a128_s13 step 15: align_fc2 L1/L2/L3 = 0.212 / 0.381 / 0.354
+e3_shared_r768_a128_s13 step 20: align_fc2 L1/L2/L3 = 0.211 / 0.366 / 0.346
+e3_shared_r768_a128_s13 step 25: align_fc2 L1/L2/L3 = 0.204 / 0.356 / 0.340
+e3_shared_r768_a128_s13 step 30: align_fc2 L1/L2/L3 = 0.211 / 0.351 / 0.336
+e3_shared_r768_a192_s42 step 5: align_fc2 L1/L2/L3 = 0.192 / 0.417 / 0.385
+e3_shared_r768_a192_s42 step 10: align_fc2 L1/L2/L3 = 0.206 / 0.411 / 0.383
+e3_shared_r768_a192_s42 step 15: align_fc2 L1/L2/L3 = 0.209 / 0.402 / 0.375
+e3_shared_r768_a256_s42 step 5: align_fc2 L1/L2/L3 = 0.197 / 0.407 / 0.380
+e3_shared_r768_a256_s42 step 10: align_fc2 L1/L2/L3 = 0.204 / 0.410 / 0.378
+e3_shared_r768_a256_s42 step 15: align_fc2 L1/L2/L3 = 0.226 / 0.403 / 0.366
+e3_shared_r768_a256_s42 step 20: align_fc2 L1/L2/L3 = 0.242 / 0.385 / 0.349
+e3_shared_r768_a256_s42 step 25: align_fc2 L1/L2/L3 = 0.243 / 0.366 / 0.329
+e3_shared_r768_a256_s42 step 30: align_fc2 L1/L2/L3 = 0.237 / 0.333 / 0.304
+e3_shared_r768_a256_s13 step 5: align_fc2 L1/L2/L3 = 0.200 / 0.414 / 0.367
+e3_shared_r768_a256_s13 step 10: align_fc2 L1/L2/L3 = 0.195 / 0.396 / 0.345
+e3_shared_r768_a256_s13 step 15: align_fc2 L1/L2/L3 = 0.192 / 0.374 / 0.326
+e3_shared_r768_a256_s13 step 20: align_fc2 L1/L2/L3 = 0.190 / 0.358 / 0.313
+e3_shared_r768_a256_s13 step 25: align_fc2 L1/L2/L3 = 0.190 / 0.333 / 0.290
+e3_shared_r768_a256_s13 step 30: align_fc2 L1/L2/L3 = 0.192 / 0.309 / 0.269
+e3_shared_r768_a256_s7 step 5: align_fc2 L1/L2/L3 = 0.220 / 0.396 / 0.374
+e3_shared_r768_a256_s7 step 10: align_fc2 L1/L2/L3 = 0.215 / 0.371 / 0.354
+e3_shared_r768_a256_s7 step 15: align_fc2 L1/L2/L3 = 0.202 / 0.336 / 0.314
+e3_shared_r768_a256_s7 step 20: align_fc2 L1/L2/L3 = 0.196 / 0.307 / 0.286
+e3_shared_r768_a256_s7 step 25: align_fc2 L1/L2/L3 = 0.191 / 0.285 / 0.266
+e3_shared_r768_a256_s7 step 30: align_fc2 L1/L2/L3 = 0.190 / 0.274 / 0.254
+e3_shared_r768_a362_s42 step 5: align_fc2 L1/L2/L3 = 0.170 / 0.403 / 0.369
+e3_shared_r768_a362_s42 step 10: align_fc2 L1/L2/L3 = 0.176 / 0.379 / 0.345
+e3_shared_r768_a362_s42 step 15: align_fc2 L1/L2/L3 = 0.175 / 0.355 / 0.327
+e3_shared_r768_a362_s42 step 20: align_fc2 L1/L2/L3 = 0.174 / 0.338 / 0.318
+e3_shared_r768_a362_s42 step 25: align_fc2 L1/L2/L3 = 0.166 / 0.320 / 0.305
+e3_shared_r768_a362_s42 step 30: align_fc2 L1/L2/L3 = 0.166 / 0.309 / 0.298
+gate_sinknull_r768_a256_s42 step 5: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s42 step 10: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s42 step 15: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s42 step 20: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s42 step 25: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s42 step 30: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s13 step 5: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s13 step 10: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s13 step 15: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s13 step 20: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s13 step 25: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s13 step 30: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s7 step 5: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s7 step 10: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s7 step 15: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s7 step 20: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s7 step 25: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_sinknull_r768_a256_s7 step 30: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_se3_r768_a256_s42 step 5: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.002
+gate_se3_r768_a256_s42 step 10: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.002
+gate_se3_r768_a256_s42 step 15: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_se3_r768_a256_s42 step 20: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_se3_r768_a256_s42 step 25: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_se3_r768_a256_s42 step 30: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_se3_r768_a256_s7 step 5: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_se3_r768_a256_s7 step 10: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_se3_r768_a256_s7 step 15: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.002
+gate_se3_r768_a256_s7 step 20: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_se3_r768_a256_s7 step 25: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+gate_se3_r768_a256_s7 step 30: align_fc2 L1/L2/L3 = 0.001 / 0.001 / 0.001
+token0_se3_r768_a256_s42 step 5: align_fc2 L1/L2/L3 = 0.125 / 0.366 / 0.314
+token0_se3_r768_a256_s42 step 10: align_fc2 L1/L2/L3 = 0.130 / 0.354 / 0.314
+token0_se3_r768_a256_s42 step 15: align_fc2 L1/L2/L3 = 0.128 / 0.337 / 0.307
+token0_se3_r768_a256_s42 step 20: align_fc2 L1/L2/L3 = 0.129 / 0.325 / 0.301
+token0_se3_r768_a256_s42 step 25: align_fc2 L1/L2/L3 = 0.129 / 0.312 / 0.291
+token0_se3_r768_a256_s42 step 30: align_fc2 L1/L2/L3 = 0.132 / 0.305 / 0.285
+token0_se3_r768_a256_s7 step 5: align_fc2 L1/L2/L3 = 0.141 / 0.360 / 0.312
+token0_se3_r768_a256_s7 step 10: align_fc2 L1/L2/L3 = 0.141 / 0.355 / 0.311
+token0_se3_r768_a256_s7 step 15: align_fc2 L1/L2/L3 = 0.145 / 0.335 / 0.301
+token0_se3_r768_a256_s7 step 20: align_fc2 L1/L2/L3 = 0.155 / 0.319 / 0.286
+token0_se3_r768_a256_s7 step 25: align_fc2 L1/L2/L3 = 0.155 / 0.313 / 0.276
+token0_se3_r768_a256_s7 step 30: align_fc2 L1/L2/L3 = 0.157 / 0.303 / 0.266
+# Sink-direction dose-response (step 30; raw shared adapter; auto-generated by scripts/sink_dose_response.py)
+
+Chance alignment: fc2 1/768, fc1 1/2048. MMLU base 81.01.
+
+| run | family | α | seed | MMLU − base | align fc2 L1/2/3 (%) | top1 fc2 (%) | sink write fc2 | sink write fc1 | total ‖ΔW‖ |
+|---|---|---|---|---|---|---|---|---|---|
+| e3_shared_r768_a128_s42 | ungated | 128 | 42 | +0.35 | 16.8 / 37.5 / 36.5 | 40 / 94 / 86 | 0.114 | 0.019 | 1.0 |
+| e3_shared_r768_a128_s13 | ungated | 128 | 13 | +0.47 | 21.1 / 35.1 / 33.6 | 45 / 92 / 86 | 0.106 | 0.018 | 1.0 |
+| e3_shared_r768_a256_s42 | ungated | 256 | 42 | -0.86 | 23.7 / 33.3 / 30.4 | 58 / 93 / 86 | 0.226 | 0.052 | 2.1 |
+| e3_shared_r768_a256_s13 | ungated | 256 | 13 | -0.85 | 19.2 / 30.9 / 26.9 | 44 / 91 / 85 | 0.177 | 0.031 | 2.0 |
+| e3_shared_r768_a256_s7 | ungated | 256 | 7 | +0.06 | 19.0 / 27.4 / 25.4 | 44 / 88 / 81 | 0.184 | 0.036 | 2.1 |
+| e3_shared_r768_a362_s42 | ungated | 362 | 42 | -0.90 | 16.6 / 30.9 / 29.8 | 41 / 93 / 86 | 0.261 | 0.049 | 2.8 |
+| gate_sinknull_r768_a256_s42 | sinknull_online | 256 | 42 | -0.00 | 0.1 / 0.1 / 0.1 | 4 / 17 / 12 | 0.012 | 0.028 | 2.0 |
+| gate_sinknull_r768_a256_s13 | sinknull_online | 256 | 13 | -0.14 | 0.1 / 0.1 / 0.1 | 6 / 26 / 12 | 0.013 | 0.034 | 2.1 |
+| gate_sinknull_r768_a256_s7 | sinknull_online | 256 | 7 | -0.07 | 0.1 / 0.1 / 0.1 | 4 / 17 / 10 | 0.012 | 0.039 | 2.1 |
+| gate_se3_r768_a256_s42 | se3_online | 256 | 42 | -0.02 | 0.1 / 0.1 / 0.1 | 6 / 13 / 8 | 0.013 | 0.034 | 2.1 |
+| gate_se3_r768_a256_s7 | se3_online | 256 | 7 | -0.09 | 0.1 / 0.1 / 0.1 | 5 / 15 / 15 | 0.013 | 0.030 | 2.0 |
+| token0_se3_r768_a256_s42 | token0_online | 256 | 42 | -0.12 | 13.2 / 30.5 / 28.5 | 29 / 83 / 72 | 0.181 | 0.032 | 2.0 |
+| token0_se3_r768_a256_s7 | token0_online | 256 | 7 | — | 15.7 / 30.3 / 26.6 | 38 / 82 / 71 | 0.184 | 0.031 | 2.0 |
+
+Ungated runs with MMLU (n = 6), correlation with MMLU loss vs base:
+
+- sink_write_fc2: Spearman +0.94, Pearson +0.86
+- sink_write_fc1: Spearman +0.89, Pearson +0.82
+- total_norm: Spearman +0.77, Pearson +0.82
+- L2_align_fc2: Spearman -0.43, Pearson -0.41
+- partial(sink_write_fc2, MMLU loss | total_norm): +0.48
+
+Trajectory of L2 fc2 alignment (%) by step:
+
+| run | s5 | s10 | s15 | s20 | s25 | s30 |
+|---|---|---|---|---|---|---|
+| e3_shared_r768_a128_s42 | 41.7 | 40.7 | 39.7 | 39.0 | 38.6 | 37.5 |
+| e3_shared_r768_a128_s13 | 41.5 | 39.2 | 38.1 | 36.6 | 35.6 | 35.1 |
+| e3_shared_r768_a192_s42 | 41.7 | 41.1 | 40.2 |  |  |  |
+| e3_shared_r768_a256_s42 | 40.7 | 41.0 | 40.3 | 38.5 | 36.6 | 33.3 |
+| e3_shared_r768_a256_s13 | 41.4 | 39.6 | 37.4 | 35.8 | 33.3 | 30.9 |
+| e3_shared_r768_a256_s7 | 39.6 | 37.1 | 33.6 | 30.7 | 28.5 | 27.4 |
+| e3_shared_r768_a362_s42 | 40.3 | 37.9 | 35.5 | 33.8 | 32.0 | 30.9 |
+| gate_sinknull_r768_a256_s42 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 |
+| gate_sinknull_r768_a256_s13 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 |
+| gate_sinknull_r768_a256_s7 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 |
+| gate_se3_r768_a256_s42 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 |
+| gate_se3_r768_a256_s7 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 |
+| token0_se3_r768_a256_s42 | 36.6 | 35.4 | 33.7 | 32.5 | 31.2 | 30.5 |
+| token0_se3_r768_a256_s7 | 36.0 | 35.5 | 33.5 | 31.9 | 31.3 | 30.3 |

@@ -1,0 +1,109 @@
+\section{The mechanism: forgetting runs through the attention sink}\label{sec:mechanism}
+
+How can 3 of 6,144 expert slots matter so much? The super experts produce the massive activations that create the
+attention sink (Section~\ref{sec:background}). This suggests a hypothesis: a LoRA update on \SE{} can change the sink,
+and through it the attention of every later layer on every input.
+
+\subsection{Token-scoped gating: the effect lives at token 0}
+
+\emph{Design.} On the forgetting checkpoint (shared r768 $\alpha$256, seed 42, step 30) we remove the \SE{} adapter
+delta at chosen positions only: at the first token alone (\emph{pos0}), or at every token except the first
+(\emph{posgt0}). Comparators are the ungated adapter (U, MMLU 80.15), the all-token post-hoc mask (A, 80.96) and the
+base model (81.01). The share of A's recovery that condition $X$ reaches is $R = (X - U)/(A - U)$. Before any result
+existed we pre-registered two rules (Appendix~\ref{app:prereg}): the effect is \emph{sink-mediated} if
+$R(\text{pos0}) \ge 0.5$ and the pos0$-$U CI lies above 0; pos0 is \emph{more selective} than the all-token mask if it
+also keeps significantly more of the 314 answers the adapter had gained.
+
+\begin{table}[t]
+\centering
+\caption{Token-scoped gating of \SE{} on the forgetting checkpoint (shared r768 $\alpha$256, seed 42). MMLU 5-shot,
+$n = 14{,}042$, 95\% paired bootstrap CIs. $R$: share of the all-token mask's MMLU recovery. ``Lost back'': of the 436
+answers U lost, how many the condition gets right again. ``Gained kept'': of the 314 answers U gained, how many it
+keeps. KL: per-token KL(adapted$\|$base) on WikiText, code and in-domain text. Gating token 0 alone reproduces the
+all-token mask; gating every other token has no measurable effect on MMLU.}
+\label{tab:sinkscope}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+condition & MMLU & $-$ U & $R$ & lost back & gained kept & KL wiki / code / in-dom.\\
+\midrule
+base & 81.01 & & & & & -- \\
+U: ungated & 80.15 & -- & 0 & 0 & 314 & 0.0947 / 0.040 / 0.079 \\
+A: \SE{} gated, all tokens & 80.96 & +0.82 & 1 & 367 & 57 & 0.0241 / 0.0065 / 0.044 \\
+\midrule
+pos0: token 0 only & 80.85 & +0.71\ci{+0.33}{+1.08} & 0.86\ci{0.59}{1.15} & 363 & 56 & 0.0280 / 0.0081 / 0.061 \\
+posgt0: all but token 0 & 80.10 & $-$0.05\ci{$-$0.25}{+0.16} & $-$0.06\ci{$-$0.41}{0.18} & 68 & 268 & 0.0908 / 0.0379 / 0.052 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{../figures/f2_sink_dissociation.pdf}
+\caption{Where the three super experts are gated decides the outcome. Bars show each token scope's effect as a
+percentage of the all-token \SE{} mask's effect, for MMLU recovery (left, with 95\% CI) and WikiText KL reduction
+(right), on the shared r768 $\alpha$256 seed-42 checkpoint. Gating \SE{} at token 0 alone gives 86\% of the MMLU
+recovery and 95\% of the KL reduction; gating every other token gives about none. The forgetting effect lives at the
+attention sink.}
+\label{fig:sink}
+\end{figure}
+
+\emph{Result.} Table~\ref{tab:sinkscope} and Figure~\ref{fig:sink} show a clean double dissociation. Gating \SE{} at
+token 0 alone recovers +0.71\ci{+0.33}{+1.08}\pt{} of MMLU ($R = 0.86$\ci{0.59}{1.15}) and agrees with the all-token
+mask on 98.4\% of questions. Gating every other token recovers nothing measurable ($-$0.05\ci{$-$0.25}{+0.16}\pt).
+Off-domain drift splits the same way: token 0 carries 94.5\% of the mask's WikiText-KL reduction, the other tokens
+5.6\%. In-domain KL goes the other way (posgt0 0.052 below pos0 0.061), consistent with \SE{}'s non-sink tokens
+carrying part of the math update. Verdict: \emph{sink-mediated}, pass. The \emph{more selective} rule fails: gating at
+token 0 keeps 56 of the 314 gained answers, against 57 for the all-token mask (difference $-$1\ci{$-$14}{+12}), so the
+forgetting and the gains carried by \SE{} both run through the sink. Two limits apply. This is one checkpoint: the
+seed-7 test was conditional on ungated seed 7 forgetting, which it did not. And token scopes are not implemented in
+our vLLM rollout path, so math accuracy could not be measured under them. \emph{Takeaway.} The forgetting comes from
+the \SE{} adapter at the first token position, and from no other.
+
+\subsection{Every first token looks the same, and RL captures that direction}
+
+\emph{Why token 0 is special.} A causal model's state at position 0 depends only on the token id there, so feeding each
+of the 151,669 token ids as a one-token sequence enumerates every possible first token, with no data. Nearly every id
+routes to all three super experts at position 0, and from layer 2 on their token-0 inputs are exactly rank-1 (the top
+singular direction captures 100.0\% of their energy; layer 1 is detailed in Appendix~\ref{app:detector}). So once
+layer 1 has written the massive activation, every first token looks identical to the later super experts: the sink
+presents the adapter with one fixed, very large input direction per super expert, in every sequence.
+
+\emph{Design.} A single adapter shared by all experts may then spend much of its update on that one direction. We test
+this on the fc2 update $\Delta W = BA$ of the shared adapter at step 30 in layers 1--3, measuring
+$\mathrm{align} = \|\Delta W u\|^2/\|\Delta W\|^2$ with $u$ the super expert's token-0 fc2 input direction. A random
+direction gives $1/768 = 0.13\%$. A second research agent proposed this diagnostic; we recomputed all numbers.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{../figures/f3_sink_alignment.pdf}
+\caption{Share of the adapter's fc2 update that lies on the sink direction (log scale), in layers 1--3. Left:
+Qwen3-30B-A3B after RL, ungated (grey) and with \SE{} gated during training (blue), two seeds. Right: OLMoE-1B-7B after
+high-learning-rate SFT, ungated, seeds 42, 7 and 13. Dashed lines: chance (a random direction). Without the gate, RL
+puts 19--33\% of the Qwen early-layer update on the sink direction, 146--256$\times$ chance, on both seeds; gating
+during training returns it to chance. The OLMoE adapters show no such capture.}
+\label{fig:alignment}
+\end{figure}
+
+\emph{Result.} Without the gate, RL puts 23.7 / 33.3 / 30.4\% of the layer 1 / 2 / 3 update on the sink direction on
+seed 42, and 19.0 / 27.4 / 25.4\% on seed 7: 146--256$\times$ chance on both seeds (Figure~\ref{fig:alignment}). The
+update also concentrates in one direction there: the top singular direction holds 57.9 / 93.5 / 86.3\% of
+$\|\Delta W\|^2$ (seed 42) and 44.5 / 87.8 / 80.9\% (seed 7), while the median over all 48 layers stays at 4.9--6.1\%.
+With \SE{} gated during training, alignment falls to chance (0.10--0.14\%). Our hypothesis is that the massive token-0
+activation dominates the gradient of the shared $A$ factor in these layers. Capture is a route, not a sufficient
+cause: seed 7 shows the same capture but did not forget MMLU. And the OLMoE adapters of Section~\ref{sec:boundary} show
+no sink alignment at all, a first sign that their forgetting has a different origin.
+
+\subsection{Removing only the sink direction after training also costs math}
+
+\emph{Question.} Token-scoped gates cannot be merged into the weights. Since the update concentrates on one input
+direction, can we remove just that direction from each super expert's adapter, keep the MMLU recovery, and spare the
+math gain? \emph{Design.} \emph{Sink-Null} projects each super expert's adapter input off its token-0 subspace,
+$\Delta W_e' = s\,BA\,(I - U_k U_k^{\top})$; a pre-registered screen selects $k = 1$, one direction per projection
+(Appendix~\ref{app:sinknull}). \emph{Result.} On seed 42, Sink-Null recovers all of the mask's MMLU gain
+(+1.01\ci{+0.64}{+1.38}\pt{} over the ungated adapter, $R = 1.23$\ci{0.98}{1.71}), while projecting out a random
+direction in the same experts recovers nothing ($R = -0.20$\ci{$-$0.61}{0.03}). But it costs math the way masking does:
+on seed 7, held-out DAPO (mean@8, eval-only) changes by $-$2.62\ci{$-$4.20}{$-$1.08}\pt{} for Sink-Null and
+$-$3.02\ci{$-$4.60}{$-$1.45}\pt{} for the mask, so the pre-registered ``strictly beats masking'' verdict fails.
+\emph{Takeaway.} On these checkpoints, one input direction per super expert carries both the forgetting and part of the
+math gain, so the two cannot be separated after training. This motivates intervening \emph{during} training.

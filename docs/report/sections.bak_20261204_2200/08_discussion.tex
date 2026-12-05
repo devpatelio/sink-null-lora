@@ -1,0 +1,54 @@
+\section{Discussion and limitations}\label{sec:discussion}
+
+\paragraph{What the evidence supports.}
+We make three claims, in decreasing order of strength. \emph{Localization:} on Qwen3-30B-A3B, 3 of 6,144 expert
+slots carry 75--84\% of the shared adapter's off-domain drift, and in the run that forgets, zeroing their LoRA restores
+MMLU to base. \emph{Mechanism on Qwen:} the effect runs through the attention sink (86\% of it at token 0, none
+elsewhere; sink capture 146--256$\times$ chance on both seeds). \emph{A free guard against sink-mediated
+forgetting:} excluding the super experts during training keeps MMLU at base on both seeds at no measurable math cost,
+brings sink alignment to chance, and leaves a standard, mergeable LoRA.
+
+\paragraph{A practical recipe.}
+With a pilot adapter and off-domain text, use the Fisher ranking (Appendix~\ref{app:fisher}) to find where the shared
+update changes predictions, then mask the leading candidates and remeasure held-out KL to test their contribution. The
+data-free token-0 detector (Section~\ref{sec:method}) supplies sink candidates from the base model alone in 1--2 CPU
+minutes. Before using a training gate, check whether the pilot update aligns with the candidate's sink direction above
+chance ($1/d$ for input dimension $d$). On Qwen, excluding the three sink experts during GRPO preserved MMLU. On OLMoE,
+the Fisher-selected expert showed little sink alignment and gating it did not recover MMLU (Section~\ref{sec:boundary}).
+
+\paragraph{Limitations.}
+{\setlength{\leftmargini}{1.5em}
+\begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \item \textbf{One RL model.} All RL results are on Qwen3-30B-A3B; OLMoE was trained only with SFT.
+  \item \textbf{Two seeds; forgetting is seed-dependent.} Seed 7 does not forget, so its replication was
+  uninformative. Prevention rests on the one seed that forgot; on the other, we show only that the gate does no harm.
+  \item \textbf{Small absolute effect.} We repair under one MMLU point, in large-step runs. That is in line with the
+  literature: GRPO's non-target drops are often near zero \citep{chen2025retaining}, and MoE-LoRA methods report gains of
+  +0.3 to +2.2 \citep{ace2026,drlora2026,epng2026,hellora2026}.
+  \item \textbf{One main forgetting metric.} MMLU 5-shot carries the forgetting claims; wiki KL proved a poor proxy
+  for it. In MMLU 5-shot, position 0 is the same instruction token for every item.
+  \item \textbf{Detector amendment.} The detector failed its pre-registered calibration and was amended once, with
+  the Super Experts paper's depth cutoff. The margin is thin: 9.5\% for the runner-up against a 10\% threshold
+  (Appendix~\ref{app:detector}).
+  \item \textbf{Different math protocols.} Online math is training-time mean@4 against the ungated run; post-hoc math
+  is eval-only mean@8 on the same checkpoint (Figure~\ref{fig:posthoc}).
+  \item \textbf{Separate OLMoE workstream,} with its own task, recipe and MMLU scoring; there, model and training
+  regime are confounded.
+\end{itemize}}
+
+\paragraph{Future work.}
+(i) \emph{Sink-direction projection during training}: after training it costs math like masking, but during training
+RL may route the gain elsewhere, as it does under gating. (ii) \emph{A reliable forgetting regime for RL}, so that
+prevention is tested on more than one forgetting run. (iii) \emph{Other MoEs}, e.g.\ DeepSeek-V2-Lite
+\citep{deepseekv2}, whose single routed sink expert (layer 3, expert 54) makes a clean test. (iv) \emph{Why late-layer
+experts have massive token-0 outputs}: the layer-46 experts that broke the detector's calibration lie outside our
+account.
+
+\paragraph{Conclusion.}
+On a large MoE trained with RL and a shared LoRA, the forgetting we observed is not spread across the network: it sits
+in three super experts and runs through the attention sink. Excluding those experts during training, after detecting
+them without data, keeps general knowledge at the base level with no measurable cost to the task and no change to the
+adapter format. The effect is small and rests on one RL model and one forgetting seed, but it is clean and its mechanism
+is measurable, and the OLMoE results show where it stops: forgetting from high-learning-rate SFT responded to a smaller
+step ($4\times$ lower learning rate: 86\% recovered over 3 seeds), not to an expert gate.

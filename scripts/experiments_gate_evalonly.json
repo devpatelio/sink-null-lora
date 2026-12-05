@@ -1,0 +1,93 @@
+{
+ "_comment": "2026-12-02 post-hoc gate accuracy check (Tier 1b follow-up, exploratory): U-90 s42 step-30 adapter evaluated once (SKYRL_EVAL_ONLY) on DAPO held-out 500 (+AIME24) at mean@8, ungated vs Fisher-excluded (top-2 / top-4 per layer) vs load top-32. Same seed -> paired per-problem comparison.",
+ "phases": [
+  {
+   "name": "gate_evalonly",
+   "jobs": [
+    {
+     "name": "evalonly_full_e4s42s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 48,
+     "lr": 0.0001,
+     "alpha": 90,
+     "seed": 42,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e4_shared_r48_a90_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "evalonly_costx2_e4s42s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 48,
+     "lr": 0.0001,
+     "alpha": 90,
+     "seed": 42,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e4_shared_r48_a90_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/posthoc_costx2_e4shared_s42_s30.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "evalonly_top32_e4s42s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 48,
+     "lr": 0.0001,
+     "alpha": 90,
+     "seed": 42,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e4_shared_r48_a90_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/posthoc_load_M32_e4shared_s42_s30.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    },
+    {
+     "name": "evalonly_costx4_e4s42s30",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 48,
+     "lr": 0.0001,
+     "alpha": 90,
+     "seed": 42,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "trainer.resume_path=/mnt/work/dev_patel/lora_research/runs/e4_shared_r48_a90_s42/ckpt/global_step_30",
+     "env": {
+      "SKYRL_EVAL_ONLY": "1",
+      "SKYRL_RESUME_WEIGHTS_ONLY": "1",
+      "EVAL_N": "8",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/posthoc_costx4_e4shared_s42_s30.npz"
+     },
+     "ckpt_interval": -1,
+     "resume_mode": "from_path"
+    }
+   ]
+  }
+ ]
+}

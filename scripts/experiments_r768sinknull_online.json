@@ -1,0 +1,50 @@
+{
+ "_comment": "Training-time Sink-Null on Qwen r768 a256 (pre-registered: docs/superpowers/specs/2026-12-02-sensitivity-probe.md, 'Training-time Sink-Null on Qwen r768'). Identical to gate_se3_r768_a256_s{42,7} except the gate npz and SKYRL_MOE_LORA_PROJ_TRAIN=1.",
+ "phases": [
+  {
+   "name": "sinknull_online",
+   "jobs": [
+    {
+     "name": "gate_sinknull_r768_a256_s42",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 42,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sinknull/sinknull_k1.npz",
+      "SKYRL_MOE_LORA_PROJ_TRAIN": "1"
+     },
+     "ckpt_interval": 5,
+     "resume_mode": "latest"
+    },
+    {
+     "name": "gate_sinknull_r768_a256_s7",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 7,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/sinknull/sinknull_k1.npz",
+      "SKYRL_MOE_LORA_PROJ_TRAIN": "1"
+     },
+     "ckpt_interval": 5,
+     "resume_mode": "latest"
+    }
+   ]
+  }
+ ]
+}

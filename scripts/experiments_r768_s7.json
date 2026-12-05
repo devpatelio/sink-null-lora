@@ -1,0 +1,28 @@
+{
+ "_comment": "2026-12-03 pre-registered (a) replication, seed 7 (spec: sensitivity-probe.md last section)",
+ "phases": [
+  {
+   "name": "r768s7",
+   "jobs": [
+    {
+     "name": "e3_shared_r768_a256_s7",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 768,
+     "lr": 0.0001,
+     "alpha": 256,
+     "seed": 7,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+     },
+     "ckpt_interval": 5,
+     "resume_mode": "latest"
+    }
+   ]
+  }
+ ]
+}

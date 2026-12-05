@@ -1,0 +1,48 @@
+{
+ "_comment": "2026-12-03 pre-registered super-experts-only online gate (spec: sensitivity-probe.md last section), alpha 90, seeds 42/7.",
+ "phases": [
+  {
+   "name": "se3",
+   "jobs": [
+    {
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "rank": 48,
+     "lr": 0.0001,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "ckpt_interval": 5,
+     "resume_mode": "latest",
+     "name": "gate_se3_r48_a90_s42",
+     "arm": "shared",
+     "alpha": 90,
+     "seed": 42,
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/superexperts3.npz"
+     }
+    },
+    {
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "rank": 48,
+     "lr": 0.0001,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "ckpt_interval": 5,
+     "resume_mode": "latest",
+     "name": "gate_se3_r48_a90_s7",
+     "arm": "shared",
+     "alpha": 90,
+     "seed": 7,
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/superexperts3.npz"
+     }
+    }
+   ]
+  }
+ ]
+}

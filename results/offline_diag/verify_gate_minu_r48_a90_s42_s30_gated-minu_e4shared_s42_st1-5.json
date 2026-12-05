@@ -1,0 +1,5 @@
+{
+ "base": 0.07853584828200494,
+ "adapted": 0.05687345883887271,
+ "gate": "/home/dev_patel/lora_research/results/gates/minu_e4shared_s42_st1-5.npz"
+}

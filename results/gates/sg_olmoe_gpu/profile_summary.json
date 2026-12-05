@@ -1,0 +1,66 @@
+{
+  "model": "allenai/OLMoE-1B-7B-0125",
+  "rank": 8,
+  "tau": 100.0,
+  "strength": 0.01,
+  "n_seqs_a": 64,
+  "n_seqs_b": 64,
+  "ntok_a": 16320,
+  "ntok_b": 16320,
+  "shape": [
+    16,
+    64
+  ],
+  "base_hard_zeros": 1,
+  "base_hard_coords": [
+    [
+      2,
+      30
+    ]
+  ],
+  "base_soft_mean": 0.9850033521652222,
+  "base_soft_min": 0.031020628288388252,
+  "base_hard_t1000_zeros": 1,
+  "base_hard_t1000_coords": [
+    [
+      2,
+      30
+    ]
+  ],
+  "activation_coords": [
+    [
+      1,
+      9
+    ],
+    [
+      1,
+      18
+    ],
+    [
+      2,
+      30
+    ],
+    [
+      4,
+      27
+    ]
+  ],
+  "activation_topk_coords": [
+    [
+      1,
+      9
+    ]
+  ],
+  "base_halfA_vs_halfB": {
+    "n_a": 1,
+    "n_b": 2,
+    "shared": 1,
+    "jaccard": 0.5,
+    "median_layer_spearman": 0.7948260073260073
+  },
+  "base_hard_vs_activation": {
+    "shared": 1,
+    "jaccard": 0.25
+  },
+  "seconds": 209.1
+}

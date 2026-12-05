@@ -1,0 +1,3898 @@
+{
+  "qwen_s42": {
+    "n": 14042,
+    "scores": {
+      "base": 81.01410055547643,
+      "unmasked": 80.1452784503632,
+      "se3": 80.96425010682239,
+      "se3_online": 80.99273607748184
+    },
+    "deltas": {
+      "unmasked - base": {
+        "pt": -0.8688221051132318,
+        "ci": [
+          -1.2533827090158096,
+          -0.48426150121065376
+        ]
+      },
+      "se3 - unmasked": {
+        "pt": 0.8189716564591939,
+        "ci": [
+          0.4344110525566159,
+          1.2035322603617717
+        ]
+      },
+      "se3 - base": {
+        "pt": -0.049850448654037885,
+        "ci": [
+          -0.2706167212647771,
+          0.17091582395670132
+        ]
+      },
+      "se3_online - unmasked": {
+        "pt": 0.847457627118644,
+        "ci": [
+          0.47001851588092863,
+          1.232018231021222
+        ]
+      },
+      "se3_online - base": {
+        "pt": -0.021364477994587665,
+        "ci": [
+          -0.25637373593505197,
+          0.21364477994587666
+        ]
+      }
+    },
+    "verdicts": {}
+  },
+  "qwen_s7": {
+    "n": 14042,
+    "scores": {
+      "base": 81.01410055547643,
+      "unmasked": 81.07107249679532,
+      "se3": 80.89303518017377,
+      "se3_online": 80.92152115083321
+    },
+    "deltas": {
+      "unmasked - base": {
+        "pt": 0.05697194131890044,
+        "ci": [
+          -0.3133456772539524,
+          0.4272895598917533
+        ]
+      },
+      "se3 - unmasked": {
+        "pt": -0.17803731662156388,
+        "ci": [
+          -0.5412334425295542,
+          0.17091582395670132
+        ]
+      },
+      "se3 - base": {
+        "pt": -0.12106537530266344,
+        "ci": [
+          -0.35607463324312777,
+          0.11394388263780088
+        ]
+      },
+      "se3_online - unmasked": {
+        "pt": -0.14955134596211367,
+        "ci": [
+          -0.5271684945164504,
+          0.22788776527560176
+        ]
+      },
+      "se3_online - base": {
+        "pt": -0.09257940464321322,
+        "ci": [
+          -0.36319612590799033,
+          0.17803731662156388
+        ]
+      }
+    },
+    "verdicts": {}
+  },
+  "olmoe_stage1": {
+    "arms_present": {
+      "post_base_hard": [
+        7,
+        13,
+        42
+      ],
+      "rank4": [
+        7,
+        13,
+        42
+      ],
+      "activation": [
+        7,
+        13,
+        42
+      ],
+      "sg_soft": [
+        7,
+        13,
+        42
+      ],
+      "rank2": [
+        7,
+        13,
+        42
+      ],
+      "sg_hard_t1000": [
+        7,
+        13,
+        42
+      ],
+      "post_shrink_0.25": [
+        7,
+        13,
+        42
+      ],
+      "post_activation": [
+        7,
+        13,
+        42
+      ],
+      "rank1": [
+        7,
+        13,
+        42
+      ],
+      "full": [
+        7,
+        13,
+        42
+      ],
+      "lr_quarter": [
+        7,
+        13,
+        42
+      ],
+      "post_random": [
+        7,
+        13,
+        42
+      ],
+      "random": [
+        7,
+        13,
+        42
+      ],
+      "post_shrink_0.75": [
+        7,
+        13,
+        42
+      ],
+      "post_repair_hard": [
+        7,
+        13,
+        42
+      ],
+      "sg_hard": [
+        7,
+        13,
+        42
+      ],
+      "post_shrink_0.5": [
+        7,
+        42
+      ],
+      "lr_half": [
+        7,
+        13,
+        42
+      ],
+      "base": [
+        0
+      ]
+    },
+    "pooled": {
+      "points": {
+        "post_base_hard": {
+          "task": 45.99202031193326,
+          "mmlu_optlik": 50.318093339030526,
+          "mmlu_free": 49.40179461615155,
+          "arc_optlik": 59.58624708624708,
+          "kl_wiki": 0.10603950631384756,
+          "kl_code": 0.044245728285484065
+        },
+        "rank4": {
+          "task": 46.53608995284729,
+          "mmlu_optlik": 51.013625789298764,
+          "mmlu_free": 51.09433603950054,
+          "arc_optlik": 59.84848484848484,
+          "kl_wiki": 0.09528485404120551,
+          "kl_code": 0.03775315526264166
+        },
+        "activation": {
+          "task": 44.069640914036995,
+          "mmlu_optlik": 50.44865403788634,
+          "mmlu_free": 49.26886008640744,
+          "arc_optlik": 59.58624708624708,
+          "kl_wiki": 0.11004308750426849,
+          "kl_code": 0.047789413282294683
+        },
+        "sg_soft": {
+          "task": 44.940152339499456,
+          "mmlu_optlik": 50.662298817832216,
+          "mmlu_free": 49.67478516830461,
+          "arc_optlik": 59.46969696969696,
+          "kl_wiki": 0.10129012500538544,
+          "kl_code": 0.04146393767369339
+        },
+        "rank2": {
+          "task": 47.73304316285817,
+          "mmlu_optlik": 50.695532450268246,
+          "mmlu_free": 50.08783174286664,
+          "arc_optlik": 60.75174825174825,
+          "kl_wiki": 0.09269776562460108,
+          "kl_code": 0.03994421281066596
+        },
+        "sg_hard_t1000": {
+          "task": 44.25099746100834,
+          "mmlu_optlik": 50.472392346769226,
+          "mmlu_free": 49.639177704980305,
+          "arc_optlik": 59.2074592074592,
+          "kl_wiki": 0.10575867104374505,
+          "kl_code": 0.04295790662952498
+        },
+        "post_shrink_0.25": {
+          "task": 50.99746100834239,
+          "mmlu_optlik": 52.57798034468024,
+          "mmlu_free": 52.696671889094624,
+          "arc_optlik": 62.79137529137528,
+          "kl_wiki": 0.012164927415208878,
+          "kl_code": 0.004226388300166411
+        },
+        "post_activation": {
+          "task": 45.30286543344214,
+          "mmlu_optlik": 50.197027963727855,
+          "mmlu_free": 49.39229929259839,
+          "arc_optlik": 59.557109557109555,
+          "kl_wiki": 0.1049183431014516,
+          "kl_code": 0.04331478753121071
+        },
+        "rank1": {
+          "task": 46.39100471527022,
+          "mmlu_optlik": 51.86108341641741,
+          "mmlu_free": 51.64269097469496,
+          "arc_optlik": 60.43123543123543,
+          "kl_wiki": 0.07381411471398049,
+          "kl_code": 0.03098297317822774
+        },
+        "full": {
+          "task": 45.73812114617338,
+          "mmlu_optlik": 50.503252148316946,
+          "mmlu_free": 49.446897403029006,
+          "arc_optlik": 59.994172494172496,
+          "kl_wiki": 0.11003490413715637,
+          "kl_code": 0.04716204026945276
+        },
+        "lr_quarter": {
+          "task": 48.60355458832064,
+          "mmlu_optlik": 52.513886910696485,
+          "mmlu_free": 52.445045814936144,
+          "arc_optlik": 61.68414918414919,
+          "kl_wiki": 0.02397793239238215,
+          "kl_code": 0.01118599893220889
+        },
+        "post_random": {
+          "task": 45.12150888647079,
+          "mmlu_optlik": 50.45814936143949,
+          "mmlu_free": 49.3709348146038,
+          "arc_optlik": 59.761072261072265,
+          "kl_wiki": 0.10995440155852075,
+          "kl_code": 0.04713075457055584
+        },
+        "random": {
+          "task": 45.484221980413494,
+          "mmlu_optlik": 49.6581683520866,
+          "mmlu_free": 48.61605659212837,
+          "arc_optlik": 59.03263403263402,
+          "kl_wiki": 0.10853848270341464,
+          "kl_code": 0.04433048542808083
+        },
+        "post_shrink_0.75": {
+          "task": 48.27711280377221,
+          "mmlu_optlik": 51.46702748896169,
+          "mmlu_free": 51.08009305417082,
+          "arc_optlik": 61.13053613053613,
+          "kl_wiki": 0.06568127839393866,
+          "kl_code": 0.027633222294788734
+        },
+        "post_repair_hard": {
+          "task": 45.95574900253899,
+          "mmlu_optlik": 50.500878317428665,
+          "mmlu_free": 49.43977591036414,
+          "arc_optlik": 59.87762237762237,
+          "kl_wiki": 0.10618296027962677,
+          "kl_code": 0.043606465782215394
+        },
+        "sg_hard": {
+          "task": 44.6499818643453,
+          "mmlu_optlik": 50.26349522859992,
+          "mmlu_free": 49.700897308075774,
+          "arc_optlik": 59.84848484848484,
+          "kl_wiki": 0.11180766143050846,
+          "kl_code": 0.04925309536503811
+        },
+        "lr_half": {
+          "task": 47.515415306492564,
+          "mmlu_optlik": 52.08422351991644,
+          "mmlu_free": 51.92755068128946,
+          "arc_optlik": 61.01398601398601,
+          "kl_wiki": 0.0420441680094775,
+          "kl_code": 0.018107924196455214
+        },
+        "base": {
+          "task": 16.866158868335145,
+          "mmlu_optlik": 52.8343540806153,
+          "mmlu_free": 53.05512035322604,
+          "arc_optlik": 63.286713286713294
+        }
+      },
+      "hmatch": {
+        "preventive:sg_hard vs lower_lr [mmlu_optlik]": {
+          "delta": null,
+          "nan_frac": 0.8928,
+          "sg_task": 44.6499818643453,
+          "family_task_range": [
+            45.73812114617338,
+            48.60355458832064
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_hard vs lower_lr [mmlu_free]": {
+          "delta": null,
+          "nan_frac": 0.8928,
+          "sg_task": 44.6499818643453,
+          "family_task_range": [
+            45.73812114617338,
+            48.60355458832064
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_hard vs lower_lr [arc_optlik]": {
+          "delta": null,
+          "nan_frac": 0.8928,
+          "sg_task": 44.6499818643453,
+          "family_task_range": [
+            45.73812114617338,
+            48.60355458832064
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_hard vs smaller_adapter [mmlu_optlik]": {
+          "delta": null,
+          "nan_frac": 0.8655,
+          "sg_task": 44.6499818643453,
+          "family_task_range": [
+            45.73812114617338,
+            47.73304316285817
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_hard vs smaller_adapter [mmlu_free]": {
+          "delta": null,
+          "nan_frac": 0.8655,
+          "sg_task": 44.6499818643453,
+          "family_task_range": [
+            45.73812114617338,
+            47.73304316285817
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_hard vs smaller_adapter [arc_optlik]": {
+          "delta": null,
+          "nan_frac": 0.8655,
+          "sg_task": 44.6499818643453,
+          "family_task_range": [
+            45.73812114617338,
+            47.73304316285817
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_hard_t1000 vs lower_lr [mmlu_optlik]": {
+          "delta": null,
+          "nan_frac": 0.9539,
+          "sg_task": 44.25099746100834,
+          "family_task_range": [
+            45.73812114617338,
+            48.60355458832064
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_hard_t1000 vs lower_lr [mmlu_free]": {
+          "delta": null,
+          "nan_frac": 0.9539,
+          "sg_task": 44.25099746100834,
+          "family_task_range": [
+            45.73812114617338,
+            48.60355458832064
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_hard_t1000 vs lower_lr [arc_optlik]": {
+          "delta": null,
+          "nan_frac": 0.9539,
+          "sg_task": 44.25099746100834,
+          "family_task_range": [
+            45.73812114617338,
+            48.60355458832064
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_hard_t1000 vs smaller_adapter [mmlu_optlik]": {
+          "delta": null,
+          "nan_frac": 0.9435,
+          "sg_task": 44.25099746100834,
+          "family_task_range": [
+            45.73812114617338,
+            47.73304316285817
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_hard_t1000 vs smaller_adapter [mmlu_free]": {
+          "delta": null,
+          "nan_frac": 0.9435,
+          "sg_task": 44.25099746100834,
+          "family_task_range": [
+            45.73812114617338,
+            47.73304316285817
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_hard_t1000 vs smaller_adapter [arc_optlik]": {
+          "delta": null,
+          "nan_frac": 0.9435,
+          "sg_task": 44.25099746100834,
+          "family_task_range": [
+            45.73812114617338,
+            47.73304316285817
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_soft vs lower_lr [mmlu_optlik]": {
+          "delta": null,
+          "nan_frac": 0.8062,
+          "sg_task": 44.940152339499456,
+          "family_task_range": [
+            45.73812114617338,
+            48.60355458832064
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_soft vs lower_lr [mmlu_free]": {
+          "delta": null,
+          "nan_frac": 0.8062,
+          "sg_task": 44.940152339499456,
+          "family_task_range": [
+            45.73812114617338,
+            48.60355458832064
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_soft vs lower_lr [arc_optlik]": {
+          "delta": null,
+          "nan_frac": 0.8062,
+          "sg_task": 44.940152339499456,
+          "family_task_range": [
+            45.73812114617338,
+            48.60355458832064
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_soft vs smaller_adapter [mmlu_optlik]": {
+          "delta": null,
+          "nan_frac": 0.755,
+          "sg_task": 44.940152339499456,
+          "family_task_range": [
+            45.73812114617338,
+            47.73304316285817
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_soft vs smaller_adapter [mmlu_free]": {
+          "delta": null,
+          "nan_frac": 0.755,
+          "sg_task": 44.940152339499456,
+          "family_task_range": [
+            45.73812114617338,
+            47.73304316285817
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        },
+        "preventive:sg_soft vs smaller_adapter [arc_optlik]": {
+          "delta": null,
+          "nan_frac": 0.755,
+          "sg_task": 44.940152339499456,
+          "family_task_range": [
+            45.73812114617338,
+            47.73304316285817
+          ],
+          "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+        }
+      },
+      "point_baselines": {
+        "preventive:sg_hard vs activation [mmlu_optlik]": {
+          "d_retention": [
+            -0.18515880928642048,
+            [
+              -0.46527085410435376,
+              0.09732706641978002
+            ]
+          ],
+          "d_task": [
+            0.5803409503083046,
+            [
+              -1.0881392818280702,
+              2.2850924918389524
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "preventive:sg_hard vs activation [mmlu_free]": {
+          "d_retention": [
+            0.43203722166833103,
+            [
+              0.14955134596212344,
+              0.7216445900394106
+            ]
+          ],
+          "d_task": [
+            0.5803409503083046,
+            [
+              -1.0881392818280702,
+              2.2850924918389524
+            ]
+          ],
+          "verdict": "PASS"
+        },
+        "preventive:sg_hard vs activation [arc_optlik]": {
+          "d_retention": [
+            0.26223776223775985,
+            [
+              -0.7284382284382218,
+              1.2529137529137557
+            ]
+          ],
+          "d_task": [
+            0.5803409503083046,
+            [
+              -1.0881392818280702,
+              2.2850924918389524
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "preventive:sg_hard vs random [mmlu_optlik]": {
+          "d_retention": [
+            0.605326876513324,
+            [
+              0.3037910079285887,
+              0.9139842377629093
+            ]
+          ],
+          "d_task": [
+            -0.8342401160681945,
+            [
+              -2.611534276387374,
+              0.9430540442509994
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "preventive:sg_hard vs random [mmlu_free]": {
+          "d_retention": [
+            1.0848407159474007,
+            [
+              0.7619403693680775,
+              1.407681716754496
+            ]
+          ],
+          "d_task": [
+            -0.8342401160681945,
+            [
+              -2.611534276387374,
+              0.9430540442509994
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "preventive:sg_hard vs random [arc_optlik]": {
+          "d_retention": [
+            0.8158508158508155,
+            [
+              -0.26223776223776696,
+              1.923076923076927
+            ]
+          ],
+          "d_task": [
+            -0.8342401160681945,
+            [
+              -2.611534276387374,
+              0.9430540442509994
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "preventive:sg_hard_t1000 vs activation [mmlu_optlik]": {
+          "d_retention": [
+            0.02373830888288353,
+            [
+              -0.28248587570621453,
+              0.3252741774676038
+            ]
+          ],
+          "d_task": [
+            0.18135654697134385,
+            [
+              -1.414581066376499,
+              1.8135654697134458
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "preventive:sg_hard_t1000 vs activation [mmlu_free]": {
+          "d_retention": [
+            0.3703176185728623,
+            [
+              0.06409343398376421,
+              0.676541803161939
+            ]
+          ],
+          "d_task": [
+            0.18135654697134385,
+            [
+              -1.414581066376499,
+              1.8135654697134458
+            ]
+          ],
+          "verdict": "PASS"
+        },
+        "preventive:sg_hard_t1000 vs activation [arc_optlik]": {
+          "d_retention": [
+            -0.37878787878787534,
+            [
+              -1.3694638694638641,
+              0.6118881118881134
+            ]
+          ],
+          "d_task": [
+            0.18135654697134385,
+            [
+              -1.414581066376499,
+              1.8135654697134458
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "preventive:sg_hard_t1000 vs random [mmlu_optlik]": {
+          "d_retention": [
+            0.814223994682628,
+            [
+              0.4889498172150161,
+              1.1275696719365629
+            ]
+          ],
+          "d_task": [
+            -1.2332245194051552,
+            [
+              -2.937976060935803,
+              0.4715270221254997
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "preventive:sg_hard_t1000 vs random [mmlu_free]": {
+          "d_retention": [
+            1.023121112851932,
+            [
+              0.6884109576033808,
+              1.3673265916536084
+            ]
+          ],
+          "d_task": [
+            -1.2332245194051552,
+            [
+              -2.937976060935803,
+              0.4715270221254997
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "preventive:sg_hard_t1000 vs random [arc_optlik]": {
+          "d_retention": [
+            0.17482517482518034,
+            [
+              -0.8741258741258733,
+              1.2529137529137486
+            ]
+          ],
+          "d_task": [
+            -1.2332245194051552,
+            [
+              -2.937976060935803,
+              0.4715270221254997
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "preventive:sg_soft vs activation [mmlu_optlik]": {
+          "d_retention": [
+            0.2136447799458736,
+            [
+              -0.05934577220718751,
+              0.4938161705360127
+            ]
+          ],
+          "d_task": [
+            0.8705114254624604,
+            [
+              -0.7616974972796484,
+              2.575262966993101
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "preventive:sg_soft vs activation [mmlu_free]": {
+          "d_retention": [
+            0.40592508189716625,
+            [
+              0.12818686796752132,
+              0.6860371267150995
+            ]
+          ],
+          "d_task": [
+            0.8705114254624604,
+            [
+              -0.7616974972796484,
+              2.575262966993101
+            ]
+          ],
+          "verdict": "PASS"
+        },
+        "preventive:sg_soft vs activation [arc_optlik]": {
+          "d_retention": [
+            -0.11655011655011549,
+            [
+              -0.9906759906760032,
+              0.7867132867132867
+            ]
+          ],
+          "d_task": [
+            0.8705114254624604,
+            [
+              -0.7616974972796484,
+              2.575262966993101
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "preventive:sg_soft vs random [mmlu_optlik]": {
+          "d_retention": [
+            1.004130465745618,
+            [
+              0.7002801120448152,
+              1.310354650334716
+            ]
+          ],
+          "d_task": [
+            -0.5440696409140386,
+            [
+              -2.2125498730504134,
+              1.1969532100108822
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "preventive:sg_soft vs random [mmlu_free]": {
+          "d_retention": [
+            1.058728576176236,
+            [
+              0.7358875753691336,
+              1.3815695769833314
+            ]
+          ],
+          "d_task": [
+            -0.5440696409140386,
+            [
+              -2.2125498730504134,
+              1.1969532100108822
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "preventive:sg_soft vs random [arc_optlik]": {
+          "d_retention": [
+            0.4370629370629402,
+            [
+              -0.5827505827505846,
+              1.456876456876465
+            ]
+          ],
+          "d_task": [
+            -0.5440696409140386,
+            [
+              -2.2125498730504134,
+              1.1969532100108822
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "posthoc:post_repair_hard vs post_activation [mmlu_optlik]": {
+          "d_retention": [
+            0.3038503537008097,
+            [
+              0.12337986041873782,
+              0.4866353320989347
+            ]
+          ],
+          "d_task": [
+            0.6528835690968435,
+            [
+              -0.7254261878853896,
+              2.0674646354733426
+            ]
+          ],
+          "verdict": "PASS"
+        },
+        "posthoc:post_repair_hard vs post_activation [mmlu_free]": {
+          "d_retention": [
+            0.04747661776575285,
+            [
+              -0.1448036841855327,
+              0.23500925794045457
+            ]
+          ],
+          "d_task": [
+            0.6528835690968435,
+            [
+              -0.7254261878853896,
+              2.0674646354733426
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "posthoc:post_repair_hard vs post_activation [arc_optlik]": {
+          "d_retention": [
+            0.3205128205128176,
+            [
+              -0.26223776223777406,
+              0.9032634032634093
+            ]
+          ],
+          "d_task": [
+            0.6528835690968435,
+            [
+              -0.7254261878853896,
+              2.0674646354733426
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "posthoc:post_repair_hard vs post_random [mmlu_optlik]": {
+          "d_retention": [
+            0.04272895598917614,
+            [
+              -0.06884109576032689,
+              0.1542990077387003
+            ]
+          ],
+          "d_task": [
+            0.8342401160681945,
+            [
+              -0.2901704751541416,
+              1.9586507072905306
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "posthoc:post_repair_hard vs post_random [mmlu_free]": {
+          "d_retention": [
+            0.06884109576034092,
+            [
+              -0.04747661776574574,
+              0.18278497839813923
+            ]
+          ],
+          "d_task": [
+            0.8342401160681945,
+            [
+              -0.2901704751541416,
+              1.9586507072905306
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "posthoc:post_repair_hard vs post_random [arc_optlik]": {
+          "d_retention": [
+            0.11655011655010838,
+            [
+              -0.2039627039626879,
+              0.437062937062926
+            ]
+          ],
+          "d_task": [
+            0.8342401160681945,
+            [
+              -0.2901704751541416,
+              1.9586507072905306
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "posthoc:post_base_hard vs post_activation [mmlu_optlik]": {
+          "d_retention": [
+            0.12106537530267047,
+            [
+              -0.0545981104306108,
+              0.2991026919242259
+            ]
+          ],
+          "d_task": [
+            0.6891548784911166,
+            [
+              -0.6528835690968435,
+              2.0311933260790767
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "posthoc:post_base_hard vs post_activation [mmlu_free]": {
+          "d_retention": [
+            0.009495323553160517,
+            [
+              -0.16854199306841622,
+              0.18515880928642758
+            ]
+          ],
+          "d_task": [
+            0.6891548784911166,
+            [
+              -0.6528835690968435,
+              2.0311933260790767
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "posthoc:post_base_hard vs post_activation [arc_optlik]": {
+          "d_retention": [
+            0.029137529137521767,
+            [
+              -0.5244755244755197,
+              0.5827505827505775
+            ]
+          ],
+          "d_task": [
+            0.6891548784911166,
+            [
+              -0.6528835690968435,
+              2.0311933260790767
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "posthoc:post_base_hard vs post_random [mmlu_optlik]": {
+          "d_retention": [
+            -0.1400560224089631,
+            [
+              -0.29672886103593044,
+              0.014242985329730118
+            ]
+          ],
+          "d_task": [
+            0.8705114254624675,
+            [
+              -0.2910772578890184,
+              2.0311933260790767
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "posthoc:post_base_hard vs post_random [mmlu_free]": {
+          "d_retention": [
+            0.03085980154774859,
+            [
+              -0.1281868679675286,
+              0.19228030195129264
+            ]
+          ],
+          "d_task": [
+            0.8705114254624675,
+            [
+              -0.2910772578890184,
+              2.0311933260790767
+            ]
+          ],
+          "verdict": "FAIL"
+        },
+        "posthoc:post_base_hard vs post_random [arc_optlik]": {
+          "d_retention": [
+            -0.17482517482518745,
+            [
+              -0.6701631701631712,
+              0.29137529137529583
+            ]
+          ],
+          "d_task": [
+            0.8705114254624675,
+            [
+              -0.2910772578890184,
+              2.0311933260790767
+            ]
+          ],
+          "verdict": "FAIL"
+        }
+      },
+      "stress_test_final": {
+        "task_gain": [
+          28.871962277838232,
+          [
+            25.78890097932536,
+            31.883387740297415
+          ]
+        ],
+        "mmlu_optlik_change": [
+          -2.3311019322983526,
+          [
+            -2.83672791150358,
+            -1.8207282913165272
+          ]
+        ],
+        "mmlu_free_change": [
+          -3.6082229501970318,
+          [
+            -4.12334425295542,
+            -3.10259697099179
+          ]
+        ],
+        "arc_optlik_change": [
+          -3.292540792540798,
+          [
+            -5.011655011655016,
+            -1.602564102564095
+          ]
+        ]
+      },
+      "format_only_loss": false
+    },
+    "per_seed": {
+      "s42": {
+        "points": {
+          "post_base_hard": {
+            "task": 46.24591947769314,
+            "mmlu_optlik": 50.35607463324313,
+            "mmlu_free": 50.370317618572855,
+            "arc_optlik": 61.36363636363637,
+            "kl_wiki": 0.10693643373601577,
+            "kl_code": 0.041183968618804336
+          },
+          "rank4": {
+            "task": 46.13710554951034,
+            "mmlu_optlik": 51.73764421022646,
+            "mmlu_free": 51.55248540094004,
+            "arc_optlik": 59.79020979020979,
+            "kl_wiki": 0.09552076377120672,
+            "kl_code": 0.04158912721802207
+          },
+          "activation": {
+            "task": 43.96082698585419,
+            "mmlu_optlik": 51.01837345107535,
+            "mmlu_free": 51.16792479703746,
+            "arc_optlik": 61.27622377622378,
+            "kl_wiki": 0.12158552057602827,
+            "kl_code": 0.05516265513850194
+          },
+          "sg_soft": {
+            "task": 43.63438520130577,
+            "mmlu_optlik": 51.203532260361776,
+            "mmlu_free": 51.18216778236718,
+            "arc_optlik": 61.8006993006993,
+            "kl_wiki": 0.10321182737163469,
+            "kl_code": 0.03998543994099486
+          },
+          "rank2": {
+            "task": 46.78998911860718,
+            "mmlu_optlik": 49.935906566016236,
+            "mmlu_free": 50.0,
+            "arc_optlik": 60.83916083916085,
+            "kl_wiki": 0.09518530181809967,
+            "kl_code": 0.04303505595992593
+          },
+          "sg_hard_t1000": {
+            "task": 42.328618063112074,
+            "mmlu_optlik": 51.06110240706452,
+            "mmlu_free": 50.97564449508617,
+            "arc_optlik": 61.01398601398601,
+            "kl_wiki": 0.10795589849060656,
+            "kl_code": 0.04248730107849719
+          },
+          "post_shrink_0.25": {
+            "task": 50.48966267682263,
+            "mmlu_optlik": 52.62783079333428,
+            "mmlu_free": 52.76313915396668,
+            "arc_optlik": 63.1993006993007,
+            "kl_wiki": 0.012531273505266975,
+            "kl_code": 0.00413342598898738
+          },
+          "post_activation": {
+            "task": 45.701849836779104,
+            "mmlu_optlik": 50.52699045719983,
+            "mmlu_free": 50.591083891183594,
+            "arc_optlik": 61.01398601398601,
+            "kl_wiki": 0.10577589483822093,
+            "kl_code": 0.039863243991253426
+          },
+          "rank1": {
+            "task": 45.26659412404788,
+            "mmlu_optlik": 51.58097137159948,
+            "mmlu_free": 51.46702748896169,
+            "arc_optlik": 59.61538461538461,
+            "kl_wiki": 0.0711019934392443,
+            "kl_code": 0.029431489986531875
+          },
+          "full": {
+            "task": 46.028291621327526,
+            "mmlu_optlik": 50.804728671129475,
+            "mmlu_free": 50.61956986184304,
+            "arc_optlik": 61.27622377622378,
+            "kl_wiki": 0.11334972708832984,
+            "kl_code": 0.04641452373242846
+          },
+          "lr_quarter": {
+            "task": 48.5310119695321,
+            "mmlu_optlik": 52.44979347671271,
+            "mmlu_free": 52.435550491383,
+            "arc_optlik": 61.97552447552448,
+            "kl_wiki": 0.024389757478938384,
+            "kl_code": 0.011093718690030716
+          },
+          "post_random": {
+            "task": 45.484221980413494,
+            "mmlu_optlik": 50.76199971514029,
+            "mmlu_free": 50.43441105255661,
+            "arc_optlik": 60.92657342657343,
+            "kl_wiki": 0.11321719674503102,
+            "kl_code": 0.046509367110682466
+          },
+          "random": {
+            "task": 45.5930359085963,
+            "mmlu_optlik": 50.23500925794047,
+            "mmlu_free": 50.405925081897166,
+            "arc_optlik": 59.44055944055944,
+            "kl_wiki": 0.11194348709256041,
+            "kl_code": 0.043383625208162795
+          },
+          "post_shrink_0.75": {
+            "task": 47.66050054406964,
+            "mmlu_optlik": 51.68779376157242,
+            "mmlu_free": 51.70915823956701,
+            "arc_optlik": 61.8006993006993,
+            "kl_wiki": 0.06748511230244356,
+            "kl_code": 0.026423524758395028
+          },
+          "post_repair_hard": {
+            "task": 46.028291621327526,
+            "mmlu_optlik": 50.804728671129475,
+            "mmlu_free": 50.61956986184304,
+            "arc_optlik": 61.27622377622378,
+            "kl_wiki": 0.11324114939745734,
+            "kl_code": 0.046554976818608304
+          },
+          "sg_hard": {
+            "task": 43.09031556039173,
+            "mmlu_optlik": 50.97564449508617,
+            "mmlu_free": 50.77624270047002,
+            "arc_optlik": 60.83916083916085,
+            "kl_wiki": 0.10864723897447773,
+            "kl_code": 0.04406391838017632
+          },
+          "post_shrink_0.5": {
+            "task": 49.727965179542984,
+            "mmlu_optlik": 52.39994302805868,
+            "mmlu_free": 52.278877652756016,
+            "arc_optlik": 62.41258741258741,
+            "kl_wiki": 0.03388480999890496,
+            "kl_code": 0.01216588394314635
+          },
+          "lr_half": {
+            "task": 47.66050054406964,
+            "mmlu_optlik": 52.1293263067939,
+            "mmlu_free": 51.78037316621564,
+            "arc_optlik": 61.88811188811189,
+            "kl_wiki": 0.04069536526997884,
+            "kl_code": 0.016417989485404072
+          },
+          "base": {
+            "task": 16.866158868335145,
+            "mmlu_optlik": 52.8343540806153,
+            "mmlu_free": 53.05512035322604,
+            "arc_optlik": 63.286713286713294
+          }
+        },
+        "hmatch": {
+          "preventive:sg_hard vs lower_lr [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.9717,
+            "sg_task": 43.09031556039173,
+            "family_task_range": [
+              46.028291621327526,
+              48.5310119695321
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard vs lower_lr [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.9717,
+            "sg_task": 43.09031556039173,
+            "family_task_range": [
+              46.028291621327526,
+              48.5310119695321
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard vs lower_lr [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.9717,
+            "sg_task": 43.09031556039173,
+            "family_task_range": [
+              46.028291621327526,
+              48.5310119695321
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard vs smaller_adapter [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.8722,
+            "sg_task": 43.09031556039173,
+            "family_task_range": [
+              45.26659412404788,
+              46.78998911860718
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard vs smaller_adapter [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.8722,
+            "sg_task": 43.09031556039173,
+            "family_task_range": [
+              45.26659412404788,
+              46.78998911860718
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard vs smaller_adapter [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.8722,
+            "sg_task": 43.09031556039173,
+            "family_task_range": [
+              45.26659412404788,
+              46.78998911860718
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs lower_lr [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.9907,
+            "sg_task": 42.328618063112074,
+            "family_task_range": [
+              46.028291621327526,
+              48.5310119695321
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs lower_lr [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.9907,
+            "sg_task": 42.328618063112074,
+            "family_task_range": [
+              46.028291621327526,
+              48.5310119695321
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs lower_lr [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.9907,
+            "sg_task": 42.328618063112074,
+            "family_task_range": [
+              46.028291621327526,
+              48.5310119695321
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs smaller_adapter [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.9505,
+            "sg_task": 42.328618063112074,
+            "family_task_range": [
+              45.26659412404788,
+              46.78998911860718
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs smaller_adapter [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.9505,
+            "sg_task": 42.328618063112074,
+            "family_task_range": [
+              45.26659412404788,
+              46.78998911860718
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs smaller_adapter [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.9505,
+            "sg_task": 42.328618063112074,
+            "family_task_range": [
+              45.26659412404788,
+              46.78998911860718
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_soft vs lower_lr [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.9333,
+            "sg_task": 43.63438520130577,
+            "family_task_range": [
+              46.028291621327526,
+              48.5310119695321
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_soft vs lower_lr [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.9333,
+            "sg_task": 43.63438520130577,
+            "family_task_range": [
+              46.028291621327526,
+              48.5310119695321
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_soft vs lower_lr [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.9333,
+            "sg_task": 43.63438520130577,
+            "family_task_range": [
+              46.028291621327526,
+              48.5310119695321
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_soft vs smaller_adapter [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.7728,
+            "sg_task": 43.63438520130577,
+            "family_task_range": [
+              45.26659412404788,
+              46.78998911860718
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_soft vs smaller_adapter [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.7728,
+            "sg_task": 43.63438520130577,
+            "family_task_range": [
+              45.26659412404788,
+              46.78998911860718
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_soft vs smaller_adapter [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.7728,
+            "sg_task": 43.63438520130577,
+            "family_task_range": [
+              45.26659412404788,
+              46.78998911860718
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "posthoc:post_repair_hard vs shrink [mmlu_optlik]": {
+            "delta": 0.0,
+            "nan_frac": 0.407,
+            "sg_task": 46.028291621327526,
+            "family_task_range": [
+              46.028291621327526,
+              50.48966267682263
+            ],
+            "ci": [
+              -1.1062309964516372,
+              0.0
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs shrink [mmlu_free]": {
+            "delta": 0.0,
+            "nan_frac": 0.407,
+            "sg_task": 46.028291621327526,
+            "family_task_range": [
+              46.028291621327526,
+              50.48966267682263
+            ],
+            "ci": [
+              -1.2951530025308668,
+              0.0
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs shrink [arc_optlik]": {
+            "delta": 0.0,
+            "nan_frac": 0.407,
+            "sg_task": 46.028291621327526,
+            "family_task_range": [
+              46.028291621327526,
+              50.48966267682263
+            ],
+            "ci": [
+              -1.0926573426573398,
+              0.19613199300699247
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs shrink [mmlu_optlik]": {
+            "delta": -0.5663960499454035,
+            "nan_frac": 0.3757,
+            "sg_task": 46.24591947769314,
+            "family_task_range": [
+              46.028291621327526,
+              50.48966267682263
+            ],
+            "ci": [
+              -1.9120989971262663,
+              -0.3294552898535937
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs shrink [mmlu_free]": {
+            "delta": -0.394530693633385,
+            "nan_frac": 0.3757,
+            "sg_task": 46.24591947769314,
+            "family_task_range": [
+              46.028291621327526,
+              50.48966267682263
+            ],
+            "ci": [
+              -1.886835920809009,
+              -0.14121815226589138
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs shrink [arc_optlik]": {
+            "delta": 0.017482517482520166,
+            "nan_frac": 0.3757,
+            "sg_task": 46.24591947769314,
+            "family_task_range": [
+              46.028291621327526,
+              50.48966267682263
+            ],
+            "ci": [
+              -1.7163736613037326,
+              0.7867132867132938
+            ],
+            "verdict": "FAIL"
+          }
+        },
+        "point_baselines": {
+          "preventive:sg_hard vs activation [mmlu_optlik]": {
+            "d_retention": [
+              -0.04272895598917614,
+              [
+                -0.5341119498646947,
+                0.4486540378863424
+              ]
+            ],
+            "d_task": [
+              -0.8705114254624604,
+              [
+                -3.8084874863982563,
+                2.0674646354733426
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs activation [mmlu_free]": {
+            "d_retention": [
+              -0.39168209656743613,
+              [
+                -0.8973080757726708,
+                0.11394388263780542
+              ]
+            ],
+            "d_task": [
+              -0.8705114254624604,
+              [
+                -3.8084874863982563,
+                2.0674646354733426
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs activation [arc_optlik]": {
+            "d_retention": [
+              -0.4370629370629331,
+              [
+                -2.1853146853146868,
+                1.3111888111888135
+              ]
+            ],
+            "d_task": [
+              -0.8705114254624604,
+              [
+                -3.8084874863982563,
+                2.0674646354733426
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs random [mmlu_optlik]": {
+            "d_retention": [
+              0.7406352371457032,
+              [
+                0.19228030195129264,
+                1.2818686796752559
+              ]
+            ],
+            "d_task": [
+              -2.5027203482045692,
+              [
+                -5.440696409140372,
+                0.43525571273123376
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs random [mmlu_free]": {
+            "d_retention": [
+              0.37031761857285517,
+              [
+                -0.18515880928642064,
+                0.9400370317618538
+              ]
+            ],
+            "d_task": [
+              -2.5027203482045692,
+              [
+                -5.440696409140372,
+                0.43525571273123376
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs random [arc_optlik]": {
+            "d_retention": [
+              1.3986013986014072,
+              [
+                -0.6118881118880992,
+                3.4090909090909065
+              ]
+            ],
+            "d_task": [
+              -2.5027203482045692,
+              [
+                -5.440696409140372,
+                0.43525571273123376
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs activation [mmlu_optlik]": {
+            "d_retention": [
+              0.04272895598916904,
+              [
+                -0.4913829938755187,
+                0.5697194131890058
+              ]
+            ],
+            "d_task": [
+              -1.632208922742116,
+              [
+                -4.461371055495107,
+                1.1969532100108822
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs activation [mmlu_free]": {
+            "d_retention": [
+              -0.19228030195128554,
+              [
+                -0.7335137444808382,
+                0.3560746332431181
+              ]
+            ],
+            "d_task": [
+              -1.632208922742116,
+              [
+                -4.461371055495107,
+                1.1969532100108822
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs activation [arc_optlik]": {
+            "d_retention": [
+              -0.26223776223776696,
+              [
+                -1.923076923076927,
+                1.3986013986014
+              ]
+            ],
+            "d_task": [
+              -1.632208922742116,
+              [
+                -4.461371055495107,
+                1.1969532100108822
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs random [mmlu_optlik]": {
+            "d_retention": [
+              0.8260931491240484,
+              [
+                0.2492522432701989,
+                1.4100555476427843
+              ]
+            ],
+            "d_task": [
+              -3.2644178454842248,
+              [
+                -6.3112078346028255,
+                -0.21762785636560977
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs random [mmlu_free]": {
+            "d_retention": [
+              0.5697194131890058,
+              [
+                -0.007299529981486168,
+                1.1467383563594953
+              ]
+            ],
+            "d_task": [
+              -3.2644178454842248,
+              [
+                -6.3112078346028255,
+                -0.21762785636560977
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs random [arc_optlik]": {
+            "d_retention": [
+              1.5734265734265733,
+              [
+                -0.34965034965034647,
+                3.496503496503493
+              ]
+            ],
+            "d_task": [
+              -3.2644178454842248,
+              [
+                -6.3112078346028255,
+                -0.21762785636560977
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs activation [mmlu_optlik]": {
+            "d_retention": [
+              0.18515880928642758,
+              [
+                -0.27061672126477987,
+                0.648055832502493
+              ]
+            ],
+            "d_task": [
+              -0.32644178454842177,
+              [
+                -3.1556039173014128,
+                2.5027203482045692
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs activation [mmlu_free]": {
+            "d_retention": [
+              0.014242985329723012,
+              [
+                -0.4486540378863424,
+                0.4628970232160725
+              ]
+            ],
+            "d_task": [
+              -0.32644178454842177,
+              [
+                -3.1556039173014128,
+                2.5027203482045692
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs activation [arc_optlik]": {
+            "d_retention": [
+              0.5244755244755197,
+              [
+                -1.0489510489510536,
+                2.097902097902093
+              ]
+            ],
+            "d_task": [
+              -0.32644178454842177,
+              [
+                -3.1556039173014128,
+                2.5027203482045692
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs random [mmlu_optlik]": {
+            "d_retention": [
+              0.968523002421307,
+              [
+                0.42016806722688926,
+                1.5382424156103127
+              ]
+            ],
+            "d_task": [
+              -1.9586507072905306,
+              [
+                -4.896626768226341,
+                0.9793253536452653
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs random [mmlu_free]": {
+            "d_retention": [
+              0.7762427004700143,
+              [
+                0.21364477994588071,
+                1.338840620994155
+              ]
+            ],
+            "d_task": [
+              -1.9586507072905306,
+              [
+                -4.896626768226341,
+                0.9793253536452653
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs random [arc_optlik]": {
+            "d_retention": [
+              2.36013986013986,
+              [
+                0.3496503496503536,
+                4.283216783216787
+              ]
+            ],
+            "d_task": [
+              -1.9586507072905306,
+              [
+                -4.896626768226341,
+                0.9793253536452653
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_activation [mmlu_optlik]": {
+            "d_retention": [
+              0.27773821392964493,
+              [
+                -0.035607463324311084,
+                0.5982053838484591
+              ]
+            ],
+            "d_task": [
+              0.32644178454842177,
+              [
+                -1.9586507072905306,
+                2.6115342763873812
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_activation [mmlu_free]": {
+            "d_retention": [
+              0.028485970659446025,
+              [
+                -0.2991026919242259,
+                0.35607463324313215
+              ]
+            ],
+            "d_task": [
+              0.32644178454842177,
+              [
+                -1.9586507072905306,
+                2.6115342763873812
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_activation [arc_optlik]": {
+            "d_retention": [
+              0.26223776223776696,
+              [
+                -0.8741258741258733,
+                1.3986013986014072
+              ]
+            ],
+            "d_task": [
+              0.32644178454842177,
+              [
+                -1.9586507072905306,
+                2.6115342763873812
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_random [mmlu_optlik]": {
+            "d_retention": [
+              0.04272895598918325,
+              [
+                -0.14242985329725855,
+                0.22788776527560373
+              ]
+            ],
+            "d_task": [
+              0.5440696409140315,
+              [
+                -1.414581066376492,
+                2.5027203482045692
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_random [mmlu_free]": {
+            "d_retention": [
+              0.18515880928642758,
+              [
+                -0.007121492664865059,
+                0.3774391112377202
+              ]
+            ],
+            "d_task": [
+              0.5440696409140315,
+              [
+                -1.414581066376492,
+                2.5027203482045692
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_random [arc_optlik]": {
+            "d_retention": [
+              0.3496503496503536,
+              [
+                -0.26223776223776696,
+                1.0489510489510394
+              ]
+            ],
+            "d_task": [
+              0.5440696409140315,
+              [
+                -1.414581066376492,
+                2.5027203482045692
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_activation [mmlu_optlik]": {
+            "d_retention": [
+              -0.17091582395669747,
+              [
+                -0.4628970232160654,
+                0.12818686796752843
+              ]
+            ],
+            "d_task": [
+              0.5440696409140386,
+              [
+                -1.6322089227421088,
+                2.720348204570186
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_activation [mmlu_free]": {
+            "d_retention": [
+              -0.22076627261073867,
+              [
+                -0.5269904571998296,
+                0.08545791197834518
+              ]
+            ],
+            "d_task": [
+              0.5440696409140386,
+              [
+                -1.6322089227421088,
+                2.720348204570186
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_activation [arc_optlik]": {
+            "d_retention": [
+              0.3496503496503536,
+              [
+                -0.6993006993006929,
+                1.3111888111888135
+              ]
+            ],
+            "d_task": [
+              0.5440696409140386,
+              [
+                -1.6322089227421088,
+                2.720348204570186
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_random [mmlu_optlik]": {
+            "d_retention": [
+              -0.40592508189715915,
+              [
+                -0.6979062811565271,
+                -0.12106537530266337
+              ]
+            ],
+            "d_task": [
+              0.7616974972796484,
+              [
+                -1.523394994559304,
+                2.937976060935803
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_random [mmlu_free]": {
+            "d_retention": [
+              -0.06409343398375711,
+              [
+                -0.3560746332431252,
+                0.22788776527560373
+              ]
+            ],
+            "d_task": [
+              0.7616974972796484,
+              [
+                -1.523394994559304,
+                2.937976060935803
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_random [arc_optlik]": {
+            "d_retention": [
+              0.4370629370629402,
+              [
+                -0.5244755244755197,
+                1.398601398601393
+              ]
+            ],
+            "d_task": [
+              0.7616974972796484,
+              [
+                -1.523394994559304,
+                2.937976060935803
+              ]
+            ],
+            "verdict": "FAIL"
+          }
+        },
+        "stress_test_final": {
+          "task_gain": [
+            29.16213275299238,
+            [
+              25.677366702937974,
+              32.86180631120783
+            ]
+          ],
+          "mmlu_optlik_change": [
+            -2.029625409485824,
+            [
+              -2.649195271328864,
+              -1.4242985329725142
+            ]
+          ],
+          "mmlu_free_change": [
+            -2.4355504913829975,
+            [
+              -3.0408773678963144,
+              -1.8302236148696878
+            ]
+          ],
+          "arc_optlik_change": [
+            -2.0104895104895135,
+            [
+              -4.108391608391614,
+              0.08741258741258662
+            ]
+          ]
+        },
+        "format_only_loss": false
+      },
+      "s7": {
+        "points": {
+          "post_base_hard": {
+            "task": 45.91947769314472,
+            "mmlu_optlik": 49.61543939609742,
+            "mmlu_free": 46.87366472012534,
+            "arc_optlik": 57.86713286713287,
+            "kl_wiki": 0.10078106207006118,
+            "kl_code": 0.041412878387114584
+          },
+          "rank4": {
+            "task": 47.0076169749728,
+            "mmlu_optlik": 52.15069078478849,
+            "mmlu_free": 52.001139438826385,
+            "arc_optlik": 60.57692307692307,
+            "kl_wiki": 0.09366739824706433,
+            "kl_code": 0.03446297306640475
+          },
+          "activation": {
+            "task": 44.069640914036995,
+            "mmlu_optlik": 49.70801880074063,
+            "mmlu_free": 47.030337558752315,
+            "arc_optlik": 59.0034965034965,
+            "kl_wiki": 0.10227577779807297,
+            "kl_code": 0.04202135953248716
+          },
+          "sg_soft": {
+            "task": 44.50489662676823,
+            "mmlu_optlik": 49.750747756729815,
+            "mmlu_free": 47.2226178607036,
+            "arc_optlik": 57.77972027972028,
+            "kl_wiki": 0.0985727118510826,
+            "kl_code": 0.04067308785868626
+          },
+          "rank2": {
+            "task": 47.98694232861806,
+            "mmlu_optlik": 51.189289275032046,
+            "mmlu_free": 51.189289275032046,
+            "arc_optlik": 62.76223776223776,
+            "kl_wiki": 0.09563074485928405,
+            "kl_code": 0.0399887457782147
+          },
+          "sg_hard_t1000": {
+            "task": 44.72252448313384,
+            "mmlu_optlik": 49.68665432274605,
+            "mmlu_free": 47.557328015952145,
+            "arc_optlik": 58.56643356643356,
+            "kl_wiki": 0.10248835227068732,
+            "kl_code": 0.04212210271872726
+          },
+          "post_shrink_0.25": {
+            "task": 50.924918389553866,
+            "mmlu_optlik": 52.748896168636946,
+            "mmlu_free": 52.64207377866401,
+            "arc_optlik": 61.97552447552448,
+            "kl_wiki": 0.011821555769910999,
+            "kl_code": 0.004161408353669971
+          },
+          "post_activation": {
+            "task": 44.17845484221981,
+            "mmlu_optlik": 49.40179461615155,
+            "mmlu_free": 46.73835635949295,
+            "arc_optlik": 58.12937062937063,
+            "kl_wiki": 0.09971682885113885,
+            "kl_code": 0.04042823174420525
+          },
+          "rank1": {
+            "task": 45.810663764961916,
+            "mmlu_optlik": 51.716279732231875,
+            "mmlu_free": 51.388691069648196,
+            "arc_optlik": 61.53846153846154,
+            "kl_wiki": 0.07641129797580196,
+            "kl_code": 0.03404997189839681
+          },
+          "full": {
+            "task": 45.26659412404788,
+            "mmlu_optlik": 49.62256088876229,
+            "mmlu_free": 46.61016949152542,
+            "arc_optlik": 58.47902097902098,
+            "kl_wiki": 0.10402422372032614,
+            "kl_code": 0.04384272110228445
+          },
+          "lr_quarter": {
+            "task": 47.76931447225245,
+            "mmlu_optlik": 52.72753169064236,
+            "mmlu_free": 52.57085885201538,
+            "arc_optlik": 61.451048951048946,
+            "kl_wiki": 0.02444446869924957,
+            "kl_code": 0.011187732804055307
+          },
+          "post_random": {
+            "task": 44.83133841131664,
+            "mmlu_optlik": 49.51573849878935,
+            "mmlu_free": 46.52471157954707,
+            "arc_optlik": 58.65384615384615,
+            "kl_wiki": 0.10380701644747865,
+            "kl_code": 0.04374466363121481
+          },
+          "random": {
+            "task": 46.13710554951034,
+            "mmlu_optlik": 48.31220623842757,
+            "mmlu_free": 46.104543512320184,
+            "arc_optlik": 57.77972027972028,
+            "kl_wiki": 0.10251276820313697,
+            "kl_code": 0.042220785103592215
+          },
+          "post_shrink_0.75": {
+            "task": 48.5310119695321,
+            "mmlu_optlik": 51.01837345107535,
+            "mmlu_free": 49.594074918102834,
+            "arc_optlik": 60.57692307692307,
+            "kl_wiki": 0.06220560681586172,
+            "kl_code": 0.02546795688423456
+          },
+          "post_repair_hard": {
+            "task": 45.04896626768226,
+            "mmlu_optlik": 49.62256088876229,
+            "mmlu_free": 46.631533969520014,
+            "arc_optlik": 58.47902097902098,
+            "kl_wiki": 0.10394423241708793,
+            "kl_code": 0.043886031005896775
+          },
+          "sg_hard": {
+            "task": 45.26659412404788,
+            "mmlu_optlik": 49.82196268337844,
+            "mmlu_free": 48.682523857000426,
+            "arc_optlik": 58.91608391608392,
+            "kl_wiki": 0.11707027706445432,
+            "kl_code": 0.057172795136769615
+          },
+          "post_shrink_0.5": {
+            "task": 50.59847660500544,
+            "mmlu_optlik": 52.17917675544794,
+            "mmlu_free": 51.6165788349238,
+            "arc_optlik": 61.10139860139861,
+            "kl_wiki": 0.03196631669998169,
+            "kl_code": 0.01233589719323551
+          },
+          "lr_half": {
+            "task": 47.1164309031556,
+            "mmlu_optlik": 52.0153824241561,
+            "mmlu_free": 52.001139438826385,
+            "arc_optlik": 60.75174825174825,
+            "kl_wiki": 0.044761441501916625,
+            "kl_code": 0.020578995931382273
+          },
+          "base": {
+            "task": 16.866158868335145,
+            "mmlu_optlik": 52.8343540806153,
+            "mmlu_free": 53.05512035322604,
+            "arc_optlik": 63.286713286713294
+          }
+        },
+        "hmatch": {
+          "preventive:sg_hard vs lower_lr [mmlu_optlik]": {
+            "delta": 0.1994017946161506,
+            "nan_frac": 0.4714,
+            "sg_task": 45.26659412404788,
+            "family_task_range": [
+              45.26659412404788,
+              47.76931447225245
+            ],
+            "ci": [
+              -2.8944416749750763,
+              0.33548906850876214
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs lower_lr [mmlu_free]": {
+            "delta": 2.0723543654750074,
+            "nan_frac": 0.4714,
+            "sg_task": 45.26659412404788,
+            "family_task_range": [
+              45.26659412404788,
+              47.76931447225245
+            ],
+            "ci": [
+              -3.890242537693039,
+              2.1720552627830756
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs lower_lr [arc_optlik]": {
+            "delta": 0.4370629370629402,
+            "nan_frac": 0.4714,
+            "sg_task": 45.26659412404788,
+            "family_task_range": [
+              45.26659412404788,
+              47.76931447225245
+            ],
+            "ci": [
+              -3.32167832167832,
+              1.2950969485060426
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs smaller_adapter [mmlu_optlik]": {
+            "delta": 0.1994017946161506,
+            "nan_frac": 0.3574,
+            "sg_task": 45.26659412404788,
+            "family_task_range": [
+              45.26659412404788,
+              47.98694232861806
+            ],
+            "ci": [
+              -2.535456816364097,
+              0.3140578265204459
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs smaller_adapter [mmlu_free]": {
+            "delta": 2.0723543654750074,
+            "nan_frac": 0.3574,
+            "sg_task": 45.26659412404788,
+            "family_task_range": [
+              45.26659412404788,
+              47.98694232861806
+            ],
+            "ci": [
+              -3.4825670048677564,
+              2.1222048141290415
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs smaller_adapter [arc_optlik]": {
+            "delta": 0.4370629370629402,
+            "nan_frac": 0.3574,
+            "sg_task": 45.26659412404788,
+            "family_task_range": [
+              45.26659412404788,
+              47.98694232861806
+            ],
+            "ci": [
+              -4.351704259792503,
+              1.1191933066933064
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs lower_lr [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.6136,
+            "sg_task": 44.72252448313384,
+            "family_task_range": [
+              45.26659412404788,
+              47.76931447225245
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs lower_lr [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.6136,
+            "sg_task": 44.72252448313384,
+            "family_task_range": [
+              45.26659412404788,
+              47.76931447225245
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs lower_lr [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.6136,
+            "sg_task": 44.72252448313384,
+            "family_task_range": [
+              45.26659412404788,
+              47.76931447225245
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs smaller_adapter [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.5138,
+            "sg_task": 44.72252448313384,
+            "family_task_range": [
+              45.26659412404788,
+              47.98694232861806
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs smaller_adapter [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.5138,
+            "sg_task": 44.72252448313384,
+            "family_task_range": [
+              45.26659412404788,
+              47.98694232861806
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs smaller_adapter [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.5138,
+            "sg_task": 44.72252448313384,
+            "family_task_range": [
+              45.26659412404788,
+              47.98694232861806
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_soft vs lower_lr [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.6741,
+            "sg_task": 44.50489662676823,
+            "family_task_range": [
+              45.26659412404788,
+              47.76931447225245
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_soft vs lower_lr [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.6741,
+            "sg_task": 44.50489662676823,
+            "family_task_range": [
+              45.26659412404788,
+              47.76931447225245
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_soft vs lower_lr [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.6741,
+            "sg_task": 44.50489662676823,
+            "family_task_range": [
+              45.26659412404788,
+              47.76931447225245
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_soft vs smaller_adapter [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.579,
+            "sg_task": 44.50489662676823,
+            "family_task_range": [
+              45.26659412404788,
+              47.98694232861806
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_soft vs smaller_adapter [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.579,
+            "sg_task": 44.50489662676823,
+            "family_task_range": [
+              45.26659412404788,
+              47.98694232861806
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_soft vs smaller_adapter [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.579,
+            "sg_task": 44.50489662676823,
+            "family_task_range": [
+              45.26659412404788,
+              47.98694232861806
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "posthoc:post_repair_hard vs shrink [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.6338,
+            "sg_task": 45.04896626768226,
+            "family_task_range": [
+              45.26659412404788,
+              50.924918389553866
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "posthoc:post_repair_hard vs shrink [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.6338,
+            "sg_task": 45.04896626768226,
+            "family_task_range": [
+              45.26659412404788,
+              50.924918389553866
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "posthoc:post_repair_hard vs shrink [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.6338,
+            "sg_task": 45.04896626768226,
+            "family_task_range": [
+              45.26659412404788,
+              50.924918389553866
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "posthoc:post_base_hard vs shrink [mmlu_optlik]": {
+            "delta": -0.2862840051274773,
+            "nan_frac": 0.2419,
+            "sg_task": 45.91947769314472,
+            "family_task_range": [
+              45.26659412404788,
+              50.924918389553866
+            ],
+            "ci": [
+              -1.621261665184516,
+              0.05697194131890271
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs shrink [mmlu_free]": {
+            "delta": -0.33328585671556255,
+            "nan_frac": 0.2419,
+            "sg_task": 45.91947769314472,
+            "family_task_range": [
+              45.26659412404788,
+              50.924918389553866
+            ],
+            "ci": [
+              -3.0208077067498813,
+              0.30622418458909095
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs shrink [arc_optlik]": {
+            "delta": -1.0314685314685335,
+            "nan_frac": 0.2419,
+            "sg_task": 45.91947769314472,
+            "family_task_range": [
+              45.26659412404788,
+              50.924918389553866
+            ],
+            "ci": [
+              -2.9595404595404524,
+              -0.17482517482518034
+            ],
+            "verdict": "FAIL"
+          }
+        },
+        "point_baselines": {
+          "preventive:sg_hard vs activation [mmlu_optlik]": {
+            "d_retention": [
+              0.11394388263780542,
+              [
+                -0.38473864121920637,
+                0.6124483691781819
+              ]
+            ],
+            "d_task": [
+              1.1969532100108822,
+              [
+                -1.523394994559304,
+                3.9200217627856055
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs activation [mmlu_free]": {
+            "d_retention": [
+              1.652186298248111,
+              [
+                1.1608033043725996,
+                2.1506907847884946
+              ]
+            ],
+            "d_task": [
+              1.1969532100108822,
+              [
+                -1.523394994559304,
+                3.9200217627856055
+              ]
+            ],
+            "verdict": "PASS"
+          },
+          "preventive:sg_hard vs activation [arc_optlik]": {
+            "d_retention": [
+              -0.08741258741257951,
+              [
+                -1.7482517482517466,
+                1.5734265734265733
+              ]
+            ],
+            "d_task": [
+              1.1969532100108822,
+              [
+                -1.523394994559304,
+                3.9200217627856055
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs random [mmlu_optlik]": {
+            "d_retention": [
+              1.5097564449508667,
+              [
+                1.018373451075341,
+                2.0153824241561082
+              ]
+            ],
+            "d_task": [
+              -0.8705114254624604,
+              [
+                -3.917301414581061,
+                2.1762785636561475
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs random [mmlu_free]": {
+            "d_retention": [
+              2.577980344680242,
+              [
+                2.0723543654750074,
+                3.0836063238854905
+              ]
+            ],
+            "d_task": [
+              -0.8705114254624604,
+              [
+                -3.917301414581061,
+                2.1762785636561475
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs random [arc_optlik]": {
+            "d_retention": [
+              1.1363636363636402,
+              [
+                -0.6993006993007,
+                2.9720279720279663
+              ]
+            ],
+            "d_task": [
+              -0.8705114254624604,
+              [
+                -3.917301414581061,
+                2.1762785636561475
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs activation [mmlu_optlik]": {
+            "d_retention": [
+              -0.021364477994580966,
+              [
+                -0.5056259792052415,
+                0.4628970232160654
+              ]
+            ],
+            "d_task": [
+              0.6528835690968435,
+              [
+                -2.1762785636561546,
+                3.4820457018498345
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs activation [mmlu_free]": {
+            "d_retention": [
+              0.5269904571998296,
+              [
+                0.06409343398376421,
+                1.004130465745618
+              ]
+            ],
+            "d_task": [
+              0.6528835690968435,
+              [
+                -2.1762785636561546,
+                3.4820457018498345
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs activation [arc_optlik]": {
+            "d_retention": [
+              -0.4370629370629402,
+              [
+                -1.8356643356643332,
+                0.961538461538467
+              ]
+            ],
+            "d_task": [
+              0.6528835690968435,
+              [
+                -2.1762785636561546,
+                3.4820457018498345
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs random [mmlu_optlik]": {
+            "d_retention": [
+              1.3744480843184803,
+              [
+                0.8617006124483737,
+                1.8800740635237219
+              ]
+            ],
+            "d_task": [
+              -1.414581066376499,
+              [
+                -4.352557127312302,
+                1.523394994559304
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs random [mmlu_free]": {
+            "d_retention": [
+              1.4527845036319604,
+              [
+                0.9471585244267189,
+                1.951288990172337
+              ]
+            ],
+            "d_task": [
+              -1.414581066376499,
+              [
+                -4.352557127312302,
+                1.523394994559304
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs random [arc_optlik]": {
+            "d_retention": [
+              0.7867132867132796,
+              [
+                -0.8741258741258733,
+                2.4475524475524395
+              ]
+            ],
+            "d_task": [
+              -1.414581066376499,
+              [
+                -4.352557127312302,
+                1.523394994559304
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs activation [mmlu_optlik]": {
+            "d_retention": [
+              0.04272895598918325,
+              [
+                -0.4344110525566194,
+                0.5198689645349577
+              ]
+            ],
+            "d_task": [
+              0.43525571273123376,
+              [
+                -2.2850924918389595,
+                3.1556039173014128
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs activation [mmlu_free]": {
+            "d_retention": [
+              0.19228030195128554,
+              [
+                -0.25637373593504975,
+                0.662298817832216
+              ]
+            ],
+            "d_task": [
+              0.43525571273123376,
+              [
+                -2.2850924918389595,
+                3.1556039173014128
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs activation [arc_optlik]": {
+            "d_retention": [
+              -1.2237762237762198,
+              [
+                -2.62237762237762,
+                0.17482517482516613
+              ]
+            ],
+            "d_task": [
+              0.43525571273123376,
+              [
+                -2.2850924918389595,
+                3.1556039173014128
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs random [mmlu_optlik]": {
+            "d_retention": [
+              1.4385415183022445,
+              [
+                0.9044295684375427,
+                1.965531975502067
+              ]
+            ],
+            "d_task": [
+              -1.6322089227421088,
+              [
+                -4.461371055495107,
+                1.305767138193687
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs random [mmlu_free]": {
+            "d_retention": [
+              1.1180743483834163,
+              [
+                0.5982053838484518,
+                1.637943312918381
+              ]
+            ],
+            "d_task": [
+              -1.6322089227421088,
+              [
+                -4.461371055495107,
+                1.305767138193687
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs random [arc_optlik]": {
+            "d_retention": [
+              0.0,
+              [
+                -1.5734265734265733,
+                1.5734265734265733
+              ]
+            ],
+            "d_task": [
+              -1.6322089227421088,
+              [
+                -4.461371055495107,
+                1.305767138193687
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_activation [mmlu_optlik]": {
+            "d_retention": [
+              0.22076627261073867,
+              [
+                -0.07833641931348723,
+                0.5127474718700997
+              ]
+            ],
+            "d_task": [
+              0.8705114254624533,
+              [
+                -1.414581066376492,
+                3.1556039173014128
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_activation [mmlu_free]": {
+            "d_retention": [
+              -0.10682238997293325,
+              [
+                -0.4344110525566123,
+                0.2136447799458736
+              ]
+            ],
+            "d_task": [
+              0.8705114254624533,
+              [
+                -1.414581066376492,
+                3.1556039173014128
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_activation [arc_optlik]": {
+            "d_retention": [
+              0.3496503496503536,
+              [
+                -0.6118881118881205,
+                1.3111888111888135
+              ]
+            ],
+            "d_task": [
+              0.8705114254624533,
+              [
+                -1.414581066376492,
+                3.1556039173014128
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_random [mmlu_optlik]": {
+            "d_retention": [
+              0.10682238997294036,
+              [
+                -0.056971941318899155,
+                0.27061672126477987
+              ]
+            ],
+            "d_task": [
+              0.21762785636561688,
+              [
+                -1.523394994559304,
+                1.9586507072905377
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_random [mmlu_free]": {
+            "d_retention": [
+              0.10682238997294036,
+              [
+                -0.08545791197834518,
+                0.29215923657598664
+              ]
+            ],
+            "d_task": [
+              0.21762785636561688,
+              [
+                -1.523394994559304,
+                1.9586507072905377
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_random [arc_optlik]": {
+            "d_retention": [
+              -0.17482517482517324,
+              [
+                -0.6118881118881134,
+                0.26223776223775985
+              ]
+            ],
+            "d_task": [
+              0.21762785636561688,
+              [
+                -1.523394994559304,
+                1.9586507072905377
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_activation [mmlu_optlik]": {
+            "d_retention": [
+              0.2136447799458736,
+              [
+                -0.07121492664862927,
+                0.4985044865403765
+              ]
+            ],
+            "d_task": [
+              1.7410228509249137,
+              [
+                -0.43525571273122665,
+                3.9173014145810683
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_activation [mmlu_free]": {
+            "d_retention": [
+              0.1353083606323935,
+              [
+                -0.17091582395670457,
+                0.4415325452214704
+              ]
+            ],
+            "d_task": [
+              1.7410228509249137,
+              [
+                -0.43525571273122665,
+                3.9173014145810683
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_activation [arc_optlik]": {
+            "d_retention": [
+              -0.26223776223775985,
+              [
+                -1.0489510489510536,
+                0.5244755244755197
+              ]
+            ],
+            "d_task": [
+              1.7410228509249137,
+              [
+                -0.43525571273122665,
+                3.9173014145810683
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_random [mmlu_optlik]": {
+            "d_retention": [
+              0.0997008973080753,
+              [
+                -0.14242985329725144,
+                0.34183164791340914
+              ]
+            ],
+            "d_task": [
+              1.0881392818280773,
+              [
+                -0.9793253536452653,
+                3.1556039173014128
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_random [mmlu_free]": {
+            "d_retention": [
+              0.3489531405782671,
+              [
+                0.08545791197835229,
+                0.6053268765133168
+              ]
+            ],
+            "d_task": [
+              1.0881392818280773,
+              [
+                -0.9793253536452653,
+                3.1556039173014128
+              ]
+            ],
+            "verdict": "PASS"
+          },
+          "posthoc:post_base_hard vs post_random [arc_optlik]": {
+            "d_retention": [
+              -0.7867132867132867,
+              [
+                -1.5734265734265733,
+                -0.08741258741257951
+              ]
+            ],
+            "d_task": [
+              1.0881392818280773,
+              [
+                -0.9793253536452653,
+                3.1556039173014128
+              ]
+            ],
+            "verdict": "FAIL"
+          }
+        },
+        "stress_test_final": {
+          "task_gain": [
+            28.400435255712733,
+            [
+              24.918389553862895,
+              31.88248095756257
+            ]
+          ],
+          "mmlu_optlik_change": [
+            -3.211793191853012,
+            [
+              -3.931063951004127,
+              -2.4854009400370316
+            ]
+          ],
+          "mmlu_free_change": [
+            -6.444950861700619,
+            [
+              -7.142857142857146,
+              -5.747044580544085
+            ]
+          ],
+          "arc_optlik_change": [
+            -4.807692307692314,
+            [
+              -7.080419580419587,
+              -2.5349650349650332
+            ]
+          ]
+        },
+        "format_only_loss": false
+      },
+      "s13": {
+        "points": {
+          "post_base_hard": {
+            "task": 45.810663764961916,
+            "mmlu_optlik": 50.98276598775103,
+            "mmlu_free": 50.96140150975644,
+            "arc_optlik": 59.527972027972034,
+            "kl_wiki": 0.11040102313546574,
+            "kl_code": 0.05014033785053328
+          },
+          "rank4": {
+            "task": 46.46354733405876,
+            "mmlu_optlik": 49.152542372881356,
+            "mmlu_free": 49.72938327873522,
+            "arc_optlik": 59.17832167832168,
+            "kl_wiki": 0.09666640010534548,
+            "kl_code": 0.03720736550349815
+          },
+          "activation": {
+            "task": 44.17845484221981,
+            "mmlu_optlik": 50.61956986184304,
+            "mmlu_free": 49.60831790343256,
+            "arc_optlik": 58.47902097902098,
+            "kl_wiki": 0.1062679641387042,
+            "kl_code": 0.04618422517589494
+          },
+          "sg_soft": {
+            "task": 46.681175190424376,
+            "mmlu_optlik": 51.032616436405064,
+            "mmlu_free": 50.61956986184304,
+            "arc_optlik": 58.828671328671334,
+            "kl_wiki": 0.10208583579343908,
+            "kl_code": 0.04373328522139905
+          },
+          "rank2": {
+            "task": 48.42219804134929,
+            "mmlu_optlik": 50.96140150975644,
+            "mmlu_free": 49.07420595356787,
+            "arc_optlik": 58.65384615384615,
+            "kl_wiki": 0.0872772501964195,
+            "kl_code": 0.03680883669385723
+          },
+          "sg_hard_t1000": {
+            "task": 45.701849836779104,
+            "mmlu_optlik": 50.66942031049708,
+            "mmlu_free": 50.38456060390257,
+            "arc_optlik": 58.04195804195804,
+            "kl_wiki": 0.10683176236994127,
+            "kl_code": 0.04426431609135048
+          },
+          "post_shrink_0.25": {
+            "task": 51.5778019586507,
+            "mmlu_optlik": 52.3572140720695,
+            "mmlu_free": 52.68480273465318,
+            "arc_optlik": 63.1993006993007,
+            "kl_wiki": 0.012141952970448662,
+            "kl_code": 0.004384330557841881
+          },
+          "post_activation": {
+            "task": 46.028291621327526,
+            "mmlu_optlik": 50.662298817832216,
+            "mmlu_free": 50.847457627118644,
+            "arc_optlik": 59.527972027972034,
+            "kl_wiki": 0.10926230561499502,
+            "kl_code": 0.04965288685817344
+          },
+          "rank1": {
+            "task": 48.09575625680087,
+            "mmlu_optlik": 52.28599914542088,
+            "mmlu_free": 52.07235436547501,
+            "arc_optlik": 60.13986013986013,
+            "kl_wiki": 0.0739290527268952,
+            "kl_code": 0.029467457649754544
+          },
+          "full": {
+            "task": 45.91947769314472,
+            "mmlu_optlik": 51.082466885059105,
+            "mmlu_free": 51.11095285571856,
+            "arc_optlik": 60.22727272727273,
+            "kl_wiki": 0.11273076160281312,
+            "kl_code": 0.05122887597364538
+          },
+          "lr_quarter": {
+            "task": 49.51033732317737,
+            "mmlu_optlik": 52.36433556473437,
+            "mmlu_free": 52.32872810141006,
+            "arc_optlik": 61.62587412587413,
+            "kl_wiki": 0.023099570998958513,
+            "kl_code": 0.011276545302540648
+          },
+          "post_random": {
+            "task": 45.04896626768226,
+            "mmlu_optlik": 51.096709870388835,
+            "mmlu_free": 51.15368181170773,
+            "arc_optlik": 59.7027972027972,
+            "kl_wiki": 0.11283899148305257,
+            "kl_code": 0.05113823296977024
+          },
+          "random": {
+            "task": 44.72252448313384,
+            "mmlu_optlik": 50.427289559891754,
+            "mmlu_free": 49.337701182167784,
+            "arc_optlik": 59.87762237762237,
+            "kl_wiki": 0.11115919281454648,
+            "kl_code": 0.0473870459724875
+          },
+          "post_shrink_0.75": {
+            "task": 48.63982589771491,
+            "mmlu_optlik": 51.69491525423729,
+            "mmlu_free": 51.937046004842614,
+            "arc_optlik": 61.01398601398601,
+            "kl_wiki": 0.06735311606351067,
+            "kl_code": 0.031008185241736617
+          },
+          "post_repair_hard": {
+            "task": 46.78998911860718,
+            "mmlu_optlik": 51.07534539239425,
+            "mmlu_free": 51.06822389972938,
+            "arc_optlik": 59.87762237762237,
+            "kl_wiki": 0.10136349902433507,
+            "kl_code": 0.0403783895221411
+          },
+          "sg_hard": {
+            "task": 45.5930359085963,
+            "mmlu_optlik": 49.992878507335135,
+            "mmlu_free": 49.643925366756875,
+            "arc_optlik": 59.79020979020979,
+            "kl_wiki": 0.10970546825259339,
+            "kl_code": 0.04652257257816838
+          },
+          "lr_half": {
+            "task": 47.76931447225245,
+            "mmlu_optlik": 52.10796182879932,
+            "mmlu_free": 52.001139438826385,
+            "arc_optlik": 60.40209790209791,
+            "kl_wiki": 0.040675697256537045,
+            "kl_code": 0.017326787172579298
+          },
+          "base": {
+            "task": 16.866158868335145,
+            "mmlu_optlik": 52.8343540806153,
+            "mmlu_free": 53.05512035322604,
+            "arc_optlik": 63.286713286713294
+          }
+        },
+        "hmatch": {
+          "preventive:sg_hard vs lower_lr [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.5594,
+            "sg_task": 45.5930359085963,
+            "family_task_range": [
+              45.91947769314472,
+              49.51033732317737
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard vs lower_lr [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.5594,
+            "sg_task": 45.5930359085963,
+            "family_task_range": [
+              45.91947769314472,
+              49.51033732317737
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard vs lower_lr [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.5594,
+            "sg_task": 45.5930359085963,
+            "family_task_range": [
+              45.91947769314472,
+              49.51033732317737
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard vs smaller_adapter [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.4792,
+            "sg_task": 45.5930359085963,
+            "family_task_range": [
+              45.91947769314472,
+              48.42219804134929
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard vs smaller_adapter [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.4792,
+            "sg_task": 45.5930359085963,
+            "family_task_range": [
+              45.91947769314472,
+              48.42219804134929
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard vs smaller_adapter [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.4792,
+            "sg_task": 45.5930359085963,
+            "family_task_range": [
+              45.91947769314472,
+              48.42219804134929
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs lower_lr [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.5288,
+            "sg_task": 45.701849836779104,
+            "family_task_range": [
+              45.91947769314472,
+              49.51033732317737
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs lower_lr [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.5288,
+            "sg_task": 45.701849836779104,
+            "family_task_range": [
+              45.91947769314472,
+              49.51033732317737
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs lower_lr [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.5288,
+            "sg_task": 45.701849836779104,
+            "family_task_range": [
+              45.91947769314472,
+              49.51033732317737
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs smaller_adapter [mmlu_optlik]": {
+            "delta": null,
+            "nan_frac": 0.4493,
+            "sg_task": 45.701849836779104,
+            "family_task_range": [
+              45.91947769314472,
+              48.42219804134929
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs smaller_adapter [mmlu_free]": {
+            "delta": null,
+            "nan_frac": 0.4493,
+            "sg_task": 45.701849836779104,
+            "family_task_range": [
+              45.91947769314472,
+              48.42219804134929
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_hard_t1000 vs smaller_adapter [arc_optlik]": {
+            "delta": null,
+            "nan_frac": 0.4493,
+            "sg_task": 45.701849836779104,
+            "family_task_range": [
+              45.91947769314472,
+              48.42219804134929
+            ],
+            "verdict": "UNINFORMATIVE (SG task accuracy outside family range)"
+          },
+          "preventive:sg_soft vs lower_lr [mmlu_optlik]": {
+            "delta": -0.47211307254707435,
+            "nan_frac": 0.3033,
+            "sg_task": 46.681175190424376,
+            "family_task_range": [
+              45.91947769314472,
+              49.51033732317737
+            ],
+            "ci": [
+              -1.5485907883714485,
+              0.1508572496795337
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs lower_lr [mmlu_free]": {
+            "delta": -0.8579304104493346,
+            "nan_frac": 0.3033,
+            "sg_task": 46.681175190424376,
+            "family_task_range": [
+              45.91947769314472,
+              49.51033732317737
+            ],
+            "ci": [
+              -1.9151474148981549,
+              -0.26051976036700003
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs lower_lr [arc_optlik]": {
+            "delta": -1.470588235294116,
+            "nan_frac": 0.3033,
+            "sg_task": 46.681175190424376,
+            "family_task_range": [
+              45.91947769314472,
+              49.51033732317737
+            ],
+            "ci": [
+              -3.6518311234220318,
+              0.18456543456542726
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs smaller_adapter [mmlu_optlik]": {
+            "delta": 1.4622798271850996,
+            "nan_frac": 0.2673,
+            "sg_task": 46.681175190424376,
+            "family_task_range": [
+              45.91947769314472,
+              48.42219804134929
+            ],
+            "ci": [
+              -1.34565690683053,
+              2.043457539469503
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs smaller_adapter [mmlu_free]": {
+            "delta": 0.5777904382091776,
+            "nan_frac": 0.2673,
+            "sg_task": 46.681175190424376,
+            "family_task_range": [
+              45.91947769314472,
+              48.42219804134929
+            ],
+            "ci": [
+              -1.5104648460633139,
+              1.63082182025353
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs smaller_adapter [arc_optlik]": {
+            "delta": -0.4778554778554778,
+            "nan_frac": 0.2673,
+            "sg_task": 46.681175190424376,
+            "family_task_range": [
+              45.91947769314472,
+              48.42219804134929
+            ],
+            "ci": [
+              -2.8274171480693244,
+              1.4727772227772162
+            ],
+            "verdict": "FAIL"
+          }
+        },
+        "point_baselines": {
+          "preventive:sg_hard vs activation [mmlu_optlik]": {
+            "d_retention": [
+              -0.6266913545079049,
+              [
+                -1.1323173337131394,
+                -0.1353083606323935
+              ]
+            ],
+            "d_task": [
+              1.414581066376492,
+              [
+                -1.3084874863982616,
+                4.24374319912949
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs activation [mmlu_free]": {
+            "d_retention": [
+              0.03560746332431819,
+              [
+                -0.4628970232160654,
+                0.5483549351944106
+              ]
+            ],
+            "d_task": [
+              1.414581066376492,
+              [
+                -1.3084874863982616,
+                4.24374319912949
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs activation [arc_optlik]": {
+            "d_retention": [
+              1.3111888111888135,
+              [
+                -0.4370629370629402,
+                3.1468531468531467
+              ]
+            ],
+            "d_task": [
+              1.414581066376492,
+              [
+                -1.3084874863982616,
+                4.24374319912949
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs random [mmlu_optlik]": {
+            "d_retention": [
+              -0.4344110525566194,
+              [
+                -0.9685230024213141,
+                0.10682238997293325
+              ]
+            ],
+            "d_task": [
+              0.8705114254624604,
+              [
+                -2.1762785636561475,
+                3.8084874863982563
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs random [mmlu_free]": {
+            "d_retention": [
+              0.30622418458909095,
+              [
+                -0.29198119925936084,
+                0.9044295684375427
+              ]
+            ],
+            "d_task": [
+              0.8705114254624604,
+              [
+                -2.1762785636561475,
+                3.8084874863982563
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard vs random [arc_optlik]": {
+            "d_retention": [
+              -0.08741258741257951,
+              [
+                -1.923076923076927,
+                1.7482517482517466
+              ]
+            ],
+            "d_task": [
+              0.8705114254624604,
+              [
+                -2.1762785636561475,
+                3.8084874863982563
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs activation [mmlu_optlik]": {
+            "d_retention": [
+              0.0498504486540412,
+              [
+                -0.4771400085457955,
+                0.5625979205241478
+              ]
+            ],
+            "d_task": [
+              1.5233949945592968,
+              [
+                -1.1969532100108822,
+                4.352557127312295
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs activation [mmlu_free]": {
+            "d_retention": [
+              0.7762427004700143,
+              [
+                0.2492522432701847,
+                1.317476142999567
+              ]
+            ],
+            "d_task": [
+              1.5233949945592968,
+              [
+                -1.1969532100108822,
+                4.352557127312295
+              ]
+            ],
+            "verdict": "PASS"
+          },
+          "preventive:sg_hard_t1000 vs activation [arc_optlik]": {
+            "d_retention": [
+              -0.4370629370629402,
+              [
+                -2.2727272727272805,
+                1.3986013986014072
+              ]
+            ],
+            "d_task": [
+              1.5233949945592968,
+              [
+                -1.1969532100108822,
+                4.352557127312295
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs random [mmlu_optlik]": {
+            "d_retention": [
+              0.24213075060532674,
+              [
+                -0.3133456772539491,
+                0.7904856857997515
+              ]
+            ],
+            "d_task": [
+              0.9793253536452653,
+              [
+                -2.0674646354733355,
+                3.9173014145810683
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs random [mmlu_free]": {
+            "d_retention": [
+              1.046859421734787,
+              [
+                0.4344110525566194,
+                1.6664292835778343
+              ]
+            ],
+            "d_task": [
+              0.9793253536452653,
+              [
+                -2.0674646354733355,
+                3.9173014145810683
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_hard_t1000 vs random [arc_optlik]": {
+            "d_retention": [
+              -1.8356643356643332,
+              [
+                -3.75874125874126,
+                0.17482517482516613
+              ]
+            ],
+            "d_task": [
+              0.9793253536452653,
+              [
+                -2.0674646354733355,
+                3.9173014145810683
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs activation [mmlu_optlik]": {
+            "d_retention": [
+              0.4130465745620242,
+              [
+                -0.09257940464321734,
+                0.9329155390969888
+              ]
+            ],
+            "d_task": [
+              2.5027203482045692,
+              [
+                -0.43525571273123376,
+                5.54951033732317
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs activation [mmlu_free]": {
+            "d_retention": [
+              1.011251958410483,
+              [
+                0.4842615012106535,
+                1.5311209229454548
+              ]
+            ],
+            "d_task": [
+              2.5027203482045692,
+              [
+                -0.43525571273123376,
+                5.54951033732317
+              ]
+            ],
+            "verdict": "PASS"
+          },
+          "preventive:sg_soft vs activation [arc_optlik]": {
+            "d_retention": [
+              0.3496503496503536,
+              [
+                -1.3986013986014,
+                2.0979020979021
+              ]
+            ],
+            "d_task": [
+              2.5027203482045692,
+              [
+                -0.43525571273123376,
+                5.54951033732317
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "preventive:sg_soft vs random [mmlu_optlik]": {
+            "d_retention": [
+              0.6053268765133097,
+              [
+                0.07833641931348723,
+                1.1251958410482885
+              ]
+            ],
+            "d_task": [
+              1.9586507072905377,
+              [
+                -0.9793253536452653,
+                4.896626768226334
+              ]
+            ],
+            "verdict": "PASS"
+          },
+          "preventive:sg_soft vs random [mmlu_free]": {
+            "d_retention": [
+              1.2818686796752559,
+              [
+                0.6979062811565342,
+                1.8658310781939917
+              ]
+            ],
+            "d_task": [
+              1.9586507072905377,
+              [
+                -0.9793253536452653,
+                4.896626768226334
+              ]
+            ],
+            "verdict": "PASS"
+          },
+          "preventive:sg_soft vs random [arc_optlik]": {
+            "d_retention": [
+              -1.0489510489510394,
+              [
+                -2.7972027972028,
+                0.6993006993007
+              ]
+            ],
+            "d_task": [
+              1.9586507072905377,
+              [
+                -0.9793253536452653,
+                4.896626768226334
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_activation [mmlu_optlik]": {
+            "d_retention": [
+              0.4130465745620313,
+              [
+                0.07833641931349433,
+                0.7406352371457032
+              ]
+            ],
+            "d_task": [
+              0.7616974972796555,
+              [
+                -1.523394994559304,
+                3.15560391730142
+              ]
+            ],
+            "verdict": "PASS"
+          },
+          "posthoc:post_repair_hard vs post_activation [mmlu_free]": {
+            "d_retention": [
+              0.22076627261073867,
+              [
+                -0.11394388263779831,
+                0.5483549351944037
+              ]
+            ],
+            "d_task": [
+              0.7616974972796555,
+              [
+                -1.523394994559304,
+                3.15560391730142
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_activation [arc_optlik]": {
+            "d_retention": [
+              0.34965034965033936,
+              [
+                -0.6993006993007,
+                1.398601398601393
+              ]
+            ],
+            "d_task": [
+              0.7616974972796555,
+              [
+                -1.523394994559304,
+                3.15560391730142
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_random [mmlu_optlik]": {
+            "d_retention": [
+              -0.02136447799458807,
+              [
+                -0.24925224327017775,
+                0.1994017946161648
+              ]
+            ],
+            "d_task": [
+              1.7410228509249208,
+              [
+                -0.10881392818280489,
+                3.5908596300326465
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_random [mmlu_free]": {
+            "d_retention": [
+              -0.08545791197834518,
+              [
+                -0.313345677253956,
+                0.1495513459621094
+              ]
+            ],
+            "d_task": [
+              1.7410228509249208,
+              [
+                -0.10881392818280489,
+                3.5908596300326465
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_repair_hard vs post_random [arc_optlik]": {
+            "d_retention": [
+              0.17482517482517324,
+              [
+                -0.4370629370629331,
+                0.7867132867132938
+              ]
+            ],
+            "d_task": [
+              1.7410228509249208,
+              [
+                -0.10881392818280489,
+                3.5908596300326465
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_activation [mmlu_optlik]": {
+            "d_retention": [
+              0.32046716991881397,
+              [
+                -0.007121492664850848,
+                0.6409343398376279
+              ]
+            ],
+            "d_task": [
+              -0.21762785636560977,
+              [
+                -2.5027203482045692,
+                2.0674646354733426
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_activation [mmlu_free]": {
+            "d_retention": [
+              0.11394388263779831,
+              [
+                -0.22076627261073867,
+                0.4344110525566194
+              ]
+            ],
+            "d_task": [
+              -0.21762785636560977,
+              [
+                -2.5027203482045692,
+                2.0674646354733426
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_activation [arc_optlik]": {
+            "d_retention": [
+              0.0,
+              [
+                -1.0489510489510536,
+                1.0489510489510536
+              ]
+            ],
+            "d_task": [
+              -0.21762785636560977,
+              [
+                -2.5027203482045692,
+                2.0674646354733426
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_random [mmlu_optlik]": {
+            "d_retention": [
+              -0.11394388263780542,
+              [
+                -0.3988035892322941,
+                0.1637943312918324
+              ]
+            ],
+            "d_task": [
+              0.7616974972796555,
+              [
+                -1.0881392818280702,
+                2.5027203482045763
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_random [mmlu_free]": {
+            "d_retention": [
+              -0.19228030195128554,
+              [
+                -0.49138299387551143,
+                0.0997008973080753
+              ]
+            ],
+            "d_task": [
+              0.7616974972796555,
+              [
+                -1.0881392818280702,
+                2.5027203482045763
+              ]
+            ],
+            "verdict": "FAIL"
+          },
+          "posthoc:post_base_hard vs post_random [arc_optlik]": {
+            "d_retention": [
+              -0.17482517482516613,
+              [
+                -1.1363636363636331,
+                0.7867132867132867
+              ]
+            ],
+            "d_task": [
+              0.7616974972796555,
+              [
+                -1.0881392818280702,
+                2.5027203482045763
+              ]
+            ],
+            "verdict": "FAIL"
+          }
+        },
+        "stress_test_final": {
+          "task_gain": [
+            29.053318824809576,
+            [
+              25.571273122959738,
+              32.535364526659414
+            ]
+          ],
+          "mmlu_optlik_change": [
+            -1.7518871955561934,
+            [
+              -2.3858780800455843,
+              -1.1251958410482814
+            ]
+          ],
+          "mmlu_free_change": [
+            -1.944167497507479,
+            [
+              -2.570858852015391,
+              -1.303233157669844
+            ]
+          ],
+          "arc_optlik_change": [
+            -3.059440559440567,
+            [
+              -5.15734265734266,
+              -0.9615384615384599
+            ]
+          ]
+        },
+        "format_only_loss": false
+      }
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "_comment": "README section 3, experiments E2-E4 (replaces the recipe-regime phase; that config is kept as experiments_regime_recipe.json for E6). Our regime: lr 1e-4, 32 prompts x16, alpha as listed, 30 steps, 4 GPUs. Every run logs per-step routing load from vLLM's rollout routes to exports/route_stats/ (no router replay; see SkyRL skyrl/train/utils/route_stats.py).",
+  "phases": [
+    {
+      "name": "e2_routing",
+      "jobs": [
+        {
+          "name": "e2_perexp_r48n_a32_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "per_expert_norm",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true"
+        },
+        {
+          "name": "e2_shared_r768_a32_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 768,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true"
+        }
+      ]
+    },
+    {
+      "name": "e3_shared_scale",
+      "jobs": [
+        {
+          "name": "e3_shared_r768_a128_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 768,
+          "lr": 0.0001,
+          "alpha": 128,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true"
+        },
+        {
+          "name": "e3_shared_r768_a256_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 768,
+          "lr": 0.0001,
+          "alpha": 256,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true"
+        }
+      ]
+    },
+    {
+      "name": "e4_rank_tying",
+      "jobs": [
+        {
+          "name": "e4_shared_r48_a32_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true"
+        },
+        {
+          "name": "e4_perexp_r48_a32_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "per_expert",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true"
+        },
+        {
+          "name": "e4_shared_r48_a32_s7",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 7,
+          "ngpus": 4,
+          "steps": 30,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true"
+        },
+        {
+          "name": "e4_perexp_r48_a32_s7",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "per_expert",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 7,
+          "ngpus": 4,
+          "steps": 30,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true"
+        }
+      ]
+    }
+  ]
+}

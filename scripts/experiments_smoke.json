@@ -1,0 +1,28 @@
+{
+  "_comment": "Smoke test for the pinned scheduler at 4 GPUs: private local Ray, route stats + adapter snapshots every step. per_expert r48 (~1.9B adapter params) is the heaviest E4 arm.",
+  "phases": [
+    {
+      "name": "smoke",
+      "jobs": [
+        {
+          "name": "smoke_perexp_r48_4g",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "per_expert",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 3,
+          "eval_interval": 0,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "1",
+            "PROJECT": "moe_lora_smoke",
+            "WANDB_MODE": "offline"
+          }
+        }
+      ]
+    }
+  ]
+}

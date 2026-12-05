@@ -1,0 +1,14 @@
+[sg_profile] loading allenai/OLMoE-1B-7B-0125 on ['cuda:0']
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   8%|▊         | 15/179 [00:00<00:01, 82.09it/s]Loading weights:  21%|██        | 37/179 [00:00<00:01, 100.77it/s]Loading weights:  27%|██▋       | 48/179 [00:00<00:01, 103.17it/s]Loading weights:  33%|███▎      | 59/179 [00:00<00:01, 104.54it/s]Loading weights:  40%|███▉      | 71/179 [00:00<00:00, 108.31it/s]Loading weights:  46%|████▌     | 82/179 [00:00<00:00, 108.20it/s]Loading weights:  58%|█████▊    | 103/179 [00:00<00:00, 110.00it/s]Loading weights:  64%|██████▍   | 115/179 [00:01<00:00, 111.85it/s]Loading weights:  71%|███████   | 127/179 [00:01<00:00, 113.95it/s]Loading weights:  78%|███████▊  | 139/179 [00:01<00:00, 115.30it/s]Loading weights:  84%|████████▍ | 151/179 [00:01<00:00, 114.94it/s]Loading weights:  91%|█████████ | 163/179 [00:01<00:00, 114.45it/s]Loading weights:  98%|█████████▊| 175/179 [00:01<00:00, 116.02it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 112.74it/s]
+[sg_profile] calibration: 64+64 seqs (16320+16320 tokens)
+[sg_profile]   scored 16/64 seqs
+[sg_profile]   scored 32/64 seqs
+[sg_profile]   scored 48/64 seqs
+[sg_profile]   scored 64/64 seqs
+[sg_profile]   scored 16/64 seqs
+[sg_profile]   scored 32/64 seqs
+[sg_profile]   scored 48/64 seqs
+[sg_profile]   scored 64/64 seqs
+[sg_profile] base done (158.2s): hard zeros=1
+[sg_profile] controls done (209.0s)
+[sg_profile] wrote /home/dev_patel/lora_research/results/gates/sg_olmoe_gpu/profile_summary.json

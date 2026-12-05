@@ -1,0 +1,8 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:03, 48.53it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:01, 98.34it/s]Loading weights:  27%|██▋       | 48/179 [00:00<00:01, 107.44it/s]Loading weights:  39%|███▉      | 70/179 [00:00<00:00, 110.71it/s]Loading weights:  51%|█████▏    | 92/179 [00:00<00:00, 111.43it/s]Loading weights:  58%|█████▊    | 103/179 [00:00<00:00, 110.91it/s]Loading weights:  64%|██████▍   | 115/179 [00:01<00:00, 111.59it/s]Loading weights:  71%|███████   | 127/179 [00:01<00:00, 113.06it/s]Loading weights:  82%|████████▏ | 147/179 [00:01<00:00, 108.24it/s]Loading weights:  88%|████████▊ | 158/179 [00:01<00:00, 108.02it/s]Loading weights:  94%|█████████▍| 169/179 [00:01<00:00, 107.87it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 113.78it/s]
+[stage1 sg_hard_t1000 s42] step 0/128 loss 0.5727
+[stage1 sg_hard_t1000 s42] step 32/128 loss 0.3759
+[stage1 sg_hard_t1000 s42] step 64/128 loss 0.4052
+[stage1 sg_hard_t1000 s42] step 96/128 loss 0.3824
+[stage1 sg_hard_t1000 s42] ready (284s); evaluating
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer GPTNeoXTokenizer. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+[stage1 sg_hard_t1000 s42] gsm=0.4233 mmlu_ol=0.5106 mmlu_free=0.5098 arc=0.6101 (2021s)

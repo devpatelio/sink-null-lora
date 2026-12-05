@@ -1,0 +1,13 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:03, 48.14it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:01, 91.46it/s]Loading weights:  21%|██        | 38/179 [00:00<00:01, 100.34it/s]Loading weights:  33%|███▎      | 59/179 [00:00<00:01, 104.90it/s]Loading weights:  40%|███▉      | 71/179 [00:00<00:01, 107.16it/s]Loading weights:  51%|█████▏    | 92/179 [00:00<00:00, 108.31it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 110.49it/s]Loading weights:  70%|██████▉   | 125/179 [00:01<00:00, 110.87it/s]Loading weights:  77%|███████▋  | 137/179 [00:01<00:00, 110.92it/s]Loading weights:  83%|████████▎ | 149/179 [00:01<00:00, 112.99it/s]Loading weights:  94%|█████████▍| 169/179 [00:01<00:00, 109.44it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 112.79it/s]
+[stage0 lr=0.002 ep=2] base (0s): gsm8k_em=0.1925 mmlu_optlik=0.5036 mmlu_free=0.5049
+[stage0 lr=0.002 ep=2] step 0/256 loss 0.5727
+[stage0 lr=0.002 ep=2] step 32/256 loss 0.3793
+[stage0 lr=0.002 ep=2] step 64/256 loss 0.4241
+[stage0 lr=0.002 ep=2] step 96/256 loss 0.4026
+[stage0 lr=0.002 ep=2] step 128/256 loss 0.2924
+[stage0 lr=0.002 ep=2] step 160/256 loss 0.2355
+[stage0 lr=0.002 ep=2] step 192/256 loss 0.2434
+[stage0 lr=0.002 ep=2] step 224/256 loss 0.2115
+[stage0 lr=0.002 ep=2] trained 256 steps in 536s
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer GPTNeoXTokenizer. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+[stage0 lr=0.002 ep=2] VERDICT {"lr": 0.002, "epochs": 2, "steps": 256, "model": "allenai/OLMoE-1B-7B-0125", "em_gain": [23.5, 18.0, 29.25], "optlik_change": [-2.024820378837361, -4.1802743305029395, 0.06531678641410843], "free_change": [-3.1352057478772046, -5.225342913128674, -1.0450685826257349], "em_gain_256": [23.5, 18.0, 29.25], "hit_max_rate": [0.0675, 0.715], "prompt_format": "plain", "rescored_from": null, "parse_rate": [1.0, 0.9941214892227302], "acc": {"gsm8k_em": [0.1925, 0.4275], "mmlu_optlik": [0.503592423252776, 0.48334421946440237], "mmlu_free": [0.5048987589810582, 0.47354670150228606]}, "task_gain": true, "knowledge_drop": false, "format_drop": true, "stress_test": false}

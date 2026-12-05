@@ -1,0 +1,58 @@
+{
+  "_comment": "Recipe regime (SkyRL run_megatron_dapo_qwen3_30b_a3b_lora.sh) at the #1884 equal budget, to reproduce the 2026-09-28 chart ordering (shared > per-expert > outer). Changed vs our runs: lr 1e-5 (was 1e-4), 512 prompts x16 (was 32), mini-batch 32 -> 16 optimizer updates/step (was 2), warmup 160 updates (was 5), alpha 128 for every arm (was 32). Kept from our runs: max response 4096 (recipe 8192), 1 node / 8 GPUs (recipe 16), TP=1 EP=8 (recipe TP=4 EP=8), held-out-500 + AIME mean@4 eval (every 5 steps like the chart). main@38f9fc6c code. Sequential, 8 GPUs each.",
+  "phases": [
+    {
+      "name": "dapo_regime",
+      "jobs": [
+        {
+          "name": "regime_shared_r768_a128_s42",
+          "arm": "shared",
+          "rank": 768,
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "lr": 1e-05,
+          "alpha": 128,
+          "seed": 42,
+          "ngpus": 8,
+          "steps": 60,
+          "train_bs": 512,
+          "mini_bs": 32,
+          "warmup": 160,
+          "epochs": 2,
+          "eval_interval": 5
+        },
+        {
+          "name": "regime_outer_r16_a128_s42",
+          "arm": "shared_outer",
+          "rank": 16,
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "lr": 1e-05,
+          "alpha": 128,
+          "seed": 42,
+          "ngpus": 8,
+          "steps": 60,
+          "train_bs": 512,
+          "mini_bs": 32,
+          "warmup": 160,
+          "epochs": 2,
+          "eval_interval": 5
+        },
+        {
+          "name": "regime_perexp_r48n_a128_s42",
+          "arm": "per_expert_norm",
+          "rank": 48,
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "lr": 1e-05,
+          "alpha": 128,
+          "seed": 42,
+          "ngpus": 8,
+          "steps": 60,
+          "train_bs": 512,
+          "mini_bs": 32,
+          "warmup": 160,
+          "epochs": 2,
+          "eval_interval": 5
+        }
+      ]
+    }
+  ]
+}

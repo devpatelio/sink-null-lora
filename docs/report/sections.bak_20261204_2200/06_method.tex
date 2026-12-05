@@ -1,0 +1,87 @@
+\section{Method: detect sink experts, exclude them during training}\label{sec:method}
+
+Section~\ref{sec:mechanism} suggests a simple recipe: (i) find the experts that build the attention sink without any
+data, and (ii) keep the adapter away from them while it trains, rather than cutting their update out afterwards.
+
+\paragraph{A data-free sink-expert detector.} The detector feeds every token id to the base model as a one-token
+sequence and flags the experts that take token 0 for at least half of the ids and whose median token-0 peak
+$|$output$|$ is at least 10\% of the largest such expert's, in layers below $0.75\cdot$depth
+(Appendix~\ref{app:detector}). It needs no data or training and runs on CPU in about 1--2 minutes per model. Its
+pre-registered calibration required it to return exactly \SE{} on Qwen. As first written, without the depth cutoff, it
+failed: six layer-46 experts also produce massive token-0 outputs. We amended the rule once, before any use on OLMoE,
+with the Super Experts paper's own depth cutoff \citep{su2025superexperts}, which we did not tune, and logged the change
+as a deviation (Appendix~\ref{app:prereg}). The amended rule returns exactly \SE{}. The margin is thin: the runner-up,
+(3,107), sits at 9.5\% of the top against the 10\% cutoff (Figure~\ref{fig:detector}). On OLMoE-1B-7B it flags six
+experts and on DeepSeek-V2-Lite a single routed sink expert (Appendix~\ref{app:detector}).
+
+\paragraph{Training-time exclusion.} We set the gate $\varphi_e$ of Section~\ref{sec:setup} to 0 for the detected
+experts and to 1 for all others, throughout GRPO training. On Qwen this switches off 3 of 6,144 expert slots
+(0.05\%). Nothing else changes: the gated experts simply receive no adapter update, training adds no overhead, and the
+result is still a standard LoRA that can be merged into the weights. The method has no hyperparameters to tune: the
+thresholds come from the pre-registration and from \citet{su2025superexperts}.
+
+\begin{table}[t]
+\centering
+\caption{Gating \SE{} during RL training (shared r768 $\alpha$256, step 30). MMLU 5-shot, $n = 14{,}042$, base 81.01;
+95\% paired bootstrap CIs. DAPO $\Delta$ is held-out accuracy (mean@4, $n = 500$) of the gated run minus the ungated
+run at step 30. The pooled row is the mean of per-seed deltas with an independent bootstrap per seed; no CI is
+computed for pooled DAPO. On both seeds the gated adapter matches the base model on MMLU; on seed 42, where the
+ungated run forgot, gating recovers the full loss. Math differences are not significant.}
+\label{tab:method}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+seed & ungated MMLU & gated MMLU & gated $-$ ungated & gated $-$ base & DAPO $\Delta$ \\
+\midrule
+42 & 80.15 & 80.99 & +0.85\ci{+0.46}{+1.23} & $-$0.02\ci{$-$0.26}{+0.21} & +1.25\ci{$-$1.30}{+3.80} \\
+7  & 81.07 & 80.92 & $-$0.15\ci{$-$0.51}{+0.23} & $-$0.09\ci{$-$0.36}{+0.17} & +0.65\ci{$-$1.55}{+2.90} \\
+\midrule
+pooled & -- & -- & +0.35\ci{+0.09}{+0.62} & $-$0.06\ci{$-$0.24}{+0.12} & +0.95 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Results}
+
+\emph{MMLU stays at base on both seeds.} On seed 42, where the ungated run forgot, the gated run scores 80.99 against a
+base of 81.01: +0.85\ci{+0.46}{+1.23}\pt{} over ungated and $-$0.02\ci{$-$0.26}{+0.21}\pt{} from base
+(Table~\ref{tab:method}). It also matches post-hoc masking of the same experts (+0.03\ci{$-$0.21}{+0.27}) and changes
+far fewer answers than the ungated adapter (Appendix~\ref{app:method}). Seed 7 did not forget, so there was nothing to
+recover, and gating leaves it at base too. The recovery claim therefore rests on the one seed that forgot. Pooled over
+both seeds, gating improves on ungated by +0.35\ci{+0.09}{+0.62}\pt{} and sits at $-$0.06\ci{$-$0.24}{+0.12}\pt{} from
+base. The absolute effect is small but clean: it returns the model to base, which is all that forgetting had taken.
+
+\emph{No measurable math cost.} Held-out DAPO accuracy is +1.25 (seed 42) and +0.65 (seed 7) relative to the ungated
+run, and neither CI excludes zero. We make no claim that gating improves math; the evidence says only that it does not
+cost math.
+
+\emph{WikiText KL is a poor proxy here.} With gating, WikiText KL stays high (0.084, against 0.0947 ungated), yet MMLU
+does not drop. The drift has moved away from the super experts, and there it does no harm to MMLU. In this regime,
+\emph{where} the drift sits matters more than how large it is.
+
+\subsection{Why during training and not after}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../figures/f5_method_vs_posthoc.pdf}
+\caption{Removing the sink edit after training has an unpredictable math cost; excluding sink experts during
+training was never negative. Each
+point is a difference from the ungated adapter with its 95\% CI, for seeds 42 and 7. Left: MMLU ($n = 14{,}042$).
+Right: DAPO held-out math ($n = 500$). Orange: post-hoc \SE{} mask; green: post-hoc Sink-Null; blue: \SE{} gated
+during training. Sink-Null MMLU was pre-registered for seed 42 only. The math panel mixes two eval
+protocols: post-hoc variants are mean@8 eval-only runs on the same checkpoint, while the training-time numbers are
+mean@4 training evals at step 30 against the ungated run. Not shown: on the shared r768 $\alpha$362 checkpoint the
+post-hoc mask \emph{gained} math (+2.85\ci{+0.85}{+4.88}). Seed 7 did not forget, so its MMLU deltas are near 0.}
+\label{fig:posthoc}
+\end{figure}
+
+Post-hoc removal and training-time exclusion give the same MMLU on seed 42 (+0.82 and +0.85 over ungated), but they
+differ on math (Figure~\ref{fig:posthoc}). Post-hoc removal has an unpredictable math cost. The whole-expert mask
+changes DAPO accuracy by +2.85\pt{} on the over-stepped $\alpha$362 checkpoint, by $-$0.95 (not significant) on
+$\alpha$256 seed 42, and by $-$3.02\pt{} on $\alpha$256 seed 7; Sink-Null changes it by $-$1.52 (seed 42) and
+$-$2.62\pt{} (seed 7). Gating during training was never negative (+1.25 and +0.65). Section~\ref{sec:mechanism}
+suggests why, at least for the $\alpha$256 runs: after training, the sink direction holds part of the math gain, so
+removing it removes that gain too. With the gate in place from the start, the adapter's alignment with the sink
+direction stays at chance (Figure~\ref{fig:alignment}), and RL still reaches the same math accuracy within noise. The
+two math numbers come from different evaluation protocols (see the caption), so we compare the pattern, not the exact
+values.

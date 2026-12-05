@@ -1,0 +1,193 @@
+{
+  "_comment": "2026-12-01 queue on all 8 GPUs (two 4-GPU jobs at a time), scheduler_pinned.py. 1) smoke + checkpoint-resume test (gate file runs/smoke_ok); 2) rank-6 capture + padded replay (RESEARCH_PROPOSAL first GPU experiment); 3) PR #1884 shared re-run; 4) E2-E4 (gated on smoke_ok). Every training run checkpoints every 5 steps and resumes from its latest checkpoint when relaunched (stop: kill the scheduler first, then the jobs; restart the scheduler with this file to resume). Restarted 00:41 without the capture job (already running; held via --hold 4,5,6,7:<pid>), after the smoke failed config validation (fixed). 00:50: smoke replaced by run_smoke_resume2.sh (3 steps, stopped mid-run with stop_job.sh, then resumed).",
+  "phases": [
+    {
+      "name": "q8",
+      "jobs": [
+        {
+          "name": "smoke_resume_perexp_r48",
+          "script": "/home/dev_patel/lora_research/scripts/run_smoke_resume2.sh",
+          "arm": "per_expert",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 42,
+          "ngpus": 4,
+          "eval_interval": 0,
+          "env": {
+            "PROJECT": "moe_lora_smoke",
+            "WANDB_MODE": "offline"
+          }
+        },
+        {
+          "name": "pr1884_shared_r768_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 768,
+          "lr": 0.0001,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 60,
+          "env": {
+            "SKYRL_DIR": "/mnt/work/dev_patel/lora_research/src/SkyRL-pr1884",
+            "VENV": "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron-pr1884"
+          },
+          "ckpt_interval": 5,
+          "resume_mode": "latest"
+        },
+        {
+          "name": "e2_perexp_r48n_a32_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "per_expert_norm",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          },
+          "ckpt_interval": 5,
+          "resume_mode": "latest",
+          "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+        },
+        {
+          "name": "e2_shared_r768_a32_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 768,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          },
+          "ckpt_interval": 5,
+          "resume_mode": "latest",
+          "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+        },
+        {
+          "name": "e3_shared_r768_a128_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 768,
+          "lr": 0.0001,
+          "alpha": 128,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          },
+          "ckpt_interval": 5,
+          "resume_mode": "latest",
+          "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+        },
+        {
+          "name": "e3_shared_r768_a256_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 768,
+          "lr": 0.0001,
+          "alpha": 256,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          },
+          "ckpt_interval": 5,
+          "resume_mode": "latest",
+          "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+        },
+        {
+          "name": "e4_perexp_r48_a32_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "per_expert",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          },
+          "ckpt_interval": 5,
+          "resume_mode": "latest",
+          "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+        },
+        {
+          "name": "e4_shared_r48_a32_s42",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 42,
+          "ngpus": 4,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          },
+          "ckpt_interval": 5,
+          "resume_mode": "latest",
+          "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+        },
+        {
+          "name": "e4_perexp_r48_a32_s7",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "per_expert",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 7,
+          "ngpus": 4,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          },
+          "ckpt_interval": 5,
+          "resume_mode": "latest",
+          "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+        },
+        {
+          "name": "e4_shared_r48_a32_s7",
+          "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+          "arm": "shared",
+          "rank": 48,
+          "lr": 0.0001,
+          "alpha": 32,
+          "seed": 7,
+          "ngpus": 4,
+          "steps": 30,
+          "eval_interval": 10,
+          "extra": "generator.inference_engine.enable_return_routed_experts=true",
+          "env": {
+            "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5"
+          },
+          "ckpt_interval": 5,
+          "resume_mode": "latest",
+          "requires": "/mnt/work/dev_patel/lora_research/runs/smoke_ok"
+        }
+      ]
+    }
+  ]
+}

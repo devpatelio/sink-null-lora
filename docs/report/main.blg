@@ -1,0 +1,48 @@
+This is BibTeX, Version 0.99d (TeX Live 2020/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: unsrtnat.bst
+Database file #1: refs.bib
+Warning--empty publisher in mccloskey1989catastrophic
+You've used 30 entries,
+            2481 wiz_defined-function locations,
+            682 strings with 8785 characters,
+and the built_in function-call counts, 9505 in all, are:
+= -- 731
+> -- 524
+< -- 22
++ -- 212
+- -- 152
+* -- 555
+:= -- 1591
+add.period$ -- 100
+call.type$ -- 30
+change.case$ -- 60
+chr.to.int$ -- 30
+cite$ -- 31
+duplicate$ -- 565
+empty$ -- 925
+format.name$ -- 193
+if$ -- 2020
+int.to.chr$ -- 1
+int.to.str$ -- 31
+missing$ -- 28
+newline$ -- 167
+num.names$ -- 90
+pop$ -- 299
+preamble$ -- 1
+purify$ -- 30
+quote$ -- 0
+skip$ -- 331
+stack$ -- 0
+substring$ -- 60
+swap$ -- 68
+text.length$ -- 1
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 210
+warning$ -- 1
+while$ -- 60
+width$ -- 0
+write$ -- 386
+(There was 1 warning)

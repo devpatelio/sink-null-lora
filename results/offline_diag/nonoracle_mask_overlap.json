@@ -1,0 +1,32 @@
+{
+ "chance": 0.03125,
+ "wiki30_vs_oracle": 1.2708333333333333,
+ "wiki30_split_half": 1.0208333333333333,
+ "rand": {
+  "vs_oracle_mean": 0.9791666666666666,
+  "vs_oracle_min": 0,
+  "vs_oracle_layers_full": 11,
+  "vs_wiki30_mean": 1.3958333333333333,
+  "split_half": 0.8541666666666666,
+  "oracle_in_top4": 1.1875
+ },
+ "s5": {
+  "vs_oracle_mean": 1.125,
+  "vs_oracle_min": 0,
+  "vs_oracle_layers_full": 14,
+  "vs_wiki30_mean": 1.5833333333333333,
+  "split_half": 1.0208333333333333,
+  "oracle_in_top4": 1.3333333333333333
+ },
+ "s5x": {
+  "vs_oracle_mean": 1.0625,
+  "vs_oracle_min": 0,
+  "vs_oracle_layers_full": 11,
+  "vs_wiki30_mean": 1.4166666666666667,
+  "split_half": 1.0833333333333333,
+  "oracle_in_top4": 1.2083333333333333
+ },
+ "rand_vs_s5": 1.4375,
+ "rand_vs_s5x": 1.2916666666666667,
+ "s5_vs_s5x": 1.3958333333333333
+}

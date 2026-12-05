@@ -1,0 +1,40 @@
+[2026-12-04 13:16:53] dsv2-stage1lean: start: alpha=512 lr=1e-4 steps=40 prefix=s1c gpus=0,5
+[2026-12-04 13:16:53] dsv2-stage1lean: s1c_ungated_s42 already done (/home/dev_patel/lora_research/results/dsv2_grpo/s1c_ungated_s42/result.json)
+[2026-12-04 13:16:53] dsv2-stage1lean: s1c_sinknull_fc2_s42 already done (/home/dev_patel/lora_research/results/dsv2_grpo/s1c_sinknull_fc2_s42/result.json)
+[2026-12-04 13:16:53] dsv2-stage1lean: s1c_sinknull_fc2_rand_s42 already done (/home/dev_patel/lora_research/results/dsv2_grpo/s1c_sinknull_fc2_rand_s42/result.json)
+[2026-12-04 13:16:54] dsv2-stage1lean: s1c_online_L3E54_s42 already running
+[2026-12-04 13:16:54] dsv2-stage1lean: s1c_ungated_s7 already running
+[2026-12-04 13:16:54] dsv2-stage1lean: s1c_sinknull_fc2_s7 already r[2026-1[2026-12-04 13:32:31] dsv2-stage1lean: launched s1c_sinknull_fc2_r[2026-12-04 13:4[2026-12-04 13:46:19] dsv2-stage1lean: launched s1c_onli[2026-12-04 13:50:35][2026-12-04 14:40:07] dsv2-stage1lean: s1c_sinknull_fc2_rand_s7 rc=0 (gpu 5)
+[2026-12-04 14:41:05] dsv2-stage1lean: launched s1c_ungated_s13 on gpu 5
+[2026-12-04 14:59:02] dsv2-stage1lean: s1c_online_L3E54_s7 rc=0 (gpu 0)
+[2026-12-04 14:59:51] dsv2-stage1lean: launched s1c_sinknull_fc2_s13 on gpu 0
+[2026-12-04 15:39:43] dsv2-stage1lean: s1c_ungated_s13 rc=0 (gpu 5)
+[2026-12-04 15:40:36] dsv2-stage1lean: launched s1c_sinknull_fc2_rand_s13 on gpu 5
+[2026-12-04 16:08:43] dsv2-stage1lean: s1c_sinknull_fc2_s13 rc=0 (gpu 0)
+[2026-12-04 16:09:22] dsv2-stage1lean: launched s1c_online_L3E54_s13 on gpu 0
+[2026-12-04 16:59:38] dsv2-stage1lean: s1c_sinknull_fc2_rand_s13 rc=0 (gpu 5)
+[2026-12-04 17:00:38] dsv2-stage1lean: launched s1c_sinknull_dual_s42 on gpu 5
+[2026-12-04 17:09:20] dsv2-stage1lean: s1c_online_L3E54_s13 rc=0 (gpu 0)
+[2026-12-04 17:09:53] dsv2-stage1lean: launched s1c_sinknull_dual_s7 on gpu 0
+[2026-12-04 18:05:33] dsv2-stage1lean: s1c_sinknull_dual_s42 rc=0 (gpu 5)
+[2026-12-04 18:06:09] dsv2-stage1lean: launched s1c_sinknull_dual_s13 on gpu 5
+[2026-12-04 18:29:53] dsv2-stage1lean: s1c_sinknull_dual_s7 rc=0 (gpu 0)
+[2026-12-04 18:30:25] dsv2-stage1lean: launched s1c_shrink_half_s42 on gpu 0
+[2026-12-04 19:04:02] dsv2-stage1lean: s1c_sinknull_dual_s13 rc=0 (gpu 5)
+[2026-12-04 19:04:40] dsv2-stage1lean: launched s1c_lr_half_s42 on gpu 5
+[2026-12-04 19:35:37] dsv2-stage1lean: s1c_shrink_half_s42 rc=0 (gpu 0)
+[2026-12-04 19:36:26] dsv2-stage1lean: launched s1c_shrink_half_s7 on gpu 0
+[2026-12-04 20:12:50] dsv2-stage1lean: s1c_lr_half_s42 rc=0 (gpu 5)
+[2026-12-04 20:13:42] dsv2-stage1lean: launched s1c_lr_half_s7 on gpu 5
+[2026-12-04 20:42:13] dsv2-stage1lean: s1c_shrink_half_s7 rc=0 (gpu 0)
+[2026-12-04 20:42:57] dsv2-stage1lean: launched s1c_shrink_half_s13 on gpu 0
+[2026-12-04 21:22:20] dsv2-stage1lean: s1c_lr_half_s7 rc=0 (gpu 5)
+[2026-12-04 21:23:13] dsv2-stage1lean: launched s1c_lr_half_s13 on gpu 5
+[2026-12-04 21:41:07] dsv2-stage1lean: s1c_shrink_half_s13 rc=0 (gpu 0)
+[2026-12-04 21:41:59] dsv2-stage1lean: launched s1c_sinknull_dual_rand_s42 on gpu 0
+[2026-12-04 22:27:46] dsv2-stage1lean: s1c_lr_half_s13 rc=0 (gpu 5)
+[2026-12-04 22:28:45] dsv2-stage1lean: launched s1c_online_L3E0_s42 on gpu 5
+[2026-12-04 22:46:51] dsv2-stage1lean: s1c_sinknull_dual_rand_s42 rc=0 (gpu 0)
+[2026-12-04 23:39:05] dsv2-stage1lean: s1c_online_L3E0_s42 rc=0 (gpu 5)
+[2026-12-04 23:39:35] dsv2-stage1lean: launched s1c_posthoc_s42 on gpu 0
+[2026-12-04 23:40:21] dsv2-stage1lean: launched s1c_posthoc_s7 on gpu 5

@@ -1,0 +1,48 @@
+{
+ "_comment": "2026-12-02 ~21:50 online Fisher-excluded gate pilot (pre-registration: docs/superpowers/specs/2026-12-02-sensitivity-probe.md, last section). costx2 gate, shared r48 a90, seeds 42/7, 30 steps, 4 GPUs each; controls e4_shared_r48_a90_s{42,7}.",
+ "phases": [
+  {
+   "name": "fisher_pilot",
+   "jobs": [
+    {
+     "name": "gate_costx2_r48_a90_s42",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 48,
+     "lr": 0.0001,
+     "alpha": 90,
+     "seed": 42,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/posthoc_costx2_e4shared_s42_s30.npz"
+     },
+     "ckpt_interval": 5,
+     "resume_mode": "latest"
+    },
+    {
+     "name": "gate_costx2_r48_a90_s7",
+     "script": "/home/dev_patel/lora_research/scripts/run_dapo_arm.sh",
+     "arm": "shared",
+     "rank": 48,
+     "lr": 0.0001,
+     "alpha": 90,
+     "seed": 7,
+     "ngpus": 4,
+     "steps": 30,
+     "eval_interval": 10,
+     "extra": "generator.inference_engine.enable_return_routed_experts=true",
+     "env": {
+      "SKYRL_ADAPTER_SNAPSHOT_INTERVAL": "5",
+      "SKYRL_MOE_LORA_GATE": "/home/dev_patel/lora_research/results/gates/posthoc_costx2_e4shared_s42_s30.npz"
+     },
+     "ckpt_interval": 5,
+     "resume_mode": "latest"
+    }
+   ]
+  }
+ ]
+}

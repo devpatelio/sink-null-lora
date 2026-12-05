@@ -1,0 +1,98 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   2%|▏         | 4/179 [00:00<00:04, 39.57it/s]Loading weights:   9%|▉         | 16/179 [00:00<00:01, 86.37it/s]Loading weights:  15%|█▌        | 27/179 [00:00<00:01, 95.72it/s]Loading weights:  21%|██        | 38/179 [00:00<00:01, 100.44it/s]Loading weights:  33%|███▎      | 59/179 [00:00<00:01, 103.89it/s]Loading weights:  39%|███▉      | 70/179 [00:00<00:01, 103.99it/s]Loading weights:  45%|████▌     | 81/179 [00:00<00:00, 103.53it/s]Loading weights:  51%|█████▏    | 92/179 [00:00<00:00, 104.49it/s]Loading weights:  58%|█████▊    | 103/179 [00:01<00:00, 104.27it/s]Loading weights:  64%|██████▎   | 114/179 [00:01<00:00, 105.06it/s]Loading weights:  70%|██████▉   | 125/179 [00:01<00:00, 105.36it/s]Loading weights:  76%|███████▌  | 136/179 [00:01<00:00, 104.89it/s]Loading weights:  82%|████████▏ | 147/179 [00:01<00:00, 105.49it/s]Loading weights:  88%|████████▊ | 158/179 [00:01<00:00, 106.45it/s]Loading weights:  94%|█████████▍| 169/179 [00:01<00:00, 107.39it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 108.64it/s]
+[stage1 post_shrink_0.5 s13] ready (0s); evaluating
+[W1204 09:52:01.696200486 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 171966464 bytes (free: 41811968, total: 84929347584).
+[W1204 09:52:21.444363325 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 203423744 bytes (free: 182321152, total: 84929347584).
+[W1204 09:52:32.263990479 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 224395264 bytes (free: 50200576, total: 84929347584).
+[W1204 09:52:42.628470449 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 54394880, total: 84929347584).
+[W1204 09:52:51.983282358 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 257949696 bytes (free: 4063232, total: 84929347584).
+[W1204 09:52:59.259818225 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 272629760 bytes (free: 87949312, total: 84929347584).
+[W1204 09:53:15.030029849 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 287309824 bytes (free: 266207232, total: 84929347584).
+[W1204 09:53:22.753934704 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 299892736 bytes (free: 224264192, total: 84929347584).
+[W1204 09:53:28.304814298 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 312475648 bytes (free: 4063232, total: 84929347584).
+[W1204 09:53:35.597609650 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 325058560 bytes (free: 140378112, total: 84929347584).
+[W1204 09:53:40.968756206 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 335544320 bytes (free: 257818624, total: 84929347584).
+[W1204 09:53:45.180593783 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 346030080 bytes (free: 335413248, total: 84929347584).
+[W1204 09:53:51.348763051 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 356515840 bytes (free: 289275904, total: 84929347584).
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer GPTNeoXTokenizer. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+[W1204 09:58:02.958185846 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 367001600 bytes (free: 75366400, total: 84929347584).
+Traceback (most recent call last):
+  File "/home/dev_patel/lora_research/scripts/sg_lora_olmoe_gpu.py", line 605, in <module>
+    main()
+  File "/home/dev_patel/lora_research/scripts/sg_lora_olmoe_gpu.py", line 602, in main
+    return run_stage1(args, model, tok, experts, choice_ids, tok.pad_token_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev_patel/lora_research/scripts/sg_lora_olmoe_gpu.py", line 549, in run_stage1
+    rec["eval"] = evaluate_final(model, tok, experts, adapter, phi, data, choice_ids, pad_id)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev_patel/lora_research/scripts/sg_lora_olmoe_gpu.py", line 485, in evaluate_final
+    "gsm8k_em": eval_gsm8k_em(model, tok, experts, adapter, phi, data["gsm"], bs=128),
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev_patel/lora_research/scripts/sg_lora_olmoe_gpu.py", line 257, in eval_gsm8k_em
+    gen = model.generate(**enc, max_new_tokens=max_new_tokens, do_sample=False, pad_token_id=tok.pad_token_id, use_cache=True)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/transformers/generation/utils.py", line 2668, in generate
+    result = decoding_method(
+             ^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/transformers/generation/utils.py", line 2882, in _sample
+    outputs = model_forward(**model_inputs, return_dict=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/transformers/utils/generic.py", line 939, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/transformers/models/olmoe/modeling_olmoe.py", line 642, in forward
+    outputs: MoeModelOutputWithPast = self.model(
+                                      ^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/transformers/utils/generic.py", line 1068, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 262, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/transformers/models/olmoe/modeling_olmoe.py", line 492, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/transformers/modeling_layers.py", line 114, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/transformers/models/olmoe/modeling_olmoe.py", line 387, in forward
+    hidden_states, _ = self.self_attn(
+                       ^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/transformers/models/olmoe/modeling_olmoe.py", line 271, in forward
+    attn_output, attn_weights = attention_interface(
+                                ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/transformers/integrations/sdpa_attention.py", line 158, in sdpa_attention_forward
+    attn_output = torch.nn.functional.scaled_dot_product_attention(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: cuDNN SDPA execution failed with error code ["CUDNN_BACKEND_API_FAILED"]: execute(handle, plan->get_raw_desc(), variant_pack_descriptor.get_ptr()) failed with message: err 2 != CUDA_SUCCESS :: shimCuLaunchKernelEx(&config, func, kernelParams, nullptr)
+ at: err != CUDA_SUCCESS, and code: CUDNN_STATUS_EXECUTION_FAILED_CUDA_DRIVER
+CUDA ran out of memory outside PyTorch's allocator. If this workload uses many dynamic shapes, cuDNN may need additional device memory to JIT-compile shape-specialized kernels. Consider calling torch.cuda.memory.set_per_process_memory_fraction(fraction) early in the process to leave memory available for cuDNN.
