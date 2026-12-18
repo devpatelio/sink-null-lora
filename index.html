@@ -3,70 +3,530 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>sink-null lora — notes</title>
+<title>Sink-Null LoRA — Lab Notes</title>
 <style>
-body{max-width:780px;margin:32px auto;padding:0 18px;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#111;background:#fff}
-h1{font-size:1.35em;margin:0 0 4px}
-h2{font-size:1.05em;margin:26px 0 6px}
-p,ul{margin:0 0 10px}
-ul{padding-left:1.25em}
-li{margin-bottom:4px}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:#f3f3f3;padding:1px 4px}
-img{display:block;max-width:100%;height:auto;margin:14px 0 18px}
-.sub{color:#555;font-size:.9em;margin-bottom:20px}
+  body {
+    max-width: 820px;
+    margin: 36px auto 80px;
+    padding: 0 22px;
+    font: 15px/1.6 Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #1a1a1a;
+    background: #fff;
+  }
+  h1 { font-size: 1.7em; margin: 0 0 4px; font-weight: 700; }
+  h2 {
+    font-size: 1.2em;
+    margin: 34px 0 10px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e0e0e0;
+    font-weight: 700;
+  }
+  h3 { font-size: 1.02em; margin: 20px 0 6px; font-weight: 700; color: #222; }
+  p { margin: 0 0 10px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+  li ul { margin-top: 4px; margin-bottom: 4px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.89em;
+    background: #f3f4f6;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .meta { font-size: 0.9em; color: #555; margin: 0 0 16px; }
+  .toc {
+    font-size: 0.9em;
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    padding: 10px 14px;
+    margin: 0 0 24px;
+  }
+  .toc a { color: #1a73e8; text-decoration: none; margin-right: 12px; white-space: nowrap; }
+  .toc a:hover { text-decoration: underline; }
+  .eq {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.94em;
+    background: #f7f8fa;
+    border-left: 3px solid #1a73e8;
+    padding: 8px 12px;
+    margin: 10px 0 14px;
+  }
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 14px 0 4px;
+    border: 1px solid #ececec;
+  }
+  .cap { font-size: 0.85em; color: #555; margin: 0 0 18px; }
+  table {
+    border-collapse: collapse;
+    font-size: 0.86em;
+    margin: 10px 0 16px;
+    width: 100%;
+  }
+  th, td {
+    border-bottom: 1px solid #e2e2e2;
+    padding: 5px 7px;
+    text-align: right;
+    vertical-align: top;
+  }
+  th { background: #fafafa; font-weight: 700; color: #222; }
+  th:first-child, td:first-child { text-align: left; padding-left: 4px; }
+  .tl { text-align: left !important; }
+  .scroll { overflow-x: auto; }
+  .diagram {
+    margin: 14px 0 6px;
+    border: 1px solid #e5e5e5;
+    background: #fff;
+    padding: 10px;
+  }
+  .pass { color: #0b7a4b; font-weight: 700; }
+  .fail { color: #c5221f; font-weight: 700; }
+  .muted { color: #666; }
+  a { color: #1a73e8; }
 </style>
 </head>
 <body>
 
-<h1>sink-null lora (rough notes)</h1>
-<p class="sub">wip / scratchpad — repo: <a href="https://github.com/devpatelio/sink-null-lora">github.com/devpatelio/sink-null-lora</a></p>
+<h1>Sink-Null LoRA — Lab Notes</h1>
+<p class="meta">
+  WIP research notebook &amp; full experiment log · Repo:
+  <a href="https://github.com/devpatelio/sink-null-lora">github.com/devpatelio/sink-null-lora</a>
+</p>
 
-<h2>tldr</h2>
+<div class="toc">
+  <b>Jump to:</b>
+  <a href="#summary">0. Summary</a>
+  <a href="#setup">1. Setup</a>
+  <a href="#layouts">2. Layouts &amp; α/√r</a>
+  <a href="#drift">3. Drift &amp; Localization</a>
+  <a href="#detector">4. Fisher vs. Detector</a>
+  <a href="#mechanism">5. Token-0 Sink Mechanism</a>
+  <a href="#posthoc">6. Post-Hoc vs. Training-Time</a>
+  <a href="#qwen">7. Qwen Results</a>
+  <a href="#transfer">8. DeepSeek &amp; SFT Boundary</a>
+  <a href="#prereg">9. Pre-Reg &amp; Repro Notes</a>
+</div>
+
+<h2 id="summary">0. High-level summary</h2>
 <ul>
-  <li>shared LoRA across all routed MoE experts = same math RL perf as per-expert LoRA w/ 16&times; fewer params (14.8M vs 236M on Qwen3-30B-A3B)</li>
-  <li>problem: shared LoRA drifts 3&ndash;15&times; more off-domain (WikiText/code KL) &amp; drops MMLU ~0.86 pts once &alpha; &ge; 192</li>
-  <li>root cause: 3/6,144 experts (<code>(1,68)</code>, <code>(2,92)</code>, <code>(3,82)</code>) write the token-0 attention sink; token-0 inputs into them are basically rank-1 along one dir <code>u</code>; GRPO dumps 19&ndash;33% of early-layer <code>fc2</code> update norm onto <code>u</code></li>
-  <li>fix: project <code>u</code> out of those 3 experts' LoRA input during training: <code>A &rarr; A(I - uu<sup>T</sup>)</code>. stays linear/mergeable, experts still train on everything &perp; <code>u</code></li>
+  <li><b>Step size confound:</b> Under Adam, LoRA update norm scales as <code>α/√r</code> (not <code>α</code> or <code>α/r</code>), verified within 0.3% on snapshots. At matched <code>α/√r</code>, a single LoRA shared across all 128 routed experts ties per-expert LoRA on DAPO-Math (~45.5%) with 16× fewer params (15M vs 236M).</li>
+  <li><b>Hidden cost of sharing:</b> Shared LoRA drifts 2.8–12.8× more on WikiText and 2.8–15.0× more on Python code than per-expert LoRA. From <code>α ≥ 192</code> (shared <code>r=768</code>), plain GRPO drops 0.48–0.97 MMLU points on both forgetting seeds.</li>
+  <li><b>Localization:</b> 3 of 6,144 experts in Qwen3-30B-A3B — <code>(1,68)</code>, <code>(2,92)</code>, <code>(3,82)</code>, the model's token-0 "super experts" — carry 75–90% of off-domain KL and 92–94% of the MMLU drop. Both a 5-step Fisher score (10<sup>4</sup>–5×10<sup>5</sup>× median) and a 1–2 CPU min data-free token-0 sweep find the exact same 3.</li>
+  <li><b>Mechanism:</b> Across all 151,669 vocab IDs, 99.8–100.0% of token-0 input energy into those experts' <code>fc2</code> sits on one unit vector <code>u</code>. Ablating their LoRA at token 0 alone recovers 81% of MMLU (Qwen) / 78% (DeepSeek); ablating all tokens except token 0 recovers nothing (−6% / −3%). Plain GRPO puts 19–33% of its layer 1–3 <code>fc2</code> update norm onto <code>u</code> (146–256× chance).</li>
+  <li><b>Why training-time:</b> Projecting <code>u</code> out post-hoc restores MMLU (91–116%) but drops held-out math (−1.52 / −2.62 pts) because RL stored math gain along <code>u</code>.</li>
+  <li><b>Sink-Null LoRA:</b> Reparametrize only sink experts' LoRA input as <code>A_eff = A(I − u u^T)</code> during training (<code>ΔW u = 0</code> at every step; all other <code>d−1</code> dims train; merges into <code>W</code> with zero inference overhead).
+    <ul>
+      <li><b>Qwen3-30B-A3B:</b> MMLU within 0.22 pts of base across <code>α ∈ {128, 256, 362}</code> (99% &amp; 83% recovery at <code>α=256</code>), 3-seed DAPO math 45.50% vs 43.97% plain, code KL 0.004–0.010 vs 0.025–0.040 plain/random-dir.</li>
+      <li><b>DeepSeek-V2-Lite (1 sink expert of 1,664):</b> 3-seed GSM8K 46.1% vs 40.4% plain (+16.7 on s13), MMLU loss shrinks 1.98 → 0.58 pts.</li>
+      <li><b>SFT boundary:</b> Under SFT on OLMoE-1B-7B and Qwen3-30B-A3B, updates do not align with <code>u</code> and expert gates do nothing; lowering LR fixes SFT forgetting.</li>
+    </ul>
+  </li>
 </ul>
 
-<h2>why it happens</h2>
+<h2 id="setup">1. Models, trainers, and metrics</h2>
 <ul>
-  <li>5-step Fisher score (or data-free base-model activation check) singles out the exact same 3 super experts in layers 1&ndash;3</li>
-  <li>zeroing only those 3 experts' LoRA kills 75&ndash;90% of off-domain KL and brings MMLU back to base</li>
-  <li>99.8&ndash;100% of token-0 input energy into their <code>fc2</code> lies on a single unit vector <code>u</code> across all 151,669 vocab IDs</li>
-  <li>causal check: ablating those 3 experts' LoRA <b>at token 0 only</b> recovers 81% of MMLU loss on Qwen (78% DeepSeek); ablating on <b>all tokens except token 0</b> recovers nothing (&minus;6% / &minus;3%)</li>
-  <li>RL-specific: GRPO aligns <code>fc2</code> updates 146&ndash;256&times; above chance with <code>u</code>; SFT (OLMoE + Qwen MetaMathQA) doesn't</li>
+  <li><b>Primary model (Qwen3-30B-A3B-Base):</b> 48 layers × 128 routed experts, top-8 routing = 6,144 slots, 0-indexed <code>(layer, expert)</code>.
+    <ul>
+      <li>Trainer: GRPO on DAPO-Math-17k in SkyRL (Megatron backend, 4 GPUs, expert-parallel). LR <code>1e-4</code>, 30 steps (60 steps in initial layout runs), 32 prompts × 16 samples/step, max 4,096 tokens.</li>
+      <li>LoRA sites: expert <code>fc1</code> and <code>fc2</code> only. Attention, router, and embeddings frozen.</li>
+      <li>Main forgetting config: shared <code>r=768, α=256</code> (<code>α/√r = 9.24</code>), seeds 42, 13, 7. Also swept <code>α ∈ {128, 192, 256, 362}</code>.</li>
+    </ul>
+  </li>
+  <li><b>Second model (DeepSeek-V2-Lite):</b> 26 MoE layers × 64 routed experts = 1,664 slots. Base: GSM8K 26.16%, MMLU 58.14%.
+    <ul>
+      <li>Trainer: compact GRPO (vLLM rollouts, 12 GSM8K prompts × 8 samples/step, group-normalized advantages, 1 on-policy update/batch, no KL penalty, no ratio clip, AdamW <code>1e-4</code>, 3-step warmup, grad clip 1.0, 40 steps).</li>
+      <li>LoRA: shared <code>r=256, α=512</code> on expert <code>fc1/fc2</code>, 3 seeds (42, 7, 13).</li>
+    </ul>
+  </li>
+  <li><b>SFT boundary models:</b>
+    <ul>
+      <li><code>OLMoE-1B-7B-0125</code>: GSM8K SFT, shared <code>r=8, α=16</code>, LR <code>2e-3</code> (locked via stage-0 stress screen), 1 epoch, batch 16, 2,048 rows, seeds 42, 7, 13.</li>
+      <li><code>Qwen3-30B-A3B</code>: shared LoRA SFT on MetaMathQA.</li>
+    </ul>
+  </li>
+  <li><b>Metrics:</b>
+    <ul>
+      <li><b>Task:</b> Qwen = 500 held-out DAPO-Math problems, <code>mean@4</code> at step 30 (T=1.0, top-p=0.7; binomial SE ≈ 2 pts; eval-only post-hoc checks use <code>mean@8</code>). DeepSeek / OLMoE = GSM8K exact match.</li>
+      <li><b>Forgetting:</b> full 5-shot MMLU (14,042 items, <code>lm-eval-harness</code>) minus base (Qwen 81.01, DeepSeek 58.14). 95% paired bootstrap CIs (10,000 resamples). Recovery <code>R = (X − plain) / (base − plain)</code>.</li>
+      <li><b>Drift:</b> teacher-forced per-token <code>KL(adapted || base)</code> on 256 × 1,024-token chunks of WikiText-103, Python code (codeparrot), and base model's DAPO responses (in-domain).</li>
+    </ul>
+  </li>
 </ul>
 
-<img src="figures/sink_ablation.png" alt="Off-domain KL and post-hoc ablation">
-
-<h2>method</h2>
+<h2 id="layouts">2. Initial layout comparison &amp; α/√r step-size scaling</h2>
 <ul>
-  <li>step 1: detect sink experts (5-step Fisher pilot or base activation norm) &amp; compute unit token-0 input direction <code>u<sub>e</sub></code></li>
-  <li>step 2: train normally, except for sink experts replace <code>W<sub>e</sub> + (&alpha;/r)BA</code> with <code>W<sub>e</sub> + (&alpha;/r)BA(I - u<sub>e</sub>u<sub>e</sub><sup>T</sup>)</code></li>
-  <li>merges into base weights identically to normal LoRA, 0 inference overhead</li>
+  <li><b>OLMoE GSM8K GRPO pilot (dropped):</b> 3 layouts × 3 LRs all saturated at 75–77% within 20 steps (~1 pt noise). Switched to DAPO-Math on Qwen3-30B-A3B.</li>
+  <li><b>Equal-param 60-step DAPO runs (~236M params each, LR <code>1e-4</code>, W&amp;B <code>devpatelio/moe_lora_dapo_math</code>):</b>
+    <ul>
+      <li>At fixed <code>α=32</code> (2 seeds): per-expert <code>r48→6/expert</code> = <b>52.3%</b> (54.4 / 50.2), shared-outer <code>r16</code> = <b>49.8%</b> (51.5 / 48.0), shared <code>r768</code> = <b>45.5%</b> (45.1 / 46.0). Gap largest at step 10 (35.3% / 28.6% / 13.1%). AIME-2024 (30 probs) too noisy (24.2 / 22.1 / 21.3).</li>
+      <li>Step time: per-expert 1.4–1.5× slower than shared at matched response length (BF16 Bridge falls back to per-expert loop when logical rank 6 fails multiple-of-8 check).</li>
+      <li>At fixed <code>α/r = 1</code>: per-expert <code>α=6</code> slows to 46.6% (matching shared <code>α=32</code> grad norm 0.0048 and curve); shared-outer <code>α=16</code> = 48.0%; shared <code>α=768</code> <b>overshoots</b> to 34.1% (responses collapse to 465 tokens, entropy stuck at 0.61 vs 0.10–0.15).</li>
+    </ul>
+  </li>
 </ul>
 
-<h2>experiments</h2>
+<img src="figures/dapo_eval.png" alt="Initial 60-step equal-param DAPO-Math and AIME-2024 curves">
+<p class="cap">Initial 60-step runs at α=32 (~236M params each, 2 seeds): per-expert leads early because its effective step size α/√r = 13.1 vs 1.15 for shared r768.</p>
+
+<img src="figures/dapo_scale_matched.png" alt="Scale-matched alpha/r = 1 runs showing shared alpha=768 overshoot">
+<p class="cap">Matching α/r = 1 slows per-expert (α=6) down to shared α=32 speed, while shared α=768 overshoots (34.1%, high entropy).</p>
+
 <ul>
-  <li><b>Qwen3-30B-A3B:</b> GRPO on DAPO-math in SkyRL, shared r=768 LoRA on expert <code>fc1</code>/<code>fc2</code> (attn + router frozen), 30 steps, lr=1e-4, &alpha; &isin; {128, 192, 256, 362}, seeds 42/13/7. eval: 500 held-out DAPO (mean@4), full 5-shot MMLU (14,042), WikiText + Python KL. controls: plain, rand dir on same 3 experts, rand dir on 3 non-sink experts</li>
-  <li><b>DeepSeek-V2-Lite:</b> GRPO on GSM8K, 3 seeds (42, 7, 13) vs plain, rand dir, whole-expert gate, half step, half LR</li>
-  <li><b>post-hoc repair:</b> project <code>u</code> out of already-trained plain adapters on Qwen + DeepSeek</li>
-  <li><b>SFT negative control:</b> OLMoE-1B-7B (GSM8K, 3 seeds) &amp; Qwen3-30B-A3B (MetaMathQA)</li>
+  <li><b>Adam <code>α/√r</code> verification (2026-12-01, adapter snapshots):</b> <code>B</code> starts at 0 and Adam moves every entry to uniform RMS <code>b(t)</code> regardless of <code>r, α</code> (measured <code>b(5)=0.00022–0.00023</code>, <code>b(10)=0.00038–0.00040</code>). <code>A</code> stays near Kaiming init (<code>‖A_0‖ = √(r/3)</code>, moves only 0.3–1.9% by step 10). Therefore bulk update norm is <code>‖ΔW‖_F ≈ (α/√r)·√(d_out/3)·b(t)</code> (rsLoRA scaling):
+    <ul>
+      <li>Per-expert <code>r6, α=32</code> (step 10, <code>α/√r=13.1</code>): measured <code>fc1/fc2 = 0.1170 / 0.1381</code> vs formula <code>0.1171 / 0.1379</code> (&lt;0.3% error).</li>
+      <li>Shared <code>r768, α=32</code> (step 10, <code>α/√r=1.15</code>): measured <code>0.0115 / 0.0163</code> vs bulk <code>0.0099 / 0.0117</code> (15–40% coherent signal above bulk).</li>
+      <li>Matching shared <code>r768</code> to per-expert <code>r6, α=32</code> requires <code>α ≈ 256–362</code>.</li>
+    </ul>
+  </li>
+  <li><b>Matched <code>α/√r</code> corners &amp; shared rank floor (step 30):</b>
+    <ul>
+      <li>All matched layouts tie inside seed noise (44.3–45.6%), including shared <code>r48, α=90</code> at <b>14.75M params</b> (45.5%).</li>
+      <li>Shared rank-floor sweep (<code>cliff_shared_r{1,4,8,16}</code>): no sharp cliff, smooth slowdown (<code>r1=37.9%</code>, <code>r8=42.2%</code>, <code>r48=45.5%</code>).</li>
+    </ul>
+  </li>
 </ul>
 
-<img src="figures/qwen_alpha.png" alt="Qwen3-30B-A3B MMLU and DAPO vs alpha">
-
-<img src="figures/deepseek_3seed.png" alt="DeepSeek-V2-Lite 3-seed GSM8K and MMLU">
-
-<h2>findings</h2>
+<h2 id="drift">3. Off-domain drift &amp; localization to 3 of 6,144 experts</h2>
 <ul>
-  <li><b>Qwen MMLU (&alpha;=256, base 81.01):</b> plain drops to 80.14 (s42) / 80.16 (s13); Sink-Null stays at 81.00 / 80.87 (99% &amp; 83% recovered). holds across &alpha; &isin; {128, 256, 362} (all within 0.22 pts of base)</li>
-  <li><b>Qwen math (&alpha;=256, 3-seed DAPO):</b> 45.50% Sink-Null vs 43.97% plain (+1.53 pts)</li>
-  <li><b>Qwen code KL (&alpha;=256):</b> 0.004&ndash;0.010 Sink-Null vs 0.025&ndash;0.040 plain and rand-dir controls (0.027&ndash;0.036)</li>
-  <li><b>DeepSeek-V2-Lite (3-seed mean):</b> GSM8K 40.4 &rarr; 46.1 (+5.7 pts), MMLU 56.16 &rarr; 57.56 (+1.40 pts; base 58.14). on seed 13 (where plain tanks): +16.7 GSM8K, +3.9 MMLU. note: half LR gets higher GSM8K (50.1) but worse MMLU (&minus;0.97 vs &minus;0.58)</li>
-  <li><b>post-hoc repair:</b> projecting out just <code>u</code> recovers 76&ndash;116% of lost MMLU; random dir (&minus;19% to &minus;5%) and random expert (+2%) do nothing</li>
-  <li><b>where it doesn't apply:</b> SFT forgetting (OLMoE / Qwen SFT) doesn't go through sink experts; expert gating does nothing there, lowering LR fixes it</li>
+  <li><b>Layout drift gap:</b> At identical ~45.5% math, shared adapters move predictions 2.8–12.8× further on WikiText and 2.8–15.0× further on Python code than per-expert. WikiText-to-in-domain KL ratio jumps from <code>0.21</code> (per-expert) to <code>1.20</code> (shared <code>r768 α=256</code>) — shared LoRA shifts the model more off-task than on-task.</li>
+  <li><b>Early probes that did NOT solve it:</b>
+    <ul>
+      <li>Base routing is domain-specialized; contrastive selection (math-hot, wiki-cold) cut WikiText KL but raised Python-code KL (killed).</li>
+      <li>Online load gating (<code>top64</code>, <code>minu</code> on shared <code>r48</code>): cut drift only 30–43% (still 1.6× per-expert) and drifted ~2× more online than predicted post-hoc.</li>
+      <li>GRPO per-expert utility gradient is pure noise at this sample size (split-half Spearman <code>ρ ≈ 0.0</code>).</li>
+      <li>Sequential math → code RL stress test (Stage C, 30 steps LiveCodeBench): zero math forgetting in both arms (<code>+0.45</code> shared, <code>+0.78</code> per-expert; per-expert learned code faster: <code>+9.9</code> vs <code>+5.5</code>).</li>
+    </ul>
+  </li>
+  <li><b>Fisher sensitivity probe:</b> Give each routed expert a scalar gate <code>φ_e</code> (<code>W'_e = W_e + φ_e ΔW_e</code>) and estimate diagonal Fisher <code>F_e = E[(∂ log p(y|x) / ∂φ_e)²]</code> at <code>φ=0</code> with next-token <code>y</code> sampled from base on off-domain text.
+    <ul>
+      <li>High reliability (split-half Spearman <code>ρ = 0.83</code>) and uncorrelated with math routing load (<code>ρ = 0.21</code>; drift hubs are math-cold, median load rank 88/128).</li>
+      <li>Online Fisher exclusion of top-2 hubs/layer (<code>costx2</code>, 96/6,144 slots on <code>r48</code>, 2 seeds): WikiText KL drops <code>0.0268 → 0.0052</code> (0.19×, half of per-expert's 0.0117), code KL <code>0.0104 → 0.0022</code>, math 43.60 vs 44.28 ungated (vs ungated <code>r1</code> at identical KL = 37.90%). Non-oracle step-5 mask (<code>s5</code> α125) gets 43.78% / 0.0061 KL; zero-shot random-probe mask (<code>rand</code> α125) gets 44.93% / 0.0062 KL.</li>
+      <li><b>Key collapse from 96 → 3 experts:</b> In layers 1, 2, 3, three experts sit <b>10<sup>4</sup>–5×10<sup>5</sup>×</b> above the layer median: <code>(1,68)</code>, <code>(2,92)</code>, <code>(3,82)</code> — the exact 3 "super experts" of Su et al. (2025). Gating only those 3 (<code>SE3</code>, 0.05% of slots) reproduces 75–90% of the drift cut on every shared layout (on <code>r48 α90</code>, 2-seed math = 45.13%, WikiText KL = 0.0093 vs per-expert 45.78% / 0.0117).</li>
+    </ul>
+  </li>
+  <li><b>Downstream forgetting regime:</b> On <code>r48</code>, every arm stays within ±0.15 of base on MMLU (ARC-C and HellaSwag flat/slightly up). Real MMLU forgetting appears in shared <code>r768</code> at <code>α ≥ 192</code> (−0.48 to −0.97 pts on s42 &amp; s13; s42 rerun reproduces −0.54 [−0.90, −0.16]; s7 does not forget, +0.06). Zeroing <code>SE3</code> post-hoc recovers 94% (s42, +0.82) and 92% (s13) of MMLU — and also erases MMLU gains where plain gained.</li>
+</ul>
+
+<img src="figures/layout_drift.png" alt="Layouts tie on math; shared drifts 3-13x more on WikiText; masking 3 sink experts cuts 75-80%">
+<p class="cap">Step-30 seed-42 layouts at matched α/√r: math ties around 45.5% (left), while WikiText KL scales up to 12.8× per-expert and drops 75–80% when masking only 3/6,144 slots (right).</p>
+
+<div class="scroll">
+<table>
+  <tr><th>Adapter (Qwen s42, step 30)</th><th>Params</th><th>Math (%)</th><th>WikiText KL</th><th>Code KL</th><th>In-domain KL</th></tr>
+  <tr><td>Per-expert r6, α=32</td><td>236M</td><td>45.6</td><td>0.0095</td><td>0.0037</td><td>0.046</td></tr>
+  <tr><td>Shared-outer r16, α=52</td><td>230M</td><td>44.3</td><td>0.0126 (1.3×)</td><td>0.0051 (1.4×)</td><td>0.039</td></tr>
+  <tr><td>Shared r48, α=90</td><td>15M</td><td>45.5</td><td>0.0263 (2.8×)</td><td>0.0105 (2.8×)</td><td>0.058</td></tr>
+  <tr><td>&nbsp;&nbsp;↳ minus 3 sink experts</td><td>—</td><td>—</td><td>0.0061 (−77%)</td><td>0.0026 (−75%)</td><td>0.031</td></tr>
+  <tr><td>Shared r768, α=256</td><td>236M</td><td>45.6</td><td>0.0947 (9.9×)</td><td>0.0396 (10.7×)</td><td>0.079</td></tr>
+  <tr><td>&nbsp;&nbsp;↳ minus 3 sink experts</td><td>—</td><td>—</td><td>0.0241 (−75%)</td><td>0.0065 (−84%)</td><td>0.044</td></tr>
+  <tr><td>Shared r768, α=256 (rerun)</td><td>236M</td><td>—</td><td>0.0582 (6.1×)</td><td>0.0251 (6.8×)</td><td>0.063</td></tr>
+  <tr><td>Shared r768, α=362</td><td>236M</td><td>42.1</td><td>0.1223 (12.8×)</td><td>0.0555 (15.0×)</td><td>0.108</td></tr>
+  <tr><td>&nbsp;&nbsp;↳ minus 3 sink experts</td><td>—</td><td>—</td><td>0.0239 (−80%)</td><td>0.0057 (−90%)</td><td>0.072</td></tr>
+</table>
+</div>
+
+<h2 id="detector">4. Finding the sink experts: Fisher pilot vs. data-free detector</h2>
+<ul>
+  <li><b>Data-free token-0 detector (1–2 CPU minutes, base model only):</b>
+    <ul>
+      <li>Feed every vocab token ID as a 1-token sequence. For each <code>(layer, expert)</code> record routing share and median peak <code>|expert output|</code> before routing weight.</li>
+      <li>Flag rule: routes ≥ 50% of vocab IDs, median peak ≥ 10% of global max, AND <code>layer &lt; 0.75 × depth</code>.</li>
+      <li><b>Qwen calibration:</b> Top raw peaks are <code>(2,92)=717.3</code>, <code>(46,96)=548.7</code>, <code>(3,82)=422.6</code>, <code>(1,68)=320.1</code>, <code>(46,74)=265.6</code>. Without the depth cutoff, six layer-46 experts get flagged (<code>(46,96)</code> routes 99.95% of IDs and beats <code>(3,82)</code> and <code>(1,68)</code>). Adding Su et al.'s <code>L &lt; 0.75·depth</code> cutoff returns exact <code>SE3</code>. Margin is thin: runner-up <code>(3,107) = 68.1</code> (9.5% vs 10% cutoff).</li>
+      <li><b>Cross-model results (normalized by median expert peak):</b>
+        <ul>
+          <li><code>Qwen3-30B-A3B</code>: 3 experts <code>(1,68), (2,92), (3,82)</code>, top sink <b>1,170×</b> median.</li>
+          <li><code>DeepSeek-V2-Lite</code>: 1 expert <code>(3,54)</code>, top sink <b>828×</b> median.</li>
+          <li><code>OLMoE-1B-7B</code>: 6 experts <code>(1,11), (1,18), (2,30), (3,39), (6,18), (9,8)</code>, top sink <b>1,096×</b> median.</li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li><b>Fisher pilot (5 steps + WikiText):</b> No threshold tuning needed; separates the 3 Qwen sink experts by 4–6 orders of magnitude (<code>9.6×10³</code>, <code>4.9×10⁵</code>, <code>9.9×10⁴</code>× layer median on step-5 WikiText; <code>2.2×10⁴</code>, <code>1.6×10⁶</code>, <code>2.9×10⁵</code>× on step-30 code). Best practice: run data-free detector first, confirm with 5-step Fisher + check <code>u</code>-alignment above chance.</li>
+</ul>
+
+<img src="figures/fisher_detector.png" alt="Fisher scores layers 1-3 and data-free detector top-15 experts on Qwen">
+<p class="cap">Left: Diagonal Fisher score ÷ layer median across all 128 experts in layers 1–3 (log scale). Right: Data-free token-0 detector top-15 experts on Qwen3-30B-A3B showing the 3 flagged sink experts, excluded layer-46 spikes (hatched), and 10% cutoff.</p>
+
+<h2 id="mechanism">5. Mechanism: token-0 attention sink, rank-1 direction u, and RL alignment</h2>
+
+<div class="diagram">
+<svg viewBox="0 0 780 185" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#444"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a73e8"/>
+    </marker>
+  </defs>
+  <!-- Top row: Plain shared LoRA -->
+  <text x="12" y="20" font-size="11.5" font-weight="bold" fill="#d9531e">Plain Shared LoRA (GRPO)</text>
+  <rect x="12" y="30" width="130" height="54" rx="5" fill="#fff7f2" stroke="#f27427" stroke-width="1.3"/>
+  <text x="77" y="51" font-size="11" font-weight="bold" text-anchor="middle" fill="#222">Token 0 (any ID)</text>
+  <text x="77" y="68" font-size="9.5" text-anchor="middle" fill="#555">151.4k / 151.7k IDs route</text>
+
+  <line x1="142" y1="57" x2="174" y2="57" stroke="#444" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="176" y="30" width="172" height="54" rx="5" fill="#fff7f2" stroke="#f27427" stroke-width="1.3"/>
+  <text x="262" y="49" font-size="11" font-weight="bold" text-anchor="middle" fill="#222">3 Sink Experts (L1–L3)</text>
+  <text x="262" y="64" font-size="9.5" text-anchor="middle" fill="#555">(1,68), (2,92), (3,82)</text>
+  <text x="262" y="77" font-size="9.2" text-anchor="middle" fill="#c5221f">99.8–100% fc2 input on 1 dir u</text>
+
+  <line x1="348" y1="57" x2="380" y2="57" stroke="#444" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="382" y="30" width="176" height="54" rx="5" fill="#fff7f2" stroke="#f27427" stroke-width="1.3"/>
+  <text x="470" y="49" font-size="11" font-weight="bold" text-anchor="middle" fill="#222">Shared ΔW writes on u</text>
+  <text x="470" y="65" font-size="9.5" text-anchor="middle" fill="#c5221f">19–33% of early fc2 energy</text>
+  <text x="470" y="78" font-size="9.2" text-anchor="middle" fill="#555">(146–256× chance)</text>
+
+  <line x1="558" y1="57" x2="590" y2="57" stroke="#444" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="592" y="30" width="176" height="54" rx="5" fill="#fef2f2" stroke="#d93025" stroke-width="1.3"/>
+  <text x="680" y="49" font-size="11" font-weight="bold" text-anchor="middle" fill="#b91c1c">Corrupted Attn Sink</text>
+  <text x="680" y="65" font-size="9.5" text-anchor="middle" fill="#444">All layers L4–L47 attend to pos 0</text>
+  <text x="680" y="78" font-size="9.2" text-anchor="middle" fill="#b91c1c">→ 3–15× KL drift, −0.9 MMLU</text>
+
+  <!-- Bottom row: Sink-Null LoRA -->
+  <text x="12" y="114" font-size="11.5" font-weight="bold" fill="#1a73e8">Sink-Null LoRA (during training)</text>
+  <rect x="12" y="123" width="235" height="50" rx="5" fill="#f0f7ff" stroke="#1a73e8" stroke-width="1.3"/>
+  <text x="129" y="143" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">Project routed rows on 3 sink experts</text>
+  <text x="129" y="161" font-size="10.5" font-family="monospace" text-anchor="middle" fill="#1a73e8">x → x − (x·u)uᵀ  ⇔  A_eff = A(I − u uᵀ)</text>
+
+  <line x1="247" y1="148" x2="281" y2="148" stroke="#1a73e8" stroke-width="1.4" marker-end="url(#arrB)"/>
+
+  <rect x="283" y="123" width="225" height="50" rx="5" fill="#f0f7ff" stroke="#1a73e8" stroke-width="1.3"/>
+  <text x="395" y="143" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">Exact invariance at every step</text>
+  <text x="395" y="160" font-size="9.6" text-anchor="middle" fill="#444">ΔW·u = 0 (sink untouched); other d−1 dims train</text>
+
+  <line x1="508" y1="148" x2="542" y2="148" stroke="#1a73e8" stroke-width="1.4" marker-end="url(#arrB)"/>
+
+  <rect x="544" y="123" width="224" height="50" rx="5" fill="#edf9f3" stroke="#00a878" stroke-width="1.3"/>
+  <text x="656" y="143" font-size="11" font-weight="bold" text-anchor="middle" fill="#065f46">Standard mergeable LoRA</text>
+  <text x="656" y="160" font-size="9.6" text-anchor="middle" fill="#444">MMLU at base, math kept, KL −75% to −85%</text>
+</svg>
+</div>
+<p class="cap">Attention-sink forgetting path and training-time Sink-Null reparametrization.</p>
+
+<ul>
+  <li><b>Position-0 causal test (pre-registered threshold: pos 0 ≥ 50% of whole-expert effect):</b>
+    <ul>
+      <li>Ablating the sink experts' LoRA at <b>token 0 only</b> recovers <b>81.1%</b> of MMLU on Qwen s42 (and drops WikiText KL <code>0.0947 → 0.0280</code>, 94.5% of total KL cut) and <b>77.7%</b> on DeepSeek s13.</li>
+      <li>Ablating at <b>all tokens except token 0</b> recovers <b>−5.7%</b> on Qwen s42 (WikiText KL stays <code>0.0908</code>) and <b>−2.9%</b> on DeepSeek s13.</li>
+    </ul>
+  </li>
+  <li><b>Rank-1 token-0 input geometry (all 151,669 vocab IDs on Qwen):</b>
+    <ul>
+      <li>151,445 to 151,606 of 151,669 token IDs route to the 3 sink experts at position 0.</li>
+      <li>Top singular vector <code>u</code> energy share: <code>(1,68) fc1 = 37.0%</code> (49% at rank 16), <code>(1,68) fc2 = 99.8%</code>, <code>(2,92) fc1 = 100.0%</code>, <code>(2,92) fc2 = 100.0%</code>, <code>(3,82) fc1 = 100.0%</code>, <code>(3,82) fc2 = 100.0%</code>. Same rank-1 collapse holds on OLMoE (95–100% from layer 2 on).</li>
+    </ul>
+  </li>
+  <li><b>RL update alignment &amp; dose-response (<code>scripts/sink_dose_response.py</code>):</b>
+    <ul>
+      <li>Plain GRPO puts <b>19–33%</b> of layer 1–3 <code>fc2</code> update energy onto <code>u</code> at step 30 (146–256× chance = <code>1/768 = 0.130%</code>).</li>
+      <li>Starts immediately at <b>~40–42% by step 5</b> across all plain <code>α</code> (128, 192, 256, 362) and declines slowly to 27–38% by step 30.</li>
+      <li>Across the 8 ungated Qwen runs with MMLU, <code>sink_write_fc2</code> correlates with MMLU loss at Spearman <code>+0.67</code>, Pearson <code>+0.69</code> (partial correlation controlling for total <code>‖ΔW‖</code> = <code>+0.36</code>).</li>
+      <li>Sink-Null and whole-expert <code>SE3</code> gating hold alignment flat at <b>0.1%</b> (chance) from step 5 to step 30.</li>
+      <li>Random-direction online (<code>gate_sinkrand</code>) and token-0 online (<code>token0_se3</code>) still align strongly along <code>u</code> (16–31% at step 30).</li>
+      <li>OLMoE SFT shows zero alignment: <code>0.0007–0.22%</code> vs chance <code>0.098%</code>.</li>
+    </ul>
+  </li>
+</ul>
+
+<img src="figures/mechanism_align.png" alt="fc2 update alignment along u vs chance and step 5 to 30 trajectories">
+<p class="cap">Left: Share of layer 1–3 fc2 update energy along u at step 30 (log scale). Right: Layer-2 fc2 alignment trajectory from step 5 to step 30 across plain, random-dir, token-0 online, and Sink-Null runs.</p>
+
+<h2 id="posthoc">6. Post-hoc repair vs. training-time Sink-Null</h2>
+<ul>
+  <li><b>Post-hoc rank-1 projection works on MMLU &amp; KL:</b>
+    <ul>
+      <li>Projecting only <code>u</code> out of a trained plain checkpoint recovers <b>116.4%</b> (Qwen s42, 81.16 vs base 81.01), <b>90.8%</b> (Qwen s13), and <b>75.7%</b> (DeepSeek s13).</li>
+      <li>Agrees with whole-expert removal on 98.4% of MMLU items and gives identical WikiText KL (<code>0.02409</code> vs <code>0.02412</code>).</li>
+      <li>Rank screen <code>k ∈ {1, 4, 16}</code>: WikiText KL is <code>0.02409 / 0.02411 / 0.02407</code>, code KL <code>0.00651 / 0.00654 / 0.00653</code> — <code>k=1</code> captures everything.</li>
+      <li>Post-hoc random controls fail completely: random direction on same experts recovers −18.9% (Qwen s42), −5.8% (Qwen s13), −5.3% (DeepSeek s13); random expert recovers +2.0% (DeepSeek s13).</li>
+    </ul>
+  </li>
+  <li><b>Post-hoc projection fails on math:</b>
+    <ul>
+      <li>Post-hoc <code>u</code> removal (eval-only <code>mean@8</code>): <b>−1.52</b> [−3.17, +0.15] on s42 and <b>−2.62</b> [−4.20, −1.08] on s7 (CI below 0). Whole-expert removal: −0.95 and −3.02 [−4.60, −1.45].</li>
+      <li>Pre-registered "post-hoc <code>u</code> strictly beats whole-expert removal" test <b>failed on math</b>. By step 30, GRPO uses <code>u</code> to carry part of its math gain.</li>
+    </ul>
+  </li>
+  <li><b>Training-time Sink-Null rule:</b>
+    <div class="eq">y = W x + (α/r) · B · A_eff · x, &nbsp;&nbsp;&nbsp; A_eff = A (I − u uᵀ) &nbsp;&nbsp;(on sink experts only)</div>
+    <ul>
+      <li>Applied in the forward pass by projecting routed token rows <code>x → x − (x·u)uᵀ</code> before <code>A</code>. (Gradient projection alone leaks under Adam's per-coordinate scaling.)</li>
+      <li>Enforces <code>ΔW u = 0</code> exactly at every step while keeping all <code>d−1</code> orthogonal directions trainable.</li>
+      <li>Cost: 6 rank-1 projections per forward pass on Qwen (3 experts × 2 sites), 1 on DeepSeek. Exported merged <code>B A_eff</code> to vLLM rollout engine on every sync; trainer/rollout logprob diff = <code>0.015</code> avg (max <code>0.028</code>), matching whole-expert gating (<code>0.017</code>).</li>
+    </ul>
+  </li>
+</ul>
+
+<img src="figures/mechanism_repair.png" alt="Post-hoc ablations on MMLU and post-hoc vs training-time math deltas">
+<p class="cap">Left: Post-hoc MMLU recovery (95% CI) on Qwen s42 and DeepSeek s13 — token 0 and u carry the full effect, tokens &gt; 0 and random dir are null. Right: Post-hoc edits drop held-out math on s7 (−2.62 / −3.02 pts), whereas training-time Sink-Null preserves it (+0.55).</p>
+
+<h2 id="qwen">7. Qwen3-30B-A3B training-time results (all runs &amp; controls)</h2>
+<ul>
+  <li><b>Main step size (<code>α=256</code>, shared <code>r=768</code>, step 30):</b>
+    <ul>
+      <li>MMLU: Sink-Null finishes at <b>81.00</b> on s42 (+0.86 [+0.50, +1.25] vs plain, <b>99% recovery</b>) and <b>80.87</b> on s13 (+0.71 [+0.32, +1.10], <b>83% recovery</b>). Seed 7 stays at base (−0.07).</li>
+      <li>Math: −1.15 (s42), <b>+5.20</b> (s13, CI [+2.90, +7.50]), +0.55 (s7) vs plain. 3-seed mean: <b>45.50%</b> vs 43.97% plain (+1.53 pts).</li>
+      <li>Whole-expert gate on <code>SE3</code> online: s42 MMLU 80.99 (+0.85, +1.25 math; loses 142 / gains 139 MMLU items vs base, vs 436 lost / 314 gained for plain); s7 MMLU 80.92 (+0.65 math).</li>
+      <li>Token-0-only online gate (<code>token0_se3</code>): s42 MMLU −0.12, s7 +0.08, though raw shared adapter still aligns 13–30% on <code>u</code>.</li>
+    </ul>
+  </li>
+  <li><b>Step-size sweep (<code>α ∈ {128, 256, 362}</code>):</b>
+    <ul>
+      <li>Sink-Null holds MMLU within <b>0.22 pts of base on all 6 runs</b> (every 95% CI covers 0): s42 = −0.07, −0.01, −0.10; s13 = +0.06, −0.14, −0.22. Plain falls from +0.34/+0.46 at <code>α=128</code> to −0.90/−0.76 at <code>α=362</code>.</li>
+      <li>At <code>α=362</code>: Sink-Null beats plain by +0.80 (s42) and +0.54 (s13) MMLU, cuts code KL <code>0.055 → 0.010</code> (s42) and <code>0.052 → 0.019</code> (s13), and avoids s42's step-20 math dip (43.3 vs 36.8).</li>
+      <li>At <code>α=128</code>: plain gains +0.34/+0.46 MMLU; Sink-Null gives up that gain (−0.41 both seeds) and gains math (+5.40 s42, +1.05 s13).</li>
+    </ul>
+  </li>
+  <li><b>Specificity controls (random direction on same 3 experts vs 3 non-sink experts):</b>
+    <ul>
+      <li><b>MMLU is NOT direction-specific during training:</b> random direction on same 3 experts recovers 86% (s42) and 62% (s13) of MMLU (Sink-Null leads by only +0.12 / +0.19, inside noise). Non-sink random fails on s42 (R=5%, same-expert random beats it by +0.70 [+0.28, +1.10]) but works on s13 (R=77%).</li>
+      <li><b>Drift IS strictly specific to <code>u</code>:</b> Sink-Null Python-code KL = <b>0.004–0.010</b> across all 3 seeds. Every plain run (0.025–0.040), every random-dir same-expert run (0.029–0.036), every non-sink random run (0.027–0.028), and even half-step plain <code>α=128</code> (0.012–0.015) sit strictly above Sink-Null.</li>
+    </ul>
+  </li>
+  <li><b>Task-matched step size check:</b> Interpolating the plain <code>α</code> curve to Sink-Null's math accuracy predicts 80.85 (s42) and 80.92 (s13) MMLU vs Sink-Null's 81.00 and 80.87 — lies right on the plain trade-off curve (within 0.35 margin), achieved at full step size with lower KL than halving <code>α</code>.</li>
+</ul>
+
+<img src="figures/qwen_alpha.png" alt="Qwen MMLU vs alpha and Python-code KL across alpha=256 arms">
+<p class="cap">Left: MMLU − base across α ∈ {128, 192, 256, 362} for plain vs Sink-Null + α=256 random-dir controls. Right: Python-code KL at step 30 — every Sink-Null seed sits below all plain, random-direction, and half-step runs.</p>
+
+<img src="figures/qwen_math_kl.png" alt="Qwen held-out DAPO-Math and WikiText KL vs alpha">
+<p class="cap">Left: Held-out DAPO-Math (%) across α (mean@4). Right: WikiText-103 KL across α (plain vs Sink-Null vs α=256 controls).</p>
+
+<h3>Complete Qwen3-30B-A3B run table (shared r=768, step 30, base MMLU = 81.01)</h3>
+<div class="scroll">
+<table>
+  <tr><th>Seed</th><th>Arm</th><th>α</th><th>MMLU − base [95% CI]</th><th>DAPO (%) [95% CI]</th><th>Code KL</th><th>Wiki KL</th></tr>
+  <tr><td>42</td><td>plain</td><td>128</td><td>+0.34 [+0.01, +0.67]</td><td>43.55 [39.8, 47.3]</td><td>0.0151</td><td>0.0360</td></tr>
+  <tr><td>42</td><td>plain</td><td>192</td><td>−0.97 [−1.33, −0.61]</td><td>43.35 [39.7, 47.1]</td><td>0.0255</td><td>0.0610</td></tr>
+  <tr><td>42</td><td>plain</td><td>256</td><td>−0.87 [−1.25, −0.46]</td><td>45.55 [42.0, 49.3]</td><td>0.0396</td><td>0.0947</td></tr>
+  <tr><td>42</td><td>plain (rerun)</td><td>256</td><td>−0.54 [−0.90, −0.16]</td><td>—</td><td>0.0251</td><td>0.0582</td></tr>
+  <tr><td>42</td><td>plain</td><td>362</td><td>−0.90 [−1.35, −0.48]</td><td>42.10 [38.5, 45.5]</td><td>0.0555</td><td>0.1223</td></tr>
+  <tr><td>42</td><td><b>Sink-Null</b></td><td>128</td><td>−0.07 [−0.30, +0.17]</td><td>48.95 [45.3, 52.7]</td><td>0.0036</td><td>0.0124</td></tr>
+  <tr><td>42</td><td><b>Sink-Null</b></td><td>256</td><td><b>−0.01</b> [−0.26, +0.23]</td><td>44.40 [40.7, 48.1]</td><td><b>0.0095</b></td><td>0.0538</td></tr>
+  <tr><td>42</td><td><b>Sink-Null</b></td><td>362</td><td><b>−0.10</b> [−0.37, +0.17]</td><td>45.45 [41.9, 49.0]</td><td><b>0.0100</b></td><td>0.0278</td></tr>
+  <tr><td>42</td><td>random dir. (same 3)</td><td>256</td><td>−0.13 [−0.51, +0.26]</td><td>45.50 [41.9, 49.2]</td><td>0.0362</td><td>0.0977</td></tr>
+  <tr><td>42</td><td>non-sink random</td><td>256</td><td>−0.83 [−1.18, −0.48]</td><td>48.40 [44.9, 52.2]</td><td>0.0273</td><td>0.0619</td></tr>
+  <tr><td>42</td><td>SE3 whole-expert online</td><td>256</td><td>−0.02 [−0.26, +0.21]</td><td>46.80 (+1.25 vs plain)</td><td>0.0158</td><td>0.0842</td></tr>
+  <tr><td>13</td><td>plain</td><td>128</td><td>+0.46 [+0.15, +0.77]</td><td>44.60 [41.0, 48.3]</td><td>0.0119</td><td>0.0302</td></tr>
+  <tr><td>13</td><td>plain</td><td>192</td><td>−0.48 [−0.81, −0.16]</td><td>48.35 [44.9, 52.2]</td><td>—</td><td>—</td></tr>
+  <tr><td>13</td><td>plain</td><td>256</td><td>−0.85 [−1.27, −0.44]</td><td>41.60 [38.1, 45.4]</td><td>0.0289</td><td>0.0717</td></tr>
+  <tr><td>13</td><td>plain</td><td>362</td><td>−0.76 [−1.18, −0.35]</td><td>46.70 [43.2, 50.2]</td><td>0.0522</td><td>0.1174</td></tr>
+  <tr><td>13</td><td><b>Sink-Null</b></td><td>128</td><td>+0.06 [−0.19, +0.28]</td><td>45.65 [42.1, 49.2]</td><td>—</td><td>—</td></tr>
+  <tr><td>13</td><td><b>Sink-Null</b></td><td>256</td><td><b>−0.14</b> [−0.41, +0.11]</td><td>46.80 [43.3, 50.6]</td><td><b>0.0043</b></td><td>0.0158</td></tr>
+  <tr><td>13</td><td><b>Sink-Null</b></td><td>362</td><td><b>−0.22</b> [−0.48, +0.02]</td><td>44.10 [40.5, 47.7]</td><td><b>0.0193</b></td><td>0.0953</td></tr>
+  <tr><td>13</td><td>random dir. (same 3)</td><td>256</td><td>−0.33 [−0.70, +0.03]</td><td>46.55 [42.8, 50.0]</td><td>0.0289</td><td>0.0714</td></tr>
+  <tr><td>13</td><td>non-sink random</td><td>256</td><td>−0.20 [−0.58, +0.16]</td><td>44.90 [41.3, 48.4]</td><td>0.0284</td><td>0.0666</td></tr>
+  <tr><td>7</td><td>plain</td><td>256</td><td>+0.06 [−0.31, +0.41]</td><td>44.75 [40.9, 48.4]</td><td>0.0251</td><td>0.0634</td></tr>
+  <tr><td>7</td><td><b>Sink-Null</b></td><td>256</td><td>−0.07 [−0.33, +0.20]</td><td>45.30 [41.8, 48.9]</td><td><b>0.0059</b></td><td>0.0251</td></tr>
+</table>
+</div>
+
+<h2 id="transfer">8. Transfer to DeepSeek-V2-Lite &amp; SFT boundary</h2>
+<ul>
+  <li><b>DeepSeek-V2-Lite (GRPO on GSM8K, shared <code>r=256, α=512</code>, 40 steps, 1 sink expert <code>(3,54)</code> of 1,664):</b>
+    <ul>
+      <li>Plain forgets on all 3 seeds (−0.49, −0.73, −4.72 MMLU); seed 13 degrades late on GSM8K too (45.2% at step 30 → 30.3% at step 40).</li>
+      <li>Post-hoc on s13: removing <code>(3,54)</code> recovers <b>80.8%</b> (+3.82 [+3.19, +4.46]); removing <code>u</code> alone recovers <b>75.7%</b>; token-0 only recovers <b>77.7%</b>; WikiText KL drops <code>0.78 → 0.23</code>. Random dir (−5.3%) and random expert (+2.0%) leave KL at 0.78.</li>
+      <li>Training-time <b>Sink-Null (<code>fc2</code>)</b> gives the best full-step 3-seed means: <b>GSM8K 46.1%</b> vs 40.4% plain (+5.74), <b>MMLU 57.56</b> vs 56.16 (loss shrinks 1.98 → 0.58). On s13: +16.68 GSM8K, +3.88 MMLU.</li>
+      <li>Beats random direction on GSM8K on every seed (+11.37, +4.47, +3.56; all 95% CIs &gt; 0), while random direction again protects MMLU nearly as well (57.22).</li>
+      <li>Negative results on DeepSeek: whole-expert gate (39.9% GSM8K, 53.76 MMLU) and dual-side Sink-Null (41.1%, 55.98) both hurt MMLU vs plain. On s42 specifically, Sink-Null drops −4.93 GSM8K vs plain. Half-LR gets higher 3-seed GSM8K (50.1%) with slightly lower MMLU (57.17).</li>
+    </ul>
+  </li>
+  <li><b>SFT boundary — sink carries nothing under SFT:</b>
+    <ul>
+      <li><b>Qwen3-30B-A3B SFT on MetaMathQA:</b> loses −0.38 [−0.66, −0.11] MMLU (GSM8K 83.7 base → 82.6; failed pre-reg precondition CI &lt; −1.0). Masking <code>SE3</code> recovers +0.06 [−0.16, +0.27], identical to 3 random experts (+0.05 [−0.16, +0.26]). Sink experts rank 13th, 87th, and 120th in their layers by update norm.</li>
+      <li><b>OLMoE-1B-7B high-LR SFT on GSM8K (LR <code>2e-3</code>, 3 seeds):</b> loses 2.33 MMLU pts on average (−2.03, −3.21, −1.75) while gaining ~29 pts GSM8K. Normalized sink strength matches Qwen (1,096× vs 1,170×) and token-0 inputs are still rank-1 (95–100%), yet <b>every expert gate fails</b> (−0.54 to +0.16 MMLU). Lowering LR 2×/4× recovers 68% / 86% (+1.58 / +2.01 MMLU) and raises GSM8K (+1.78 / +2.87).</li>
+    </ul>
+  </li>
+</ul>
+
+<img src="figures/deepseek_sft.png" alt="DeepSeek-V2-Lite 3-seed GSM8K and MMLU + OLMoE SFT boundary">
+<p class="cap">Left: DeepSeek-V2-Lite 3-seed GSM8K means (dots = seeds; parens = 3-seed ΔMMLU vs base 58.14). Right: OLMoE-1B-7B high-LR SFT — all expert gates fail, while lower LR and rank-1 LoRA recover 58–86% of the 2.33-pt MMLU loss.</p>
+
+<h3>DeepSeek-V2-Lite full 3-seed table (step 40; base GSM8K = 26.16, MMLU = 58.14)</h3>
+<div class="scroll">
+<table>
+  <tr><th>Arm (during training)</th><th>s42 GSM / MMLU</th><th>s7 GSM / MMLU</th><th>s13 GSM / MMLU</th><th>Mean GSM8K</th><th>Mean MMLU (Δbase)</th></tr>
+  <tr><td>Plain LoRA</td><td>44.96 / 57.65</td><td>45.87 / 57.41</td><td>30.33 / 53.42</td><td>40.39</td><td>56.16 (−1.98)</td></tr>
+  <tr><td><b>Sink-Null (fc2)</b></td><td>40.03 / 57.21</td><td>51.33 / 58.18</td><td>47.01 / 57.30</td><td><b>46.12</b></td><td><b>57.56 (−0.58)</b></td></tr>
+  <tr><td>Random dir. (fc2)</td><td>28.66 / 56.47</td><td>46.85 / 57.83</td><td>43.44 / 57.36</td><td>39.65</td><td>57.22 (−0.92)</td></tr>
+  <tr><td>Sink-Null (dual side)</td><td>34.72 / 55.19</td><td>50.49 / 57.59</td><td>38.06 / 55.16</td><td>41.09</td><td>55.98 (−2.16)</td></tr>
+  <tr><td>Whole-expert gate</td><td>37.91 / 50.90</td><td>45.49 / 57.93</td><td>36.39 / 52.47</td><td>39.93</td><td>53.77 (−4.37)</td></tr>
+  <tr><td>Half step (α=256)</td><td>47.46 / 57.44</td><td>49.13 / 57.61</td><td>36.32 / 55.33</td><td>44.30</td><td>56.79 (−1.35)</td></tr>
+  <tr><td>Half LR (5e-5)</td><td>52.01 / 57.80</td><td>49.58 / 56.22</td><td>48.82 / 57.48</td><td>50.14</td><td>57.17 (−0.97)</td></tr>
+</table>
+</div>
+
+<h3>OLMoE-1B-7B high-LR SFT table (3 seeds pooled vs ungated; base MMLU loss = 2.33 pts)</h3>
+<div class="scroll">
+<table>
+  <tr><th>Arm (during training)</th><th class="tl">Experts gated</th><th>ΔMMLU [95% CI]</th><th>Recovered</th><th>ΔGSM8K</th></tr>
+  <tr><td>Fisher hard gate</td><td class="tl">(2,30)</td><td>−0.24 [−0.55, +0.06]</td><td>0%</td><td>−1.09</td></tr>
+  <tr><td>Fisher soft gate</td><td class="tl">soft weights</td><td>+0.16 [−0.15, +0.45]</td><td>7%</td><td>−0.80</td></tr>
+  <tr><td>Activation rule (Su et al.)</td><td class="tl">(1,9), (1,18), (2,30), (4,27)</td><td>−0.05 [−0.37, +0.25]</td><td>0%</td><td>−1.67</td></tr>
+  <tr><td>Detector's 6 experts</td><td class="tl">(1,11), (1,18), (2,30), (3,39), (6,18), (9,8)</td><td>−0.54 [−0.84, −0.21]</td><td>worse</td><td>+0.00</td></tr>
+  <tr><td>Random expert (control)</td><td class="tl">(2,8)</td><td>−0.85 [−1.13, −0.56]</td><td>worse</td><td>−0.25</td></tr>
+  <tr><td>2× lower LR</td><td class="tl">none</td><td>+1.58 [+1.25, +1.90]</td><td>68%</td><td>+1.78</td></tr>
+  <tr><td>4× lower LR</td><td class="tl">none</td><td>+2.01 [+1.65, +2.38]</td><td>86%</td><td>+2.87</td></tr>
+  <tr><td>Rank-1 LoRA</td><td class="tl">none</td><td>+1.36 [+0.98, +1.74]</td><td>58%</td><td>+0.65</td></tr>
+</table>
+</div>
+
+<h2 id="prereg">9. Pre-registration log, deviations, bugs caught &amp; open questions</h2>
+
+<h3>Pre-registered confirmatory tests (U = plain, SN = Sink-Null, RAND = random dir)</h3>
+<div class="scroll">
+<table>
+  <tr><th>Test</th><th class="tl">Pre-registered rule</th><th class="tl">Verdict</th></tr>
+  <tr><td>Post-hoc SE3 removal, s42</td><td class="tl">CI lo &gt; 0; full recovery if vs-base CI hi ≥ 0</td><td class="tl"><span class="pass">PASS</span> — full recovery (+0.82 [+0.43, +1.20])</td></tr>
+  <tr><td>Training-time SE3 gate, s42</td><td class="tl">CI lo &gt; 0; math ≥ −1.5</td><td class="tl"><span class="pass">PASS</span> — +0.85 [+0.46, +1.23], math +1.25</td></tr>
+  <tr><td>s7 replications</td><td class="tl">Precondition: U − base CI hi &lt; 0</td><td class="tl"><span class="muted">UNINFORMATIVE</span> — s7 does not forget (+0.06)</td></tr>
+  <tr><td>Token-0 test</td><td class="tl">R(pos0) ≥ 0.5 and pos0 − U CI lo &gt; 0</td><td class="tl"><span class="pass">PASS</span> — R = 0.86 [0.59, 1.15]</td></tr>
+  <tr><td>Sink-Null rank screen</td><td class="tl">Smallest k ∈ {1,4,16} with Wiki KL ≤ 0.0413</td><td class="tl"><span class="pass">PASS</span> — all pass (~0.0241), picked k=1</td></tr>
+  <tr><td>Post-hoc u beats SE3</td><td class="tl">R(SN) ≥ 0.5, s7 math ≥ −1.5, s7 SN &gt; SE3, R(RAND) &lt; 0.5</td><td class="tl"><span class="fail">FAIL</span> on math (−2.62 on s7); other rules pass</td></tr>
+  <tr><td>Detector calibration (Qwen)</td><td class="tl">Must return exact SE3</td><td class="tl"><span class="fail">FAIL as written</span> — amended with L &lt; 0.75·depth</td></tr>
+  <tr><td>OLMoE training-time gate</td><td class="tl">Pooled CI lo &gt; 0, R ≥ 0.5; GSM8K ≥ −2.0</td><td class="tl"><span class="fail">FAIL</span> MMLU (−0.54); GSM8K pass</td></tr>
+  <tr><td>Training-time SN, s42</td><td class="tl">SN − U CI lo &gt; 0, R ≥ 0.5; math ≥ −1.5</td><td class="tl"><span class="pass">PASS</span> — +0.86, R=0.99, math −1.15</td></tr>
+  <tr><td>Replication, s13</td><td class="tl">Same rules if U forgets</td><td class="tl"><span class="pass">PASS</span> — +0.71, R=0.83, math +5.20</td></tr>
+  <tr><td>Step-size robustness</td><td class="tl">SN at α=128/256/362: MMLU−base CI hi ≥ 0</td><td class="tl"><span class="pass">PASS</span> on all 6 runs</td></tr>
+  <tr><td>Task-matched step size</td><td class="tl">SN vs plain α curve at SN math, margin 0.35</td><td class="tl"><span class="muted">ON CURVE</span> — neither above nor below</td></tr>
+  <tr><td>Training-time RAND</td><td class="tl">SN − RAND CI lo &gt; 0 and R(RAND) &lt; 0.5</td><td class="tl"><span class="fail">FAIL</span> — RAND recovers R=0.86 (s42), 0.62 (s13)</td></tr>
+  <tr><td>Non-sink expert control</td><td class="tl">R(non-sink) &lt; 0.5 and RAND − non-sink CI lo &gt; 0</td><td class="tl">s42 <span class="pass">PASS</span> (R=0.05); s13 <span class="fail">FAIL</span> (R=0.77)</td></tr>
+</table>
+</div>
+
+<h3>Logged deviations &amp; bugs caught</h3>
+<ul>
+  <li><b>Deviations:</b> (1) Detector depth cutoff <code>L &lt; 0.75·depth</code> borrowed from Su et al. to exclude layer-46 spikes (logged before OLMoE runs). (2) Early raw-peak comparison read OLMoE's sink as 13× weaker; normalizing by median expert peak showed parity (1,096× vs 1,170×). (3) DeepSeek stage-0 required ≥1.5 MMLU drop before lock; screen gave −0.99 and fallback diverged, so DeepSeek is flagged exploratory. (4) DeepSeek collapse redefined as GSM8K &lt; base before reading remaining runs (one plain run kept 45% accuracy while dropping answer marker).</li>
+  <li><b>Bugs caught during runs:</b>
+    <ul>
+      <li>Stage C weights-only resume did not refresh fp32 optimizer master weights → adapter reset after step 1 (entropy jumped 0.37 → 0.97). Fixed with unit tests and Stage C rerun.</li>
+      <li>LiveCodeBench grader crashed under Ray's <code>spawn</code> start method → fixed with <code>fork</code> context + regression test.</li>
+      <li>vLLM port collision between two GPU schedulers caught before corrupting runs.</li>
+    </ul>
+  </li>
+</ul>
+
+<h3>Implementation &amp; repo map</h3>
+<ul>
+  <li><b>Projection in SkyRL/Megatron:</b> grouped GEMM batches routed tokens per expert; Sink-Null projects rows on the device holding each sink expert before <code>A</code>: <code>x → x − (x·u)uᵀ</code>. Export merges <code>s·B·A(I − u uᵀ)</code> identically for vLLM rollouts.</li>
+  <li><b>Key scripts &amp; data in repo:</b> <code>sink-null/code/figures.py</code> + <code>sink-null/code/figure-inputs.json</code> (full snapshot of all KL, MMLU CIs, Fisher scores, detector outputs, alignment shares), <code>sink-null/data/{qwen_runs,deepseek_runs,repair}.csv</code>.</li>
+  <li><b>Practical recipe:</b> Run CPU token-0 detector → confirm with 5-step Fisher pilot → verify pilot <code>fc2</code> update aligns with <code>u</code> above chance → if yes, apply <code>A_eff = A(I − u uᵀ)</code> during training; if no (e.g. SFT), use smaller LR / step size instead.</li>
+</ul>
+
+<h3>Caveats &amp; open questions</h3>
+<ul>
+  <li>Qwen prevention rests on 2 forgetting seeds (s42, s13; s7 does not forget) with &lt;1 pt absolute MMLU delta (~0.3 pt rerun spread on s42).</li>
+  <li>Training-time MMLU protection is not strictly specific to <code>u</code> (random dir on same 3 experts recovers 62–86%); off-domain KL reduction IS strictly specific to <code>u</code>.</li>
+  <li>MMLU is the only forgetting benchmark that moves (ARC-C flat; KL separates arms cleanly but only loosely predicts MMLU).</li>
+  <li><b>Open:</b> (1) Why does a random rank-1 constraint on early-layer experts still protect MMLU during training? (2) Why do layer-46 experts produce massive token-0 spikes? (3) Does Sink-Null stack with a smaller step size? (4) Denser step-size curve to separate Sink-Null vs plain at equal task accuracy.</li>
 </ul>
 
 </body>
