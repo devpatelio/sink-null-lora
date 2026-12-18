@@ -3,82 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sink-Null LoRA — Notes</title>
+<title>sink-null lora — notes</title>
 <style>
-body{max-width:740px;margin:40px auto;padding:0 20px;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#111;background:#fff}
-h1{font-size:1.6em;margin:0 0 6px}
-h2{font-size:1.15em;margin:28px 0 8px}
-p,ul{margin:0 0 12px}
-li{margin-bottom:5px}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:#f4f4f4;padding:1px 4px}
-img{display:block;max-width:100%;height:auto;margin:16px 0 6px}
-.cap{font-size:.85em;color:#555;margin:0 0 20px}
-.meta{font-size:.9em;color:#555;margin:0 0 24px}
-table{border-collapse:collapse;font-size:.9em;margin:12px 0 16px;width:100%}
-th,td{border-bottom:1px solid #ddd;padding:6px 8px;text-align:right}
-th:first-child,td:first-child{text-align:left;padding-left:0}
+body{max-width:780px;margin:32px auto;padding:0 18px;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#111;background:#fff}
+h1{font-size:1.35em;margin:0 0 4px}
+h2{font-size:1.05em;margin:26px 0 6px}
+p,ul{margin:0 0 10px}
+ul{padding-left:1.25em}
+li{margin-bottom:4px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:#f3f3f3;padding:1px 4px}
+img{display:block;max-width:100%;height:auto;margin:14px 0 18px}
+.sub{color:#555;font-size:.9em;margin-bottom:20px}
 </style>
 </head>
 <body>
 
-<h1>Sink-Null LoRA</h1>
-<p class="meta">Rough notes (WIP). Code: <a href="https://github.com/devpatelio/sink-null-lora">github.com/devpatelio/sink-null-lora</a></p>
+<h1>sink-null lora (rough notes)</h1>
+<p class="sub">wip / scratchpad — repo: <a href="https://github.com/devpatelio/sink-null-lora">github.com/devpatelio/sink-null-lora</a></p>
 
-<h2>TL;DR</h2>
-<p>Sharing one LoRA across all routed experts in an MoE matches per-expert LoRA on math RL with 16&times; fewer parameters, but drifts 3&ndash;15&times; more off-domain and drops MMLU at larger step sizes.</p>
-<p>3 of 6,144 experts in Qwen3-30B-A3B carry 75&ndash;90% of that drift through the token-0 attention sink. Projecting out their token-0 input direction <code>u</code> during training (<code>A &rarr; A(I - uu<sup>T</sup>)</code>) stops the MMLU drop with no task cost and stays mergeable like standard LoRA.</p>
-
-<img src="figures/fig2_problem.png" alt="Shared vs per-expert LoRA">
-<p class="cap">Qwen3-30B-A3B GRPO on DAPO-math: shared LoRA ties per-expert on math, drifts up to 13&times; more on WikiText, and drops MMLU at &alpha; &ge; 192.</p>
-
-<h2>Mechanism</h2>
+<h2>tldr</h2>
 <ul>
-  <li>On Qwen3-30B-A3B (48 layers &times; 128 experts), a 5-step Fisher score and a data-free detector both flag the same 3 "super experts": <code>(1, 68)</code>, <code>(2, 92)</code>, <code>(3, 82)</code>. Zeroing only those 3 experts' LoRA cuts off-domain KL by 75&ndash;90% and restores MMLU.</li>
-  <li>Across all 151,669 vocab IDs, 99.8&ndash;100% of token-0 input energy into those experts' <code>fc2</code> sits on one unit direction <code>u</code>.</li>
-  <li>Ablating their LoRA at token 0 alone recovers 81% of lost MMLU on Qwen (78% on DeepSeek-V2-Lite). Ablating it on all tokens except token 0 does nothing (&minus;6% and &minus;3%).</li>
-  <li>Plain GRPO puts 19&ndash;33% of its early-layer <code>fc2</code> update norm onto <code>u</code> (146&ndash;256&times; chance). SFT on OLMoE and Qwen does not align with <code>u</code>.</li>
+  <li>shared LoRA across all routed MoE experts = same math RL perf as per-expert LoRA w/ 16&times; fewer params (14.8M vs 236M on Qwen3-30B-A3B)</li>
+  <li>problem: shared LoRA drifts 3&ndash;15&times; more off-domain (WikiText/code KL) &amp; drops MMLU ~0.86 pts once &alpha; &ge; 192</li>
+  <li>root cause: 3/6,144 experts (<code>(1,68)</code>, <code>(2,92)</code>, <code>(3,82)</code>) write the token-0 attention sink; token-0 inputs into them are basically rank-1 along one dir <code>u</code>; GRPO dumps 19&ndash;33% of early-layer <code>fc2</code> update norm onto <code>u</code></li>
+  <li>fix: project <code>u</code> out of those 3 experts' LoRA input during training: <code>A &rarr; A(I - uu<sup>T</sup>)</code>. stays linear/mergeable, experts still train on everything &perp; <code>u</code></li>
 </ul>
 
-<img src="figures/fig3_where.png" alt="Fisher score and 3 super experts">
-<p class="cap">Fisher score singles out 3/6,144 experts; removing only their LoRA removes 75&ndash;90% of drift and restores MMLU.</p>
-
-<img src="figures/fig4_mechanism.png" alt="Token-0 sink mechanism">
-<p class="cap">Token-0 inputs concentrate on <code>u</code>; the MMLU loss lives at token 0; GRPO writes along <code>u</code> while SFT does not.</p>
-
-<h2>Method</h2>
-<p>Find the sink experts (5-step Fisher pilot or base-model activation check) and compute each sink expert's unit token-0 input direction <code>u</code>. Reparametrize only those experts' LoRA input as:</p>
-<p><code>W' = W + (&alpha;/r) B A (I - u u<sup>T</sup>)</code></p>
-<p>Every expert keeps training on all orthogonal directions, and the result merges into <code>W</code> with zero inference overhead.</p>
-
-<h2>Experiments</h2>
+<h2>why it happens</h2>
 <ul>
-  <li><b>Qwen3-30B-A3B (GRPO on DAPO-math):</b> shared rank-768 LoRA on expert <code>fc1</code>/<code>fc2</code> (attention/router frozen), 30 steps in SkyRL, &alpha; &isin; {128, 192, 256, 362}, seeds 42, 13, 7. Controls: plain LoRA, random direction on same 3 experts, random direction on 3 non-sink experts. Evaluated on 500 held-out DAPO problems (4 samples), full 5-shot MMLU (14,042 items), and WikiText / Python-code KL.</li>
-  <li><b>DeepSeek-V2-Lite (GRPO on GSM8K):</b> 3 seeds (42, 7, 13) vs plain LoRA, random direction, whole-expert gating, half step, half LR.</li>
-  <li><b>Post-hoc repair:</b> project <code>u</code> out of already-trained plain checkpoints on Qwen and DeepSeek vs random direction / random expert.</li>
-  <li><b>SFT control:</b> high-LR SFT on OLMoE-1B-7B (GSM8K, 3 seeds) and Qwen3-30B-A3B (MetaMathQA).</li>
+  <li>5-step Fisher score (or data-free base-model activation check) singles out the exact same 3 super experts in layers 1&ndash;3</li>
+  <li>zeroing only those 3 experts' LoRA kills 75&ndash;90% of off-domain KL and brings MMLU back to base</li>
+  <li>99.8&ndash;100% of token-0 input energy into their <code>fc2</code> lies on a single unit vector <code>u</code> across all 151,669 vocab IDs</li>
+  <li>causal check: ablating those 3 experts' LoRA <b>at token 0 only</b> recovers 81% of MMLU loss on Qwen (78% DeepSeek); ablating on <b>all tokens except token 0</b> recovers nothing (&minus;6% / &minus;3%)</li>
+  <li>RL-specific: GRPO aligns <code>fc2</code> updates 146&ndash;256&times; above chance with <code>u</code>; SFT (OLMoE + Qwen MetaMathQA) doesn't</li>
 </ul>
 
-<img src="figures/fig6_results.png" alt="Qwen3-30B-A3B results">
-<p class="cap">Qwen3-30B-A3B: Sink-Null holds MMLU near base across &alpha; &isin; {128, 256, 362} without hurting math, and cuts Python-code KL from 0.025&ndash;0.040 to 0.004&ndash;0.010.</p>
+<img src="figures/sink_ablation.png" alt="Off-domain KL and post-hoc ablation">
 
-<img src="figures/fig7_transfer.png" alt="DeepSeek-V2-Lite and post-hoc repair">
-<p class="cap">DeepSeek-V2-Lite 3-seed means (a) and post-hoc repair on both models (b).</p>
-
-<h2>Findings</h2>
-<table>
-  <tr><th>Run</th><th>Plain</th><th>Sink-Null</th><th>Delta</th></tr>
-  <tr><td>Qwen &alpha;=256, s42 MMLU (base 81.01)</td><td>80.14</td><td>81.00</td><td>+0.86 (99% rec.)</td></tr>
-  <tr><td>Qwen &alpha;=256, s13 MMLU (base 81.01)</td><td>80.16</td><td>80.87</td><td>+0.71 (83% rec.)</td></tr>
-  <tr><td>Qwen &alpha;=256, 3-seed DAPO math</td><td>43.97%</td><td>45.50%</td><td>+1.53 pts</td></tr>
-  <tr><td>Qwen &alpha;=256, Python-code KL</td><td>0.025&ndash;0.040</td><td>0.004&ndash;0.010</td><td>&minus;75% to &minus;85%</td></tr>
-  <tr><td>DeepSeek-V2-Lite, 3-seed GSM8K</td><td>40.39%</td><td>46.12%</td><td>+5.74 pts</td></tr>
-  <tr><td>DeepSeek-V2-Lite, 3-seed MMLU (base 58.14)</td><td>56.16</td><td>57.56</td><td>+1.40 pts</td></tr>
-</table>
+<h2>method</h2>
 <ul>
-  <li>MMLU stays within 0.22 pts of base on Qwen across all tested &alpha;, including &alpha;=362 where plain drops 0.76&ndash;0.90 pts.</li>
-  <li>Random direction on the same 3 experts or 3 non-sink experts fails to cut Python-code KL (0.027&ndash;0.036) and fails post-hoc repair (&minus;19% to &minus;5% vs 76&ndash;116%).</li>
-  <li>On DeepSeek-V2-Lite seed 13 (the seed that degrades under plain GRPO), Sink-Null adds +16.7 GSM8K and +3.9 MMLU.</li>
-  <li>SFT boundary: under high-LR SFT on OLMoE and Qwen, updates do not align with <code>u</code> and expert gating has no effect; lower LR fixes SFT forgetting instead.</li>
+  <li>step 1: detect sink experts (5-step Fisher pilot or base activation norm) &amp; compute unit token-0 input direction <code>u<sub>e</sub></code></li>
+  <li>step 2: train normally, except for sink experts replace <code>W<sub>e</sub> + (&alpha;/r)BA</code> with <code>W<sub>e</sub> + (&alpha;/r)BA(I - u<sub>e</sub>u<sub>e</sub><sup>T</sup>)</code></li>
+  <li>merges into base weights identically to normal LoRA, 0 inference overhead</li>
+</ul>
+
+<h2>experiments</h2>
+<ul>
+  <li><b>Qwen3-30B-A3B:</b> GRPO on DAPO-math in SkyRL, shared r=768 LoRA on expert <code>fc1</code>/<code>fc2</code> (attn + router frozen), 30 steps, lr=1e-4, &alpha; &isin; {128, 192, 256, 362}, seeds 42/13/7. eval: 500 held-out DAPO (mean@4), full 5-shot MMLU (14,042), WikiText + Python KL. controls: plain, rand dir on same 3 experts, rand dir on 3 non-sink experts</li>
+  <li><b>DeepSeek-V2-Lite:</b> GRPO on GSM8K, 3 seeds (42, 7, 13) vs plain, rand dir, whole-expert gate, half step, half LR</li>
+  <li><b>post-hoc repair:</b> project <code>u</code> out of already-trained plain adapters on Qwen + DeepSeek</li>
+  <li><b>SFT negative control:</b> OLMoE-1B-7B (GSM8K, 3 seeds) &amp; Qwen3-30B-A3B (MetaMathQA)</li>
+</ul>
+
+<img src="figures/qwen_alpha.png" alt="Qwen3-30B-A3B MMLU and DAPO vs alpha">
+
+<img src="figures/deepseek_3seed.png" alt="DeepSeek-V2-Lite 3-seed GSM8K and MMLU">
+
+<h2>findings</h2>
+<ul>
+  <li><b>Qwen MMLU (&alpha;=256, base 81.01):</b> plain drops to 80.14 (s42) / 80.16 (s13); Sink-Null stays at 81.00 / 80.87 (99% &amp; 83% recovered). holds across &alpha; &isin; {128, 256, 362} (all within 0.22 pts of base)</li>
+  <li><b>Qwen math (&alpha;=256, 3-seed DAPO):</b> 45.50% Sink-Null vs 43.97% plain (+1.53 pts)</li>
+  <li><b>Qwen code KL (&alpha;=256):</b> 0.004&ndash;0.010 Sink-Null vs 0.025&ndash;0.040 plain and rand-dir controls (0.027&ndash;0.036)</li>
+  <li><b>DeepSeek-V2-Lite (3-seed mean):</b> GSM8K 40.4 &rarr; 46.1 (+5.7 pts), MMLU 56.16 &rarr; 57.56 (+1.40 pts; base 58.14). on seed 13 (where plain tanks): +16.7 GSM8K, +3.9 MMLU. note: half LR gets higher GSM8K (50.1) but worse MMLU (&minus;0.97 vs &minus;0.58)</li>
+  <li><b>post-hoc repair:</b> projecting out just <code>u</code> recovers 76&ndash;116% of lost MMLU; random dir (&minus;19% to &minus;5%) and random expert (+2%) do nothing</li>
+  <li><b>where it doesn't apply:</b> SFT forgetting (OLMoE / Qwen SFT) doesn't go through sink experts; expert gating does nothing there, lowering LR fixes it</li>
 </ul>
 
 </body>
