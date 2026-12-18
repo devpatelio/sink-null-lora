@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sink-Null LoRA</title>
+<meta name="description" content="Research notes on Sink-Null LoRA: why shared LoRA forgets during MoE RL post-training and how projecting out the token-0 sink direction fixes it.">
+<style>
+@font-face{font-family:"Source Serif 4";font-weight:400;font-display:swap;src:url(fonts/SourceSerif4-Regular.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-weight:600;font-display:swap;src:url(fonts/SourceSerif4-Semibold.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-weight:400;font-style:italic;font-display:swap;src:url(fonts/SourceSerif4-It.woff2) format("woff2")}
+:root{
+  --bg:#fff;--ink:#282828;--muted:#676767;--rule:#e2e1df;--soft:#f3f3f2;--line:#c9c7c4;--accent:#0155bf;
+  --serif:"Iowan Old Style","Iowan Old Style BT",Charter,"Bitstream Charter","Source Serif 4",Georgia,serif;
+  --sans:"GT America",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"GT America Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light
+}
+:root[data-theme=dark]{
+  --bg:#161616;--ink:#e9e7e4;--muted:#a4a19d;--rule:#333231;--soft:#222120;--line:#4c4a48;--accent:#8ab8f5;
+  color-scheme:dark
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--serif);-webkit-font-smoothing:antialiased;overflow-x:clip;counter-reset:fig}
+a{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 30%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+p{margin:0 0 1.25rem}
+ul,ol{padding-left:1.3em;margin:0 0 1.25rem}
+li{margin-bottom:.45rem}
+h1,h2,h3{font-weight:600;line-height:1.3;text-wrap:balance}
+h2{font-size:25px;margin:3.2rem 0 .9rem}
+code{font:.85em var(--mono);background:var(--soft);padding:1px 5px;border-radius:3px}
+
+/* top bar */
+.top{font:14px/1.4 var(--sans);max-width:1180px;margin:auto;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.top b{font-weight:500}
+.top nav{display:flex;gap:20px;align-items:center}
+.top a{text-decoration:none;color:var(--muted)}.top a:hover{color:var(--ink)}
+.top button{border:0;background:none;padding:6px 0;color:var(--muted);cursor:pointer}.top button:hover{color:var(--ink)}
+.top #theme{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0}
+.top #theme svg{width:15px;height:15px;display:none}
+.top #theme .moon{display:block}
+:root[data-theme=dark] .top #theme .moon{display:none}
+:root[data-theme=dark] .top #theme .sun{display:block}
+
+/* header */
+.head{max-width:740px;margin:48px auto 0;padding:0 24px;text-align:center}
+h1{font-size:38px;line-height:1.2;margin:0 0 12px;letter-spacing:-.01em}
+.sub{font-size:19px;line-height:1.45;font-style:italic;color:var(--muted);margin:0 auto 22px;max-width:600px;text-wrap:balance}
+.authors{list-style:none;padding:0 0 6px;margin:0 0 10px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;font:15px/1.4 var(--sans)}
+.authors li{margin:0}
+.authors a{text-decoration:none;border-bottom:1px solid var(--rule)}.authors a:hover{border-color:currentColor}
+.date{font:14px/1.4 var(--sans);color:var(--muted);margin:0 0 28px}
+
+/* body */
+article{max-width:708px;margin:0 auto;padding:0 24px 80px}
+.toc{display:none}
+@media(min-width:1260px){
+  .toc{display:block;position:fixed;left:max(20px,calc(50vw - 640px));top:110px;width:150px;font:13px/1.35 var(--sans)}
+  .toc a{display:block;color:var(--muted);text-decoration:none;padding:5px 0 5px 12px;position:relative}
+  .toc a:hover,.toc a.at{color:var(--ink)}
+  .toc a.at::before{content:"";position:absolute;left:0;top:11px;width:4px;height:4px;border-radius:50%;background:var(--ink)}
+}
+
+/* headline numbers */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin:0 0 2.4rem;padding:18px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.stats b{display:block;font:400 34px/1.1 var(--serif);letter-spacing:-.02em;margin-bottom:5px}
+.stats span{font:13px/1.4 var(--sans);color:var(--muted);display:block}
+
+/* equation */
+.eq{font:15px/1.6 var(--mono);background:var(--soft);border-radius:4px;padding:14px 18px;margin:1rem 0 1.4rem;overflow-x:auto}
+
+/* figures */
+figure{margin:2rem 0 2.4rem;font:14px/1.5 var(--sans)}
+@media(min-width:960px){figure.wide{margin-left:-110px;margin-right:-110px}}
+figure img{display:block;width:100%;height:auto;border-radius:4px;background:#fff}
+:root[data-theme=dark] figure img{padding:10px}
+figcaption{font-size:13px;line-height:1.45;color:var(--muted);margin:12px auto 0;max-width:680px}
+figcaption::before{counter-increment:fig;content:"Figure " counter(fig) ": ";font-weight:500;color:var(--ink)}
+
+/* tables */
+.scroll{overflow-x:auto;margin:1.2rem 0 1.8rem}
+table{width:100%;min-width:500px;border-collapse:collapse;font:14px/1.4 var(--sans);font-variant-numeric:tabular-nums;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+th,td{text-align:right;padding:8px 10px}
+th{font-weight:500;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+tbody td:first-child{font-weight:600}
+
+footer{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--rule);font:13.5px/1.6 var(--sans);color:var(--muted)}
+
+@media(max-width:700px){
+  .head{margin-top:26px}
+  h1{font-size:29px}
+  .sub{font-size:17px}
+  h2{font-size:22px;margin-top:2.6rem}
+  .stats{grid-template-columns:1fr 1fr;gap:16px}
+  .stats b{font-size:28px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <b>Sink-Null LoRA</b>
+  <nav aria-label="Links">
+    <a href="https://github.com/devpatelio/sink-null-lora">Code</a>
+    <button type="button" id="theme" aria-label="Switch theme" title="Toggle theme">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3a7 7 0 0 0 11.5 11.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.2M12 18.8V21M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M3 12h2.2M18.8 12H21M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6"/></svg>
+    </button>
+  </nav>
+</header>
+
+<div class="head">
+  <h1>Sink-Null LoRA</h1>
+  <p class="sub">Brief research notes on MoE attention-sink forgetting under shared LoRA RL. Full write-up forthcoming.</p>
+  <ul class="authors">
+    <li><a href="https://devpatelio.com/">Dev Patel</a></li>
+  </ul>
+  <p class="date">UC Berkeley &middot; December 2026</p>
+</div>
+
+<nav class="toc" id="toc" aria-label="Contents">
+  <a href="#tldr">TL;DR</a>
+  <a href="#mechanism">Mechanism</a>
+  <a href="#method">Method</a>
+  <a href="#experiments">Experiments</a>
+  <a href="#findings">Findings</a>
+</nav>
+
+<article>
+<div class="stats">
+  <div><b>16&times;</b><span>fewer parameters for shared LoRA vs per-expert LoRA at matched math accuracy</span></div>
+  <div><b>3 / 6,144</b><span>expert slots carry 75&ndash;90% of off-domain KL drift on Qwen3-30B-A3B</span></div>
+  <div><b>83&ndash;99%</b><span>of lost MMLU recovered on Qwen3-30B-A3B runs that forget</span></div>
+  <div><b>+5.7 pts</b><span>3-seed mean GSM8K gain over plain LoRA on DeepSeek-V2-Lite (+1.4 MMLU)</span></div>
+</div>
+
+<h2 id="tldr">TL;DR</h2>
+<p>Sharing one LoRA adapter across all routed experts in an MoE matches per-expert LoRA on math RL with 16&times; fewer parameters, but drifts 3&ndash;15&times; more off-domain and drops MMLU at larger step sizes.</p>
+<p>Targeted ablations trace 75&ndash;90% of that drift to 3 of 6,144 expert slots in layers 1&ndash;3&mdash;"super experts" that write the token-0 attention sink. Every token at position 0 enters those experts along one input direction <code>u</code>, so RL dumps 19&ndash;33% of its early-layer update along <code>u</code> and perturbs the sink for every prompt.</p>
+<p><strong>Sink-Null LoRA</strong> projects <code>u</code> out of those experts' LoRA input matrix during training: <code>A &rarr; A(I &minus; uu<sup>T</sup>)</code>. Every expert still trains, the adapter still merges like standard LoRA, and MMLU stays at the base level without hurting math.</p>
+
+<figure class="wide">
+  <img src="figures/fig2_problem.png" alt="Shared vs per-expert LoRA math accuracy, WikiText KL drift, and MMLU drop across LoRA scale alpha">
+  <figcaption>Qwen3-30B-A3B trained with GRPO on DAPO-math. Shared LoRA ties per-expert LoRA on held-out math at 16&times; fewer parameters (a), drifts up to 13&times; more on WikiText (b), and drops MMLU below base once LoRA scale &alpha; &ge; 192 (c).</figcaption>
+</figure>
+
+<h2 id="mechanism">Mechanism</h2>
+<ul>
+  <li><strong>3 super experts out of 6,144:</strong> On Qwen3-30B-A3B (48 layers &times; 128 experts), both a 5-step Fisher score and a data-free detector single out <code>(1, 68)</code>, <code>(2, 92)</code>, and <code>(3, 82)</code>. Zeroing only those 3 experts' LoRA removes 75&ndash;90% of WikiText and Python-code KL drift and restores MMLU.</li>
+  <li><strong>Rank-1 token-0 input:</strong> Across all 151,669 vocabulary IDs, 99.8&ndash;100% of token-0 input energy into those experts' down-projection lies along a single unit direction <code>u</code>.</li>
+  <li><strong>The forgetting lives at token 0:</strong> Removing those 3 experts' LoRA at token 0 alone recovers 81% of lost MMLU on Qwen (78% on DeepSeek-V2-Lite). Removing it on every token <em>except</em> token 0 recovers nothing (&minus;6% and &minus;3%).</li>
+  <li><strong>RL concentrates updates on <code>u</code>:</strong> Plain GRPO puts 19&ndash;33% of its <code>fc2</code> update norm in layers 1&ndash;3 onto <code>u</code> (146&ndash;256&times; chance). SFT on OLMoE and Qwen does not align with <code>u</code>.</li>
+</ul>
+
+<figure class="wide">
+  <img src="figures/fig3_where.png" alt="Fisher score identifying 3 super experts, KL drop after removing them, and MMLU restoration">
+  <figcaption>Fisher score ranks the 3 super experts 1st of 128 in layers 1&ndash;3 (a). Removing only those 3 experts' LoRA cuts off-domain KL by 75&ndash;90% (b) and brings MMLU back to base on forgetting seeds (c).</figcaption>
+</figure>
+
+<figure class="wide">
+  <img src="figures/fig4_mechanism.png" alt="Token-0 input energy on u, token-0 vs non-token-0 ablation, and RL update share on u">
+  <figcaption>Token-0 inputs concentrate on one direction <code>u</code> (a). Ablating the LoRA at token 0 alone explains the MMLU drop while non-sink positions do nothing (b). GRPO aligns early-layer updates 146&ndash;256&times; above chance with <code>u</code>, whereas SFT does not (c).</figcaption>
+</figure>
+
+<h2 id="method">Method</h2>
+<p>Before training, identify the sink experts (via a 5-step Fisher pilot or a data-free base-model activation check) and compute each sink expert's unit token-0 input direction <code>u</code>.</p>
+<div class="eq">W<sub>e</sub>' = W<sub>e</sub> + (&alpha;/r) B A (I &minus; u<sub>e</sub> u<sub>e</sub><sup>T</sup>) &nbsp;&nbsp; for sink experts e</div>
+<ul>
+  <li>Applied only to the identified sink experts; all other experts use standard shared LoRA.</li>
+  <li>Prevents the adapter from altering the token-0 sink activation while letting those experts continue training on all orthogonal directions.</li>
+  <li>Linear in the weights, so the trained adapter merges directly into <code>W<sub>e</sub></code> with zero inference overhead.</li>
+</ul>
+
+<h2 id="experiments">Experiments</h2>
+<ul>
+  <li><strong>Qwen3-30B-A3B (GRPO on DAPO-math):</strong> Shared rank-768 LoRA on expert <code>fc1</code>/<code>fc2</code> (attention and router frozen), 30 steps in SkyRL, step-size sweep &alpha; &isin; {128, 192, 256, 362}, seeds 42, 13, and 7. Controls: plain LoRA, projecting out a random unit direction on the same 3 experts, and projecting out a random direction on 3 non-sink experts. Evaluated on 500 held-out DAPO problems (4 samples each), full 5-shot MMLU (14,042 questions), and WikiText / Python-code KL.</li>
+  <li><strong>DeepSeek-V2-Lite (GRPO on GSM8K):</strong> 3 seeds (42, 7, 13), comparing Sink-Null against plain LoRA, random direction, whole-expert gating, half step size, and half learning rate.</li>
+  <li><strong>Post-hoc repair:</strong> Projecting <code>u</code> out of already-trained plain LoRA checkpoints on both Qwen3-30B-A3B and DeepSeek-V2-Lite, compared against removing the whole sink expert LoRA, a random direction, or a random non-sink expert.</li>
+  <li><strong>SFT boundary check:</strong> High-LR SFT on OLMoE-1B-7B (GSM8K, 3 seeds) and Qwen3-30B-A3B (MetaMathQA) to test whether the same mechanism drives SFT forgetting.</li>
+</ul>
+
+<figure class="wide">
+  <img src="figures/fig6_results.png" alt="Qwen3-30B-A3B MMLU, DAPO math, and Python-code KL across step sizes and controls">
+  <figcaption>Qwen3-30B-A3B results. Sink-Null holds MMLU within 0.22 points of base across all tested &alpha; on seeds 42 and 13 without losing DAPO math (a, b), and cuts Python-code KL to 0.004&ndash;0.010 vs 0.025&ndash;0.040 for plain and random-direction controls (c).</figcaption>
+</figure>
+
+<figure class="wide">
+  <img src="figures/fig7_transfer.png" alt="DeepSeek-V2-Lite 3-seed GSM8K and MMLU results and post-hoc repair comparison">
+  <figcaption>DeepSeek-V2-Lite 3-seed means (a): Sink-Null raises GSM8K from 40.4 to 46.1 and cuts MMLU loss from &minus;1.98 to &minus;0.58. Post-hoc removal of only <code>u</code> recovers 76&ndash;116% of lost MMLU across both models, while random directions and non-sink experts do nothing (b).</figcaption>
+</figure>
+
+<h2 id="findings">Findings</h2>
+<div class="scroll">
+<table>
+<thead>
+  <tr><th>Model &amp; run</th><th>Plain LoRA</th><th>Sink-Null LoRA</th><th>Delta</th></tr>
+</thead>
+<tbody>
+  <tr><td>Qwen3-30B-A3B, &alpha;=256, s42 MMLU</td><td>80.14 (&minus;0.87)</td><td>81.00 (&minus;0.01)</td><td>+0.86 (99% recovered)</td></tr>
+  <tr><td>Qwen3-30B-A3B, &alpha;=256, s13 MMLU</td><td>80.16 (&minus;0.86)</td><td>80.87 (&minus;0.14)</td><td>+0.71 (83% recovered)</td></tr>
+  <tr><td>Qwen3-30B-A3B, &alpha;=256, 3-seed DAPO math</td><td>43.97%</td><td>45.50%</td><td>+1.53 pts</td></tr>
+  <tr><td>Qwen3-30B-A3B, &alpha;=256, Python-code KL</td><td>0.025&ndash;0.040</td><td>0.004&ndash;0.010</td><td>&minus;75% to &minus;85%</td></tr>
+  <tr><td>DeepSeek-V2-Lite, 3-seed GSM8K</td><td>40.39%</td><td>46.12%</td><td>+5.74 pts</td></tr>
+  <tr><td>DeepSeek-V2-Lite, 3-seed MMLU (base 58.14)</td><td>56.16 (&minus;1.98)</td><td>57.56 (&minus;0.58)</td><td>+1.40 pts</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+  <li><strong>Forgetting prevention holds across step sizes:</strong> On Qwen3-30B-A3B, MMLU stays within 0.22 points of base across &alpha; &isin; {128, 256, 362} on both forgetting seeds, including &alpha;=362 where plain LoRA drops 0.76&ndash;0.90 points.</li>
+  <li><strong>Specific to the sink direction:</strong> Projecting out a random direction on the same 3 experts or on 3 non-sink experts fails to cut Python-code KL (0.027&ndash;0.036 vs 0.004&ndash;0.010) and fails post-hoc MMLU repair (&minus;19% to &minus;5% vs 76&ndash;116%).</li>
+  <li><strong>Transfers to DeepSeek-V2-Lite:</strong> On seed 13, where plain GRPO degrades sharply, Sink-Null adds +16.7 GSM8K and +3.9 MMLU points. Across all 3 seeds, half learning rate gets higher GSM8K (50.1%) at worse MMLU (&minus;0.97 vs &minus;0.58).</li>
+  <li><strong>Scope boundary (RL, not SFT):</strong> Under high-LR SFT on OLMoE-1B-7B and Qwen3-30B-A3B, updates do not align with <code>u</code> and expert gating has no effect; lower learning rates fix SFT forgetting instead.</li>
+</ul>
+
+<footer>
+  Code and experiment artifacts: <a href="https://github.com/devpatelio/sink-null-lora">github.com/devpatelio/sink-null-lora</a>.
+</footer>
+</article>
+
+<script>
+const root = document.documentElement;
+document.getElementById("theme").onclick = () => {
+  const dark = root.dataset.theme === "dark";
+  root.dataset.theme = dark ? "" : "dark";
+  try { localStorage.setItem("theme", dark ? "light" : "dark"); } catch (e) {}
+};
+const links = [...document.querySelectorAll(".toc a")];
+const secs = links.map(a => document.querySelector(a.getAttribute("href")));
+const onScroll = () => {
+  const y = scrollY + 120;
+  let cur = 0;
+  secs.forEach((s, i) => { if (s && s.offsetTop <= y) cur = i; });
+  links.forEach((a, i) => a.classList.toggle("at", i === cur));
+};
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+</script>
+</body>
+</html>
